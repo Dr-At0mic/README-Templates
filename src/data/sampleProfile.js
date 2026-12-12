@@ -29,6 +29,53 @@ const repos = [
   { name: 'pg-sketch', description: 'Probabilistic sketches (HLL, t-digest) as a Postgres extension.', url: 'https://github.com/sample-user/pg-sketch', stars: 96, language: 'C' },
 ];
 
+// A fictional game project, so the project README templates have something to show without an account.
+const sampleProject = {
+  owner: 'sample-user',
+  name: 'sky-hop-tower',
+  description: 'A co-op obstacle course that rebuilds itself every round.',
+  url: 'https://github.com/sample-user/sky-hop-tower',
+  homepage: '',
+  stars: 128,
+  forks: 14,
+  license: 'MIT',
+  licenseName: 'MIT License',
+  languages: [
+    { name: 'Luau', share: 0.94 },
+    { name: 'Python', share: 0.06 },
+  ],
+  topics: [],
+  files: [
+    { name: 'assets', type: 'tree' },
+    { name: 'src', type: 'tree' },
+    { name: 'tests', type: 'tree' },
+    { name: 'default.project.json', type: 'blob' },
+    { name: 'rokit.toml', type: 'blob' },
+    { name: 'wally.toml', type: 'blob' },
+    { name: 'LICENSE', type: 'blob' },
+    { name: 'README.md', type: 'blob' },
+  ],
+  readme: `# Sky Hop Tower
+
+Climb a tower that is never the same twice. Each round shuffles its floors, so two to six players have to read the route together instead of memorising it.
+
+## Features
+
+- Shuffled towers: a new route every round
+- Co-op checkpoints: one player saves the whole team
+- Daily seed: everyone gets the same tower for a day
+- Ghost replays: race your best run
+- Level editor: build floors in the game
+- Controller support
+
+## Screenshots
+
+Add your screenshots here.
+`,
+  readmePath: 'README.md',
+  ready: true,
+};
+
 export const SAMPLE_PROFILE = {
   source: 'sample',
   login: 'sample-user',
@@ -59,6 +106,8 @@ export const SAMPLE_PROFILE = {
   joinedYear: 2014,
   followers: 1830,
   repos,
+  allRepos: [{ name: sampleProject.name, description: sampleProject.description, url: sampleProject.url, stars: sampleProject.stars, language: 'Luau' }, ...repos],
+  project: { data: { [sampleProject.name]: sampleProject } },
   featured: repos.slice(0, 4).map((r) => r.name),
   languages: [
     { name: 'Rust', share: 0.41 },

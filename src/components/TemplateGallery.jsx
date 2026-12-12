@@ -22,7 +22,7 @@ function TemplateCard({ template, profile, theme, active, onUse }) {
       onBlur={() => setLive(false)}
     >
       <div className="gallery-thumb">
-        <img src={live ? srcLive : srcStill} alt={`${template.name} header preview with your profile`} loading="lazy" />
+        <img src={live ? srcLive : srcStill} alt={`${template.name} header preview with your ${template.kind === 'repo' ? 'project' : 'profile'}`} loading="lazy" />
         {playable && <span className="gallery-hint">{live ? 'Playing' : 'Hover to play'}</span>}
       </div>
       <div className="gallery-body">
@@ -75,8 +75,9 @@ export default function TemplateGallery({ templates, activeId, profile, onUse, o
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const filters = ['All', 'Animated', 'Static'];
-  const matchesFilter = (t) => filter === 'All' || (filter === 'Animated') === Boolean(t.animated);
+  const filters = ['All', 'Profile', 'Project', 'Animated', 'Static'];
+  const matchesFilter = (t) =>
+    ({ All: true, Profile: t.kind !== 'repo', Project: t.kind === 'repo', Animated: Boolean(t.animated), Static: !t.animated })[filter];
   const q = query.trim().toLowerCase();
   const shown = templates.filter(
     (t) =>

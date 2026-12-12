@@ -34,7 +34,7 @@
 <body>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="updated">README Templates · Last updated November 3, 2026</p>
+  <p class="updated">README Templates · Last updated December 13, 2026</p>
 
   <div class="summary">
     <ul>
@@ -46,7 +46,7 @@
   </div>
 
   <h2>What this covers</h2>
-  <p>This policy covers the README Templates desktop app for Windows and Linux, including the Microsoft Store version, and the web version you can run yourself from the <a href="https://github.com/Dr-At0mic/README-Templates">source code</a>. The app helps you design a GitHub profile README and publish it to your own GitHub account.</p>
+  <p>This policy covers the README Templates desktop app for Windows and Linux, including the Microsoft Store version, and the web version you can run yourself from the <a href="https://github.com/Dr-At0mic/README-Templates">source code</a>. The app helps you design a README for your GitHub profile or for one of your projects, and publish it to your own GitHub account.</p>
 
   <h2>What is stored on your device</h2>
   <p>All of this stays in the app's local storage on your device. None of it is sent to us.</p>
@@ -70,6 +70,11 @@
           <td>Not encrypted.</td>
         </tr>
         <tr>
+          <td>Project README edits</td>
+          <td>The text and options you change for a project README, with the repository's name, saved as you type.</td>
+          <td>Not encrypted.</td>
+        </tr>
+        <tr>
           <td>App preferences</td>
           <td>Your chosen template and form, the sidebar state and the last active account.</td>
           <td>Not encrypted.</td>
@@ -77,22 +82,23 @@
       </tbody>
     </table>
   </div>
-  <p>Your GitHub profile data, sponsor data and unsaved edits are kept in memory while the app runs and are not saved to disk.</p>
+  <p>Your GitHub profile data, sponsor data and profile edits you don't save as a preset are kept in memory while the app runs and are not saved to disk.</p>
   <p>Encryption protects your key if the app's files are copied. It can't protect against malicious software already running on your device.</p>
 
   <h2>What is sent to GitHub</h2>
   <p>Without a connected account, the app makes no requests to GitHub for your profile and shows made-up sample data instead. When you connect an account, the app contacts <code>api.github.com</code> directly from your device, sending your key only to that address, in order to:</p>
   <ul>
     <li><strong>Read</strong> your profile, public repositories, contribution calendar, listed social accounts and, if you have a GitHub Sponsors profile, your public sponsors and goal. Private sponsors are not requested. Income figures are not requested.</li>
-    <li><strong>Check</strong> your profile repository before publishing.</li>
-    <li><strong>Write</strong> to your <code>&lt;username&gt;/&lt;username&gt;</code> repository, but only when you select Publish or Upload artwork. It can also create that repository, as public, if it doesn't exist.</li>
+    <li><strong>Check</strong> the repository you publish to first.</li>
+    <li><strong>Read a project</strong>, if you use a project template: the public repository you pick, with its description, topics, license, star and fork counts, file names, README and the setup files used to suggest install steps.</li>
+    <li><strong>Write</strong> to your <code>&lt;username&gt;/&lt;username&gt;</code> repository, or to the project repository you picked, but only when you select Publish or Upload artwork. It can also create your profile repository, as public, if it doesn't exist.</li>
   </ul>
   <p>What you publish becomes public on GitHub, including any email address or links you entered. GitHub handles this data under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
 
   <h2>Other connections</h2>
   <ul>
     <li><strong>Updates:</strong> versions downloaded from GitHub check <code>github.com</code> for new releases at launch and when you select Check for updates. The Microsoft Store version doesn't do this, because the Store handles its updates.</li>
-    <li><strong>Images:</strong> the preview loads your avatar and your sponsors' avatars from GitHub, plus any image addresses you put in your own text. The site hosting an image can see your IP address, as with any web image.</li>
+    <li><strong>Images:</strong> the preview loads your avatar and your sponsors' avatars from GitHub, plus any image addresses in your own text or in the README of a project you open. The site hosting an image can see your IP address, as with any web image.</li>
     <li><strong>Links:</strong> links you select open in your default browser, under that site's own privacy policy.</li>
     <li><strong>Microsoft:</strong> on Windows, the app runs on Microsoft's WebView2 runtime, and the Store version is delivered by the Microsoft Store. Both are covered by the <a href="https://www.microsoft.com/privacy/privacystatement">Microsoft Privacy Statement</a>.</li>
   </ul>
@@ -104,6 +110,7 @@
   <ul>
     <li><strong>One account:</strong> open the account menu and select the bin icon beside the account.</li>
     <li><strong>All saved keys:</strong> in the account menu, select Clear all saved keys. This also erases the device encryption key.</li>
+    <li><strong>Project README edits:</strong> remove the account, or select <strong>Clear all saved keys</strong>. To undo one section, select <strong>Undo my edits</strong> under it.</li>
     <li><strong>A preset:</strong> select it in the Data preset list, then select the bin icon.</li>
     <li><strong>Everything on this device:</strong> uninstall the app, then delete its data folder if it's still there, because uninstalling may not remove it:
       <ul>
@@ -113,7 +120,7 @@
       </ul>
     </li>
     <li><strong>Your GitHub key:</strong> deleting it from the app doesn't cancel it. Revoke it in your <a href="https://github.com/settings/tokens">GitHub token settings</a>.</li>
-    <li><strong>What you published:</strong> edit or delete the files in your profile repository on GitHub. Earlier versions stay in the repository's history until you remove them.</li>
+    <li><strong>What you published:</strong> edit or delete the files in your repository on GitHub. Earlier versions stay in the repository's history until you remove them.</li>
   </ul>
 
   <h2>Children</h2>

@@ -45,7 +45,7 @@ query {
     repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC,
                  orderBy: { field: PUSHED_AT, direction: DESC }) {
       nodes {
-        name description url stargazerCount
+        name description url stargazerCount isArchived
         primaryLanguage { name }
         languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name } } }
       }
@@ -106,6 +106,8 @@ export async function fetchProfile(token) {
     followers: v.followers.totalCount,
     totalStars: v.repositories.nodes.reduce((sum, r) => sum + r.stargazerCount, 0),
     repos: candidates,
+    // Every repo a project README can be written to, most recently pushed first. Archived repos are read-only.
+    allRepos: v.repositories.nodes.filter((r) => !r.isArchived && r.name.toLowerCase() !== v.login.toLowerCase()).map(toRepo),
     featured: candidates.slice(0, 4).map((r) => r.name),
     languages: toShares(bytes),
     contributions: { total: v.contributionsCollection.contributionCalendar.totalContributions, days },
@@ -122,6 +124,65 @@ function toShares(bytes) {
   return [...bytes.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([name, size]) => ({ name, share: size / total }));
+}
+
+const PROJECT_QUERY = `
+query ($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    name description url homepageUrl stargazerCount forkCount isPrivate isArchived
+    licenseInfo { name spdxId }
+    languages(first: 8, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name } } }
+    repositoryTopics(first: 12) { nodes { topic { name } } }
+    object(expression: "HEAD:") { ... on Tree { entries { name type } } }
+  }
+}`;
+
+const BLOB_QUERY = `
+query ($owner: String!, $name: String!, $path: String!) {
+  repository(owner: $owner, name: $name) { object(expression: $path) { ... on Blob { text oid } } }
+}`;
+
+/** One repository in detail, for a project README: its numbers, its top-level files and its current README. */
+export async function fetchProject(token, owner, name) {
+  const query = async (text, variables) => {
+    const res = await request(token, '/graphql', { method: 'POST', body: { query: text, variables } });
+    if (res?.errors?.length) throw new GitHubError(res.errors[0].message);
+    return res.data.repository;
+  };
+  const repo = await query(PROJECT_QUERY, { owner, name });
+  if (!repo || repo.isPrivate) throw new GitHubError(`${owner}/${name} isn't a public repository.`);
+  const files = (repo.object?.entries || []).map((e) => ({ name: e.name, type: e.type }));
+
+  // Written back under the same name, so a `readme.md` is replaced rather than joined by a second README.
+  const readmePath = files.find((f) => f.name === 'README.md')?.name || files.find((f) => /^readme\.md$/i.test(f.name))?.name || '';
+  let readme = '';
+  let readmeSha = '';
+  if (readmePath) {
+    const blob = (await query(BLOB_QUERY, { owner, name, path: `HEAD:${readmePath}` }))?.object;
+    if (typeof blob?.text !== 'string') throw new GitHubError(`Couldn't read ${readmePath} in ${owner}/${name}, so it can't be replaced safely.`);
+    readme = blob.text;
+    readmeSha = blob.oid;
+  }
+
+  const spdx = repo.licenseInfo?.spdxId;
+  return {
+    owner,
+    name: repo.name,
+    description: repo.description || '',
+    url: repo.url,
+    homepage: repo.homepageUrl || '',
+    stars: repo.stargazerCount,
+    forks: repo.forkCount,
+    license: spdx === 'NOASSERTION' ? 'Other' : spdx || '',
+    licenseName: repo.licenseInfo?.name || '',
+    languages: toShares(new Map(repo.languages.edges.map((e) => [e.node.name, e.size]))),
+    topics: repo.repositoryTopics.nodes.map((n) => n.topic.name),
+    files,
+    readme,
+    readmeSha,
+    readmePath: readmePath || 'README.md',
+    ready: true,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -180,44 +241,48 @@ export async function fetchSponsorData(token) {
   }
 }
 
-/** Inspect <login>/<login> without changing anything, so the user can confirm. */
-export async function inspectProfileRepo(token, login) {
+/** Inspect <login>/<name> (the profile repo by default) without changing anything, so the user can confirm. */
+export async function inspectRepo(token, login, name = login) {
   let repo;
   try {
-    repo = await request(token, `/repos/${login}/${login}`);
+    repo = await request(token, `/repos/${login}/${name}`);
   } catch (err) {
     if (err.status === 404) return { exists: false };
     throw err;
   }
-  let hasReadme = false;
+  let readme = null;
   try {
-    await request(token, `/repos/${login}/${login}/readme`);
-    hasReadme = true;
+    readme = await request(token, `/repos/${login}/${name}/readme`);
   } catch (err) {
     if (err.status !== 404) throw err;
   }
   return {
     exists: true,
     isPrivate: repo.private,
+    isArchived: repo.archived,
     defaultBranch: repo.default_branch,
     url: repo.html_url,
-    hasReadme,
+    hasReadme: Boolean(readme),
+    readmeName: readme?.path || '',
+    readmeSha: readme?.sha || '',
   };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * Write every file to <login>/<login> in a single commit, creating the repo first if needed.
- * files: [{ path, content }] — UTF-8 text.
+ * Write every file to a repo in a single commit. files: [{ path, content }] — UTF-8 text.
+ * The profile repo (<login>/<login>, the default) is created if it's missing; any other repo must exist.
  */
-export async function publishProfile(token, { login, files, message }, onStep = () => {}) {
-  const base = `/repos/${login}/${login}`;
+export async function publishFiles(token, { login, name = login, files, message }, onStep = () => {}) {
+  const isProfile = name === login;
+  const base = `/repos/${login}/${name}`;
   let repo;
   try {
     repo = await request(token, base);
   } catch (err) {
     if (err.status !== 404) throw err;
+    if (!isProfile) throw new GitHubError(`${login}/${name} wasn't found, or this key can't reach it.`);
     onStep(`Creating ${login}/${login}`);
     repo = await request(token, '/user/repos', {
       method: 'POST',
@@ -225,7 +290,11 @@ export async function publishProfile(token, { login, files, message }, onStep = 
     });
   }
   if (repo.private) {
-    throw new GitHubError(`${login}/${login} is private. Profile READMEs only show from a public repo — make it public first.`);
+    throw new GitHubError(
+      isProfile
+        ? `${login}/${login} is private. Profile READMEs only show from a public repo — make it public first.`
+        : `${login}/${name} is private. This app only writes to public repos.`
+    );
   }
   const branch = repo.default_branch;
 
@@ -240,7 +309,7 @@ export async function publishProfile(token, { login, files, message }, onStep = 
       await sleep(700);
     }
   }
-  if (!ref) return publishFileByFile(token, base, repo, files, message, onStep);
+  if (!ref) return publishFileByFile(token, base, repo, files, message, onStep, isProfile);
 
   onStep('Writing files');
   const parent = await request(token, `${base}/git/commits/${ref.object.sha}`);
@@ -258,11 +327,11 @@ export async function publishProfile(token, { login, files, message }, onStep = 
   });
   await request(token, `${base}/git/refs/heads/${branch}`, { method: 'PATCH', body: { sha: commit.sha } });
 
-  return { profileUrl: `https://github.com/${login}`, repoUrl: repo.html_url, commitUrl: commit.html_url };
+  return { viewUrl: isProfile ? `https://github.com/${login}` : repo.html_url, repoUrl: repo.html_url, commitUrl: commit.html_url };
 }
 
 // Empty repos have no ref to build a tree on; the contents API can seed them one file at a time.
-async function publishFileByFile(token, base, repo, files, message, onStep) {
+async function publishFileByFile(token, base, repo, files, message, onStep, isProfile) {
   let last;
   for (const file of files) {
     onStep(`Writing ${file.path}`);
@@ -277,7 +346,18 @@ async function publishFileByFile(token, base, repo, files, message, onStep) {
       body: { message, content: toBase64(file.content), ...(sha ? { sha } : {}) },
     });
   }
-  return { profileUrl: `https://github.com/${repo.owner.login}`, repoUrl: repo.html_url, commitUrl: last?.commit?.html_url };
+  return { viewUrl: isProfile ? `https://github.com/${repo.owner.login}` : repo.html_url, repoUrl: repo.html_url, commitUrl: last?.commit?.html_url };
+}
+
+/** The SHA Git gives a text file, so a file just written can be recognised without reading it back. */
+export async function blobSha(text) {
+  const body = new TextEncoder().encode(text);
+  const head = new TextEncoder().encode(`blob ${body.length}\0`);
+  const bytes = new Uint8Array(head.length + body.length);
+  bytes.set(head);
+  bytes.set(body, head.length);
+  const hash = await crypto.subtle.digest('SHA-1', bytes);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function toBase64(text) {

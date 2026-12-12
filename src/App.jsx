@@ -8,8 +8,9 @@ import PublishDialog from './components/PublishDialog';
 import { TEMPLATES, findTemplate } from './templates';
 import { renderSponsorsPage } from './lib/sponsors';
 import { SAMPLE_PROFILE } from './data/sampleProfile';
-import { fetchProfile, fetchSponsorData } from './lib/github';
+import { blobSha, fetchProfile, fetchProject, fetchSponsorData } from './lib/github';
 import { profileForForm, startProfile } from './lib/presets';
+import { forgetProjects, projectFor, saveProject, withProject } from './lib/project';
 import { loadPref, savePref } from './lib/storage';
 import {
   VaultError,
@@ -24,10 +25,12 @@ import {
 } from './lib/vault';
 
 const keyOf = (login) => login.toLowerCase();
+const prepare = (raw) => withProject(startProfile(raw));
 
 export default function App() {
   const [templateId, setTemplateId] = useState(() => findTemplate(loadPref('template', '')).id);
   const template = findTemplate(templateId);
+  const isProject = template.kind === 'repo';
 
   // Two views: the editor (#/) and the template gallery (#/templates). Hash routing keeps the
   // browser's Back button working without a router dependency.
@@ -47,7 +50,9 @@ export default function App() {
   }, []);
 
   // Every template comes in two forms: the profile README, or the Introduction for a GitHub Sponsors page.
-  const [form, setFormState] = useState(() => (loadPref('form', 'profile') === 'sponsors' ? 'sponsors' : 'profile'));
+  // Project templates have one form of their own; the saved choice waits for the next profile template.
+  const [profileForm, setFormState] = useState(() => (loadPref('form', 'profile') === 'sponsors' ? 'sponsors' : 'profile'));
+  const form = isProject ? 'project' : profileForm;
   const setForm = (next) => {
     setFormState(next);
     savePref('form', next);
@@ -65,7 +70,7 @@ export default function App() {
   const tokens = useRef(new Map());
   const drafts = useRef(new Map());
   const memoryOnly = useRef(new Map()); // accounts that couldn't be encrypted to storage
-  const [initialProfile] = useState(() => startProfile(SAMPLE_PROFILE));
+  const [initialProfile] = useState(() => prepare(SAMPLE_PROFILE));
   const sampleDraft = useRef(initialProfile);
   const requestSeq = useRef(0);
 
@@ -131,7 +136,7 @@ export default function App() {
         const live = await fetchProfile(token);
         if (seq !== requestSeq.current) return; // user switched again meanwhile
         if (keyOf(live.login) !== key) throw new Error(`The saved key for @${login} now belongs to @${live.login}. Re-add it.`);
-        const fresh = startProfile(live);
+        const fresh = prepare(live);
         drafts.current.set(key, fresh);
         setProfile(fresh);
         loadSponsors(token, key);
@@ -171,7 +176,7 @@ export default function App() {
       const key = keyOf(live.login);
       const meta = { login: live.login, name: live.name, avatarUrl: live.avatarUrl };
       tokens.current.set(key, token);
-      drafts.current.set(key, startProfile(live));
+      drafts.current.set(key, prepare(live));
       loadSponsors(token, key);
 
       if (vaultAvailable) {
@@ -218,6 +223,7 @@ export default function App() {
     tokens.current.delete(key);
     drafts.current.delete(key);
     memoryOnly.current.delete(key);
+    forgetProjects(login);
     refreshAccounts();
     if (activeLogin && keyOf(activeLogin) === key) signOut();
   };
@@ -227,6 +233,7 @@ export default function App() {
     tokens.current.clear();
     drafts.current.clear();
     memoryOnly.current.clear();
+    forgetProjects();
     refreshAccounts();
     signOut();
     setBanner('All saved keys and the device encryption key were erased.');
@@ -264,6 +271,64 @@ export default function App() {
     Boolean(activeLogin) && !loading && profile.source === 'github' && keyOf(profile.login) === keyOf(activeLogin);
   const activeToken = activeLogin ? tokens.current.get(keyOf(activeLogin)) : null;
 
+  // Project templates read the chosen repo the first time it's needed: its files, numbers and README.
+  const [projectStatus, setProjectStatus] = useState({ error: '' });
+  const [projectAttempt, setProjectAttempt] = useState(0);
+  const projectRepo = isProject && connected ? profile.project.repo : null;
+  const projectLoaded = Boolean(projectRepo && profile.project.data[projectRepo]);
+
+  const changeProject = useCallback((login, change) => {
+    const apply = (p) => ({ ...p, project: { ...p.project, ...change(p.project) } });
+    const key = keyOf(login);
+    const draft = drafts.current.get(key);
+    if (draft) drafts.current.set(key, apply(draft));
+    setProfile((p) => (p.source === 'github' && keyOf(p.login) === key ? apply(p) : p));
+  }, []);
+
+  useEffect(() => {
+    if (!projectRepo || projectLoaded || !activeToken) return undefined;
+    let cancelled = false;
+    const login = profile.login;
+    setProjectStatus({ error: '' });
+    fetchProject(activeToken, login, projectRepo)
+      .then((data) => changeProject(login, (project) => ({ data: { ...project.data, [projectRepo]: data } })))
+      .catch((err) => !cancelled && setProjectStatus({ error: err.message }));
+    return () => {
+      cancelled = true;
+    };
+  }, [projectRepo, projectLoaded, activeToken, profile.login, projectAttempt, changeProject]);
+
+  const updateProject = (change) => {
+    const next = { ...profile, project: { ...profile.project, ...change(profile.project) } };
+    if (next.source === 'github') drafts.current.set(keyOf(next.login), next);
+    else sampleDraft.current = next;
+    saveProject(next);
+    setProfile(next);
+  };
+  const selectRepo = (repo) => updateProject(() => ({ repo }));
+  // An undefined value drops the edit, which brings back the README's or the repo's own text.
+  const editProject = (key, value) => {
+    const { name } = projectFor(profile);
+    updateProject((project) => {
+      const { [key]: _old, ...rest } = project.edits[name] || {};
+      return { edits: { ...project.edits, [name]: value === undefined ? rest : { ...rest, [key]: value } } };
+    });
+  };
+  // What was just published is now the repo's README. It's recorded here instead of read back, because GitHub
+  // can return the old one for a moment.
+  const recordPublished = async (markdown) => {
+    const { login } = profile;
+    const readmeSha = await blobSha(markdown);
+    changeProject(login, ({ data }) => ({ data: { ...data, [projectRepo]: { ...data[projectRepo], readme: markdown, readmeSha } } }));
+  };
+  const reloadProject = () =>
+    changeProject(profile.login, (project) => {
+      const { [projectRepo]: _old, ...data } = project.data;
+      return { data };
+    });
+  const project = isProject ? projectFor(profile) : null;
+  const canPublish = connected && (!isProject || projectLoaded);
+
   const formProfile = useMemo(() => profileForForm(profile, form), [profile, form]);
   const output = useMemo(
     () => (form === 'sponsors' ? renderSponsorsPage(template, formProfile) : template.render(formProfile)),
@@ -278,6 +343,7 @@ export default function App() {
     <div className="app">
       <TopBar
         connected={connected}
+        canPublish={canPublish}
         loading={loading}
         onAddAccount={openConnect}
         onPublish={() => setPublishOpen(true)}
@@ -328,13 +394,18 @@ export default function App() {
           onConnect={openConnect}
           form={form}
           onFormChange={setForm}
+          projectStatus={projectStatus}
+          onRetryProject={() => setProjectAttempt((n) => n + 1)}
+          onSelectRepo={selectRepo}
+          onEditProject={editProject}
         />
         <PreviewPanel
           output={output}
           login={profile.login}
+          repo={project?.name}
           animated={Boolean(template.animated)}
           form={form}
-          canCopy={form === 'profile' || connected}
+          canCopy={isProject ? !connected || projectLoaded : form === 'profile' || connected}
           sidebarOpen={sidebarOpen}
           onToggleSidebar={toggleSidebar}
         />
@@ -352,9 +423,16 @@ export default function App() {
 
       {connected && activeToken && (
         <PublishDialog
-          key={keyOf(activeLogin)}
+          key={`${keyOf(activeLogin)}/${project?.name ?? ''}`}
           open={publishOpen}
           onClose={() => setPublishOpen(false)}
+          onPublished={isProject ? recordPublished : undefined}
+          onReload={() => {
+            setPublishOpen(false);
+            reloadProject();
+          }}
+          repoName={project?.name}
+          loadedReadmeSha={project?.readmeSha}
           token={activeToken}
           login={profile.login}
           output={output}

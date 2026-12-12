@@ -24,7 +24,7 @@ function onTitleBarMouseDown(event) {
   (event.detail === 2 ? toggleMaximizeWindow : startWindowDrag)();
 }
 
-export default function TopBar({ connected, loading, accountMenu, onAddAccount, onPublish, form, copyText }) {
+export default function TopBar({ connected, canPublish, loading, accountMenu, onAddAccount, onPublish, form, copyText }) {
   const hasAccounts = accountMenu.accounts.length > 0;
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -88,8 +88,14 @@ export default function TopBar({ connected, loading, accountMenu, onAddAccount, 
             type="button"
             className="button button-primary"
             onClick={onPublish}
-            disabled={!connected || loading}
-            title={connected ? 'Commit README and artwork to your profile repo' : 'Connect a GitHub account to publish'}
+            disabled={!canPublish || loading}
+            title={
+              !connected
+                ? 'Connect a GitHub account to publish'
+                : !canPublish
+                  ? 'Waiting for the repo to be read'
+                  : `Commit README and artwork to ${form === 'project' ? 'this repo' : 'your profile repo'}`
+            }
           >
             <Upload size={15} aria-hidden="true" /> Publish
           </button>

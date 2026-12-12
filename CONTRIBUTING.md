@@ -86,11 +86,14 @@ A template is a folder in `src/templates/` that turns a profile into a README pl
 | `hero(profile, theme)` | yes | Returns the main SVG string for `'dark'` or `'light'`, used for gallery previews |
 | `render(profile)` | yes | Returns `{ markdown, assets }`. `assets` maps file paths to SVG strings, e.g. `{ 'assets/hero-dark.svg': '<svg…>' }` |
 | `fields` | no | Extra inputs for this template; values are stored in `profile.templateData[id]` |
+| `kind` | no | `'repo'` for a template that writes a project repo's README instead of the profile's (see below) |
 | `animated` | no | `true` shows the preview's **Replay** button |
 | `dedication` | no | `{ text, url }`, a small linked credit line on the template's gallery card |
-| `sponsorPage` | yes | The template's themed GitHub Sponsors page: labels, panel art, sponsor group names and defaults (see `renderSponsorsPage` in `src/lib/sponsors.js`) |
+| `sponsorPage` | yes, except `kind: 'repo'` | The template's themed GitHub Sponsors page: labels, panel art, sponsor group names and defaults (see `renderSponsorsPage` in `src/lib/sponsors.js`) |
 
 Look at `src/templates/pulsar/` (static) and `src/templates/singularity/` (animated) for complete examples. Keeping the SVG generators in a separate `art.js` keeps `index.js` readable. `src/templates/common.js` has shared helpers (font stacks, the year's numbers, text fitting, the `<picture>` block and the project list) that the professional templates use.
+
+**Project templates** (`kind: 'repo'`, like `src/templates/blockparty/`) get their content from `projectFor(profile)` in `src/lib/project.js`: the repo's measured data, the nine README sections and the template's options. `render()` also returns `readmePath`, the README file to write. Their `fields` can have `options` (`[{ value, label }]`) to show a select. Start the README with the `OWN_MARK` comment, so that the app recognises and re-imports its own output.
 
 ### 2. Register it
 
