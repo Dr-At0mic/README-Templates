@@ -446,6 +446,7 @@ textarea {
 .editor::-webkit-scrollbar,
 .preview-scroll::-webkit-scrollbar,
 .code-view pre::-webkit-scrollbar,
+.gh-markdown pre::-webkit-scrollbar,
 textarea::-webkit-scrollbar {
   display: none;
 }
@@ -1262,6 +1263,69 @@ input[type='checkbox'] {
   font-size: 12px;
 }
 
+.section-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.section-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 500 13px var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+
+.section-toggle:hover {
+  background: var(--surface);
+}
+
+.section-toggle:focus-visible {
+  outline: 2px solid var(--text-2);
+  outline-offset: -2px;
+}
+
+.section-toggle svg {
+  flex: none;
+  color: var(--text-3);
+  transition: transform 150ms var(--ease);
+}
+
+.section-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.section-state {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.section-body {
+  padding: 0 12px 12px;
+}
+
+.section-body textarea {
+  font: 12.5px/1.5 var(--font-mono);
+}
+
 .lang-list {
   display: flex;
   flex-direction: column;
@@ -1450,11 +1514,25 @@ input[type='checkbox'] {
   line-height: 0;
 }
 
+.gh-markdown pre {
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--gh-code-bg);
+  line-height: 1.45;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
 .gh-markdown code {
   padding: 0.2em 0.4em;
   border-radius: 6px;
   background: var(--gh-code-bg);
   font-size: 85%;
+}
+
+.gh-markdown pre code {
+  padding: 0;
+  background: none;
 }
 
 .gh-markdown summary {

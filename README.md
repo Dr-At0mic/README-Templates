@@ -27,6 +27,7 @@ Most README generators hand you a block of markdown, and the rest is your job: c
   - Each account keeps its own key and its own edits.
   - **Publish** always goes to the account you're on, so you never post to the wrong profile.
   - No more signing out of GitHub, digging up tokens again, or redoing your edits.
+- **READMEs for your projects too.** Choose a project template, pick one of your public repos, and the app fills in the sections from its current README and files. Publish commits to that repo.
 - **Artwork from your real data.** Contributions, active days, streaks, languages and stars become the art itself. No third-party stats widgets that rate-limit or disappear: every image is a plain SVG committed to your own repo.
 - **What you see is what GitHub shows.** The live preview renders the README the way GitHub does, in both dark and light themes.
 - **The app keeps itself up to date.** It checks for new versions at launch, so new templates and fixes arrive with one click: **Check for updates → Install and restart**.
@@ -61,10 +62,10 @@ Read the full **[privacy policy](https://dr-at0mic.github.io/readme-templates/pr
 
 ## Templates
 
-> **There are 13 templates for now, and more are coming soon.** Thanks to the built-in updater, new ones show up in the desktop app automatically. Have an idea for a style? [Open an issue](https://github.com/Dr-At0mic/README-Templates/issues) or [build one yourself](CONTRIBUTING.md#add-a-new-template).
+> **There are 14 templates for now, and more are coming soon.** Thanks to the built-in updater, new ones show up in the desktop app automatically. Have an idea for a style? [Open an issue](https://github.com/Dr-At0mic/README-Templates/issues) or [build one yourself](CONTRIBUTING.md#add-a-new-template).
 
 <p align="center">
-  <img src="assets/public/templates-gallery.png" alt="The Templates page: Pulsar, Shōnen, Singularity, Dollhouse, ADHD, Fathom, Breakdown, Pacman, Annual Report, Ticker, Intaglio, Departures and Swiss cards with live previews, search, an Animated/Static filter and a Dark/Light toggle" width="100%">
+  <img src="assets/public/templates-gallery.png" alt="The Templates page: Pulsar, Shōnen, Singularity, Dollhouse, ADHD, Fathom, Breakdown, Pacman, Block Party, Annual Report, Ticker, Intaglio, Departures and Swiss cards with live previews, search, filters for profile, project, animated and static templates, and a Dark/Light toggle" width="100%">
 </p>
 
 ### Professional · five animated templates for founders, executives and senior engineers
@@ -80,6 +81,18 @@ Restrained palettes, real typography and motion that settles, for a profile that
 - **Intaglio:** an engraved certificate in the manner of a banknote. A guilloché medallion around your monogram, its outer ring swelling in your busiest months, your name in hatched engraved capitals, a citation built from your numbers, a serial number, and a vermilion seal that stamps down. Your year follows as a sheet of twelve bond coupons.
 - **Departures:** a split-flap departures board. Every letter runs through the alphabet until it lands, your featured repos are the flights, and what you're working on now is boarding. The timetable shows your weekly rhythm, so visitors can see which day you ship most.
 - **Swiss:** an International Typographic Style poster. A twelve-column grid, flush-left bold type, one red, and your contributions set as an oversized figure, with the year along the foot as 52 weekly bars.
+
+### Block Party · animated, for project repositories
+
+A README for one of your projects instead of your profile, set in an original world of studded bricks and blocky characters. Suggested in [issue 1](https://github.com/Dr-At0mic/README-Templates/issues/1) for game projects, and it works for any repo.
+- **The opening shot:** the repo's name lands brick by brick while a world builds itself beside it, with a leaderboard of its real stars, forks and license. Pick the scene: **Concert** (a stage, a crowd and you on the mic) or **Game world** (a climb with checkpoints and a flag at the top).
+- **Features and installation:** your features become an album tracklist or an open backpack, and your install steps become an obstacle course that your character runs. The same content follows as normal text.
+- **Nine sections, all editable:** Project Overview, Features, Preview, Installation, Usage, Technologies Used, Project Structure, Contributing and License, plus anything else your README already has. The app fills them in from your current README, or from the repo's files if there isn't one. Empty sections are left out.
+- **Your character:** choose the skin, hair, face and outfit, and the closing line.
+
+<p align="center">
+  <img src="assets/public/block-party.png" alt="The Block Party template for a sample project called sky-hop-tower: the name in studded bricks beside a blocky concert with a crowd and a leaderboard, a tracklist of features, install steps as numbered platforms, and the game-world scene with a tower climb and a backpack" width="100%">
+</p>
 
 ### Pacman · animated, retro arcade
 
@@ -200,7 +213,9 @@ The **Check for updates** button sits in the top bar.
 3. **Edit** your headline, intro, links and template options; the preview updates as you type.
 4. **Publish.** The app checks your `username/username` repo and says whether it will create the repo, add a README or replace the existing one, then commits `README.md` and the artwork in one go. Prefer to do it by hand? **Copy** the markdown or download the files instead.
 
-**Token:** a classic token with `public_repo` + `read:user`, or a fine-grained token with *Contents* and *Administration* write access to your profile repo. The Connect dialog links straight to GitHub's token page.
+**Project READMEs:** pick a project template, then choose the repo in the sidebar. Publishing replaces that repo's README and adds the artwork; the old version stays in git history, and the app warns you if the README changed on GitHub since it was loaded.
+
+**Token:** a classic token with `public_repo` + `read:user`, or a fine-grained token with *Contents* and *Administration* write access to your profile repo. For project READMEs, a fine-grained token also needs *Contents* write access to those repos. The Connect dialog links straight to GitHub's token page.
 
 ## Run it from source
 

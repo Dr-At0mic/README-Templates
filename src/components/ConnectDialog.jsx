@@ -54,7 +54,8 @@ export default function ConnectDialog({ open, onClose, onConnect, error, busy, c
           {error && <p className="field-error">{error}</p>}
           <p id="token-help" className="field-help">
             Classic token with <code>public_repo</code> and <code>read:user</code>, or a fine‑grained token with
-            Contents and Administration write access to your <code>username/username</code> repo.{' '}
+            Contents and Administration write access to your <code>username/username</code> repo. For project READMEs, also give
+            it Contents write access to those repos.{' '}
             <a href={TOKEN_URL} target="_blank" rel="noreferrer">
               Create one <ExternalLink size={12} aria-hidden="true" />
             </a>

@@ -3,7 +3,7 @@ import { Check, Copy, Download, Moon, PanelLeftClose, PanelLeftOpen, RotateCcw, 
 import { renderPreview } from '../lib/preview';
 import { download } from '../lib/download';
 
-export default function PreviewPanel({ output, login, animated, sidebarOpen, onToggleSidebar, form, canCopy }) {
+export default function PreviewPanel({ output, login, repo, animated, sidebarOpen, onToggleSidebar, form, canCopy }) {
   const sponsors = form === 'sponsors';
   const fileName = sponsors ? 'sponsors-intro.md' : 'README.md';
   const [view, setView] = useState('preview');
@@ -11,7 +11,20 @@ export default function PreviewPanel({ output, login, animated, sidebarOpen, onT
   const [copied, setCopied] = useState(false);
   const [replay, setReplay] = useState(0);
 
-  const html = useMemo(() => renderPreview(output, theme, replay), [output, theme, replay]);
+  // Project READMEs can hold images from the repo itself, which only exist on GitHub.
+  const repoBase = repo ? `https://raw.githubusercontent.com/${login}/${repo}/HEAD/` : '';
+  const html = useMemo(() => renderPreview(output, theme, replay, repoBase), [output, theme, replay, repoBase]);
+
+  // Links to a heading scroll the preview. Followed normally they'd change the app's own address.
+  const onArticleClick = (e) => {
+    const target = e.target.closest('a[href^="#"]');
+    if (!target) return;
+    e.preventDefault();
+    const slug = (text) => text.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+    const id = decodeURIComponent(target.getAttribute('href').slice(1));
+    const heading = [...e.currentTarget.querySelectorAll('h1, h2, h3, h4, h5, h6')].find((h) => slug(h.textContent) === id);
+    heading?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  };
 
   const copy = async () => {
     try {
@@ -93,12 +106,12 @@ export default function PreviewPanel({ output, login, animated, sidebarOpen, onT
                   `github.com/sponsors/${login}`
                 ) : (
                   <>
-                    {login} / README<span className="muted">.md</span>
+                    {repo ? `${login} / ${repo}` : login} / README<span className="muted">.md</span>
                   </>
                 )}
               </span>
             </div>
-            <article className="gh-markdown" dangerouslySetInnerHTML={{ __html: html }} />
+            <article className="gh-markdown" onClick={onArticleClick} dangerouslySetInnerHTML={{ __html: html }} />
           </div>
         ) : (
           <div className="code-view">
