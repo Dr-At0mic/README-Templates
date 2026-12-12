@@ -1,14 +1,16 @@
-What's new in 1.7.0
+What's new in 1.8.0
 
-Five professional templates
-- Annual Report: your year as a shareholder report, with a serif cover, key figures that roll into place like an odometer, a monthly bar chart and your languages as a portfolio.
-- Ticker: your year as a listed stock, with weekly candlesticks of your activity, a ticker symbol from your username (or your own) and a scrolling tape of your repos.
-- Intaglio: an engraved certificate in the manner of a banknote, with a fine-line medallion drawn from your year, your name in engraved capitals and a seal that stamps down.
-- Departures: a split-flap departures board where every letter flips into place. Your projects are the flights, and what you're working on now is boarding.
-- Swiss: a Swiss-style typographic poster with a strict grid, one red and your contributions set as an oversized figure.
+Block Party: a README for your projects, not just your profile
+- Your repo's name lands brick by brick in an original world of studded blocks, with a leaderboard of its stars, forks and license.
+- Two scenes: Concert, with a stage, a crowd and your features as an album tracklist, or Game world, with a climb, checkpoints and your features in a backpack.
+- Your install steps become an obstacle course that your character runs. You choose the skin, hair, face and outfit.
 
-Made for founders, executives and senior engineers
-- Each new template has fields for your title and organisation. Annual Report also lists up to three highlights.
-- Your name, role and projects stay as plain text, and every number comes from your public GitHub activity.
-- Each has its own themed GitHub Sponsors page.
-- Search "Professional" on the Templates page to see all five.
+Project READMEs
+- Pick one of your public repos and the app fills in the sections from its current README, or from its files if it has none: Overview, Features, Preview, Installation, Usage, Technologies, Structure, Contributing and License. Other sections are kept.
+- Edit any section, or empty it to leave it out. Your edits are saved per repo on your device.
+- Publish commits to the repo you picked. It tells you when it replaces a README, and warns you if that README changed on GitHub in the meantime.
+- With a fine-grained token, add Contents write access to the repos you want to publish to.
+
+Also new
+- The Templates page can be filtered by profile and project templates.
+- Code blocks in the preview look like they do on GitHub, and links to headings work.
