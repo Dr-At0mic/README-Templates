@@ -59,12 +59,15 @@ src/
   lib/preview.js         markdown → GitHub-like preview
   lib/download.js        save files (browser download or native Save dialog)
   lib/updater.js         desktop update check / install
+  lib/autorefresh.js     the daily refresh: its settings file and workflow
+  action/main.js         the GitHub Action behind the daily refresh
   templates/             one folder per template + index.js registry
   data/sampleProfile.js  fictional sample profile used without a token
   index.css              app design tokens and styles
 src-tauri/               desktop app (Tauri v2): window, security policy, permissions, updater
 scripts/build-linux.sh   Linux desktop build (WSL or native)
-.github/workflows/       release pipeline
+action.yml, action/      the published action; action/index.mjs is generated, so don't edit it
+.github/workflows/       release pipeline, web version
 ```
 
 The stack is **React 19 + Vite 6** in plain JavaScript (no TypeScript), with `marked` + `dompurify` for the preview and `lucide-react` for icons. There is no backend: the app talks to `api.github.com` directly.
@@ -97,7 +100,7 @@ Look at `src/templates/pulsar/` (static) and `src/templates/singularity/` (anima
 
 ### 2. Register it
 
-Add it to `src/templates/index.js`.
+Add it to `src/templates/index.js`, then run `npm run build:action` and commit the new `action/index.mjs`, so the daily refresh can draw it.
 
 ### 3. Follow the template rules
 

@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ExternalLink, FileText, Image, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileText, Image, AlertTriangle, RefreshCw } from 'lucide-react';
 import Dialog from './Dialog';
-import { inspectRepo, publishFiles } from '../lib/github';
+import { inspectRepo, listFiles, publishFiles } from '../lib/github';
+import { CONFIG_PATH, WORKFLOW_PATH } from '../lib/autorefresh';
+
+const WORKFLOW_TOKEN_URL =
+  'https://github.com/settings/tokens/new?scopes=public_repo,read:user,workflow&description=README%20Templates';
 
 // `artworkOnly` commits just the images, for the Sponsors page form: the README is left alone. `repoName` is
 // the project repo to write to; without it, files go to the profile repo. `loadedReadmeSha` is the project README
-// the editor started from, to catch changes made on GitHub since.
-export default function PublishDialog({ open, onClose, onPublished, onReload, token, login, repoName, loadedReadmeSha = '', output, templateName, artworkOnly = false }) {
+// the editor started from, to catch changes made on GitHub since. `autoRefresh` returns the files that keep a
+// profile README up to date; without it the choice isn't offered.
+export default function PublishDialog({ open, onClose, onPublished, onReload, token, login, repoName, loadedReadmeSha = '', output, templateName, artworkOnly = false, autoRefresh }) {
   const isProject = Boolean(repoName);
   const name = repoName || login;
   const target = `${login}/${name}`;
@@ -16,6 +21,10 @@ export default function PublishDialog({ open, onClose, onPublished, onReload, to
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [message, setMessage] = useState('');
+  const [daily, setDaily] = useState(false);
+  const [refreshes, setRefreshes] = useState({ config: false, workflow: false }); // what the repo has already
+  const [refreshFiles, setRefreshFiles] = useState([]);
+  const offersRefresh = Boolean(autoRefresh);
 
   useEffect(() => {
     if (!open) return;
@@ -24,24 +33,67 @@ export default function PublishDialog({ open, onClose, onPublished, onReload, to
     setPhase('checking');
     setError('');
     setResult(null);
-    inspectRepo(token, login, name)
-      .then((info) => !cancelled && (setRepo(info), setPhase('ready')))
+    const inspect = async () => {
+      const info = await inspectRepo(token, login, name);
+      let has = { config: false, workflow: false };
+      if (offersRefresh && info.exists && !info.isPrivate) {
+        // An empty repo has no files to list, which GitHub reports as an error.
+        const paths = await listFiles(token, login, name).catch(() => new Map());
+        has = { config: paths.has(CONFIG_PATH), workflow: paths.has(WORKFLOW_PATH) };
+      }
+      if (cancelled) return;
+      setRefreshes(has);
+      setDaily(has.config && has.workflow);
+      setRepo(info);
+      setPhase('ready');
+    };
+    inspect()
       .catch((err) => !cancelled && (setError(err.message), setPhase('error')));
     return () => {
       cancelled = true;
     };
-  }, [open, token, login, name, isProject, templateName, artworkOnly]);
+  }, [open, token, login, name, isProject, templateName, artworkOnly, offersRefresh]);
+
+  // Drawn when the choice is made, because it depends on the README about to be published.
+  useEffect(() => {
+    if (!open || !daily || !autoRefresh) return setRefreshFiles([]);
+    let cancelled = false;
+    autoRefresh().then((next) => !cancelled && setRefreshFiles(next));
+    return () => {
+      cancelled = true;
+    };
+    // `autoRefresh` is a new function on every render; what it reads only changes together with `output`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, daily, output]);
 
   const files = [
     ...(artworkOnly ? [] : [{ path: output.readmePath || 'README.md', content: output.markdown }]),
     ...Object.entries(output.assets).map(([path, content]) => ({ path, content })),
   ];
 
+  if (daily) files.push(...refreshFiles);
+  // Turning it off removes both files. Without the settings file a leftover workflow does nothing.
+  const removals = !offersRefresh || daily ? [] : [refreshes.config && CONFIG_PATH, refreshes.workflow && WORKFLOW_PATH].filter(Boolean);
+  const workflowsBlocked = repo?.canWriteWorkflows === false;
+  const waiting = daily && !refreshFiles.length;
+
   const publish = async () => {
     setPhase('publishing');
     setError('');
+    const send = (skipWorkflow) =>
+      publishFiles(
+        token,
+        { login, name, message, files: [...files, ...removals.filter((path) => !(skipWorkflow && path === WORKFLOW_PATH)).map((path) => ({ path, content: null }))] },
+        setStep
+      );
+    // GitHub answers 403 or 404 when a key may write files but not workflows.
+    const refused = (err) => err.status === 403 || err.status === 404;
     try {
-      const res = await publishFiles(token, { login, name, files, message }, setStep);
+      const res = await send(workflowsBlocked).catch((err) => {
+        if (refused(err) && removals.includes(WORKFLOW_PATH) && !workflowsBlocked) return send(true);
+        if (refused(err) && daily) throw new Error('GitHub refused the commit. This key may not be allowed to add workflows: give it the Workflows permission, or turn off daily refresh and publish again.');
+        throw err;
+      });
       setResult(res);
       await onPublished?.(output.markdown);
       setPhase('done');
@@ -98,7 +150,7 @@ export default function PublishDialog({ open, onClose, onPublished, onReload, to
               type="button"
               className="button button-accent"
               onClick={publish}
-              disabled={!(phase === 'ready' || (phase === 'error' && repo)) || blocked || !message.trim()}
+              disabled={!(phase === 'ready' || (phase === 'error' && repo)) || blocked || waiting || !message.trim()}
             >
               {phase === 'publishing' ? step || 'Publishing…' : artworkOnly ? 'Upload artwork' : 'Publish'}
             </button>
@@ -168,12 +220,42 @@ export default function PublishDialog({ open, onClose, onPublished, onReload, to
             )}
           </div>
 
+          {offersRefresh && !blocked && repo && (
+            <div className="field">
+              <label className={`checkbox${workflowsBlocked && !daily ? ' is-disabled' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={daily}
+                  disabled={phase === 'publishing' || (workflowsBlocked && !daily)}
+                  onChange={(e) => setDaily(e.target.checked)}
+                  aria-describedby="refresh-help"
+                />
+                <span>Refresh it every day</span>
+              </label>
+              <p id="refresh-help" className="field-help">
+                {workflowsBlocked ? (
+                  <>
+                    This key can’t add workflows.{' '}
+                    <a href={WORKFLOW_TOKEN_URL} target="_blank" rel="noreferrer">
+                      Create one with the workflow scope <ExternalLink size={12} aria-hidden="true" />
+                    </a>{' '}
+                    and add this account again with it.
+                  </>
+                ) : removals.length ? (
+                  'Publishing now turns daily refresh off and removes its files.'
+                ) : (
+                  'Adds a GitHub workflow that redraws the README from your public activity, using GitHub’s own token, never this key. If you edit the README by hand, only the artwork keeps updating.'
+                )}
+              </p>
+            </div>
+          )}
+
           <div>
             <p className="label">Files in this commit</p>
             <ul className="file-list">
               {files.map((f) => (
                 <li key={f.path}>
-                  {f.path.endsWith('.md') ? <FileText size={14} aria-hidden="true" /> : <Image size={14} aria-hidden="true" />}
+                  {f.path.endsWith('.svg') ? <Image size={14} aria-hidden="true" /> : f.path.startsWith('.github/') ? <RefreshCw size={14} aria-hidden="true" /> : <FileText size={14} aria-hidden="true" />}
                   <code>{f.path}</code>
                   <span className="muted">{(new Blob([f.content]).size / 1024).toFixed(1)} KB</span>
                 </li>

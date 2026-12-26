@@ -120,13 +120,23 @@ export default function EditorPanel({ id, hidden, template, onBrowseTemplates, p
               <h2 className="section-title">{template.name} options</h2>
               {template.fields.map((f) => (
                 <Field key={f.key} id={`tf-${f.key}`} label={f.label} help={f.help}>
-                  <input
-                    id={`tf-${f.key}`}
-                    value={templateValues[f.key] || ''}
-                    onChange={setTemplateField(f.key)}
-                    placeholder={(form === 'sponsors' && template.sponsorPage?.defaults?.[f.key]) || f.placeholder?.(profile)}
-                    maxLength={f.maxLength}
-                  />
+                  {f.options ? (
+                    <select id={`tf-${f.key}`} value={templateValues[f.key] || f.options[0].value} onChange={setTemplateField(f.key)}>
+                      {f.options.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      id={`tf-${f.key}`}
+                      value={templateValues[f.key] || ''}
+                      onChange={setTemplateField(f.key)}
+                      placeholder={(form === 'sponsors' && template.sponsorPage?.defaults?.[f.key]) || f.placeholder?.(profile)}
+                      maxLength={f.maxLength}
+                    />
+                  )}
                 </Field>
               ))}
             </section>

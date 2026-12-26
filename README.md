@@ -29,6 +29,7 @@ Most README generators hand you a block of markdown, and the rest is your job: c
   - No more signing out of GitHub, digging up tokens again, or redoing your edits.
 - **READMEs for your projects too.** Choose a project template, pick one of your public repos, and the app fills in the sections from its current README and files. Publish commits to that repo.
 - **Artwork from your real data.** Contributions, active days, streaks, languages and stars become the art itself. No third-party stats widgets that rate-limit or disappear: every image is a plain SVG committed to your own repo.
+- **It can stay fresh by itself.** Tick **Refresh it every day** when you publish, and a small GitHub workflow in your profile repo redraws the README from your latest public activity. It uses GitHub's own token, never yours.
 - **What you see is what GitHub shows.** The live preview renders the README the way GitHub does, in both dark and light themes.
 - **The app keeps itself up to date.** It checks for new versions at launch, so new templates and fixes arrive with one click: **Check for updates → Install and restart**.
 - **Try it without signing in.** With no account connected, it runs on built-in sample data, and nothing about you goes anywhere.
@@ -62,10 +63,50 @@ Read the full **[privacy policy](https://dr-at0mic.github.io/readme-templates/pr
 
 ## Templates
 
-> **There are 14 templates for now, and more are coming soon.** Thanks to the built-in updater, new ones show up in the desktop app automatically. Have an idea for a style? [Open an issue](https://github.com/Dr-At0mic/README-Templates/issues) or [build one yourself](CONTRIBUTING.md#add-a-new-template).
+> **There are 19 templates for now, and more are coming soon.** Thanks to the built-in updater, new ones show up in the desktop app automatically. Have an idea for a style? [Open an issue](https://github.com/Dr-At0mic/README-Templates/issues) or [build one yourself](CONTRIBUTING.md#add-a-new-template).
 
 <p align="center">
-  <img src="assets/public/templates-gallery.png" alt="The Templates page: Pulsar, Shōnen, Singularity, Dollhouse, ADHD, Fathom, Breakdown, Pacman, Block Party, Annual Report, Ticker, Intaglio, Departures and Swiss cards with live previews, search, filters for profile, project, animated and static templates, and a Dark/Light toggle" width="100%">
+  <img src="assets/public/templates-gallery.png" alt="The Templates page: Pulsar, Phosphor, Islet, Familiar, Bento, Liftoff, Shōnen and Singularity cards with live previews, search, filters for profile, project, animated and static templates, and a Dark/Light toggle" width="100%">
+</p>
+
+### Phosphor · animated, terminal
+
+Your avatar printed in characters on a glowing terminal, line by line, next to a system report of your real numbers: years on GitHub, languages, contributions, streak and stars. A second screen lists your projects and your year by month. Pick a green, amber, ice or rose screen, and swap the avatar for an astronaut if you'd rather not show it.
+
+<p align="center">
+  <img src="assets/public/phosphor.png" alt="The Phosphor template: a green terminal with a character-art astronaut beside a report of GitHub numbers, above a split screen of projects and contributions by month" width="100%">
+</p>
+
+### Islet · animated, isometric
+
+Your year as a tiny island, one tile per day. Your busiest days are the snowy peaks and quiet days are the beach, with a flag on your best day. Featured projects become a lighthouse, a windmill, a cottage and an observatory, with roofs in their language's colour. It's daytime in the light theme, and the windows light up in the dark one.
+
+<p align="center">
+  <img src="assets/public/islet.png" alt="The Islet template: a small isometric island at night with snowy peaks, trees, a lighthouse, a windmill, a cottage and an observatory labelled with project names, above monthly towers and a language core sample" width="100%">
+</p>
+
+### Familiar · animated, pixel art
+
+A creature raised by your work. Your main language picks the animal (ember fox, tide otter, moss fawn, dusk owl, stone tortoise or cloud moth), contributions grow it from egg to elder, and your current streak sets its mood. Break the streak and it falls asleep. Every rule is written on its care card, and you can name it.
+
+<p align="center">
+  <img src="assets/public/familiar.png" alt="The Familiar template: a pixel-art fox wearing a wreath and a scarf in front of a full moon in a forest clearing, above a care card showing five growth stages from egg to elder" width="100%">
+</p>
+
+### Bento · animated, clean dashboard
+
+A tray of tiles, each with one fact and its own small picture: your year, best streak, weekly rhythm, languages, stars, contribution map and what you're working on now. Four colour schemes: sunrise, lagoon, orchard and graphite.
+
+<p align="center">
+  <img src="assets/public/bento.png" alt="The Bento template: rounded tiles with a name over warm hills, a contributions graph, a streak dial, weekday bars, language bubbles, a star and a year map, above four project tiles" width="100%">
+</p>
+
+### Liftoff · animated, for project repositories
+
+A launch page for a tool, library or AI agent. A rocket trail arcs over still water beside the project's name and its real install command, the install steps become a flight plan, and the features become the payload. Everything you'd want to copy follows as normal text. The app reads your commands and features from your current README, and you can edit them.
+
+<p align="center">
+  <img src="assets/public/liftoff.png" alt="The Liftoff template for a sample project called sky-hop-tower: a long-exposure rocket trail over dark water beside the project name and a git clone command, a flight plan of install steps above the commands, and feature cards" width="100%">
 </p>
 
 ### Professional · five animated templates for founders, executives and senior engineers
@@ -213,9 +254,11 @@ The **Check for updates** button sits in the top bar.
 3. **Edit** your headline, intro, links and template options; the preview updates as you type.
 4. **Publish.** The app checks your `username/username` repo and says whether it will create the repo, add a README or replace the existing one, then commits `README.md` and the artwork in one go. Prefer to do it by hand? **Copy** the markdown or download the files instead.
 
+**Daily refresh:** when you publish a profile README, **Refresh it every day** adds two files to your profile repo: a workflow and its settings. Once a day the workflow runs this repo's [action](action.yml), redraws your README and commits only what changed. The settings file is public, so it holds only what your README already shows. If you edit `README.md` by hand, your text is left alone and only the artwork refreshes. To stop it, untick the option and publish again, or delete the workflow. The refresh counts public activity only, and GitHub may pause scheduled workflows in repos that go 60 days without activity.
+
 **Project READMEs:** pick a project template, then choose the repo in the sidebar. Publishing replaces that repo's README and adds the artwork; the old version stays in git history, and the app warns you if the README changed on GitHub since it was loaded.
 
-**Token:** a classic token with `public_repo` + `read:user`, or a fine-grained token with *Contents* and *Administration* write access to your profile repo. For project READMEs, a fine-grained token also needs *Contents* write access to those repos. The Connect dialog links straight to GitHub's token page.
+**Token:** a classic token with `public_repo` + `read:user`, or a fine-grained token with *Contents* and *Administration* write access to your profile repo. For project READMEs, a fine-grained token also needs *Contents* write access to those repos. Daily refresh needs one more permission: the `workflow` scope, or *Workflows* write access on a fine-grained token. The Connect dialog links straight to GitHub's token page.
 
 ## Run it from source
 
@@ -229,7 +272,7 @@ cp .env.example .env    # then set VITE_VAULT_SECRET (the file explains how to g
 npm run dev             # http://localhost:5173
 ```
 
-`npm run build` writes a static site to `dist/`. You can host it anywhere: GitHub Pages, Netlify, or any static server.
+`npm run build:web` writes a static site to `dist/`. You can host it anywhere: GitHub Pages, Netlify, or any static server. This repo's [pages.yml](.github/workflows/pages.yml) publishes it to GitHub Pages on every push to `main`, once **Settings → Pages → Source** is set to **GitHub Actions**.
 
 ### Build the desktop app
 
@@ -283,7 +326,8 @@ Releases are built by GitHub Actions ([.github/workflows/release.yml](.github/wo
 ```bash
 # 1. bump "version" in package.json (the desktop app reads it from there) and in src-tauri/Cargo.toml,
 #    and update .github/release-notes.txt
-# 2. commit, then tag and push:
+# 2. if a template changed, run: npm run build:action   (the daily refresh runs this bundle)
+# 3. commit, then tag and push:
 git tag v2.1.0
 git push origin v2.1.0
 ```

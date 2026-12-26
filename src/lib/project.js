@@ -26,7 +26,7 @@ export const MAX_STEPS = 5;
 // ---------------------------------------------------------------------------
 
 // Artwork this app put in the README last time. It's drawn again on every render, so it isn't content.
-const OWN_ART = /<p align="center">\s*<picture>(?:(?!<\/picture>)[\s\S])*?assets\/block-party-(?:(?!<\/picture>)[\s\S])*?<\/picture>\s*<\/p>/g;
+const OWN_ART = /<p align="center">\s*<picture>(?:(?!<\/picture>)[\s\S])*?assets\/(?:block-party|liftoff)-(?:(?!<\/picture>)[\s\S])*?<\/picture>\s*<\/p>/g;
 export const OWN_MARK = '<!-- readme-templates:project -->';
 
 const plain = (s) => s.toLowerCase().replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -99,7 +99,10 @@ export function parseReadme(markdown) {
 }
 
 /** The names in a Markdown list (or plain lines), for drawing: no markup, no details after a colon or dash. */
-export function itemNames(markdown) {
+export const itemNames = (markdown) => listItems(markdown).map((item) => item.name);
+
+/** The same items with what follows the colon or dash as `detail`. */
+export function listItems(markdown) {
   let fenced = false;
   const lines = String(markdown || '')
     .split('\n')
@@ -112,8 +115,8 @@ export function itemNames(markdown) {
     });
   const bullets = lines.filter((l) => /^ {0,1}([-*+]|\d+[.)])\s+/.test(l));
   const heads = lines.filter((l) => /^#{3,6}\s/.test(l));
-  const source = bullets.length ? bullets : heads.length ? heads : lines.filter((l) => !/^\s*[<|!]/.test(l) && l.trim().length <= 90);
-  return source.map(cleanItem).filter(Boolean);
+  const source = bullets.length ? bullets : heads.length ? heads : lines.filter((l) => !/^\s*[<|!]/.test(l) && (l.trim().length <= 90 || /^.{1,40}:\s/.test(l.trim())));
+  return source.map(cleanItem).filter((item) => item.name);
 }
 
 function cleanItem(line) {
@@ -126,7 +129,17 @@ function cleanItem(line) {
     .replace(/[*`~]|__/g, '')
     .replace(/\p{Extended_Pictographic}️?/gu, '')
     .trim();
-  return text.split(/:\s|\s[-–—]\s/)[0].replace(/[:.]$/, '').trim();
+  const [name, ...detail] = text.split(/:\s|\s[-–—]\s/);
+  return { name: name.replace(/[:.]$/, '').trim(), detail: detail.join(', ').trim() };
+}
+
+/** The commands in the first fenced code block: no prompts, comments or blank lines. */
+export function commandLines(markdown) {
+  const block = String(markdown || '').match(/^ {0,3}(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^ {0,3}\1/m)?.[2] || '';
+  return block
+    .split('\n')
+    .map((l) => l.replace(/^\s*(?:\$|>|PS>)\s+/, '').trim())
+    .filter((l) => l && !/^(#|\/\/|::)/.test(l));
 }
 
 /** Plain lines become a bullet list; anything that's already Markdown is left as written. */

@@ -1,0 +1,13 @@
+name: README Templates refresh
+description: Redraws a profile README made with README Templates from the account's current public GitHub activity.
+author: Dr-At0mic
+branding:
+  icon: refresh-cw
+  color: green
+inputs:
+  token:
+    description: Token used to read public data and commit to the profile repo. The workflow's own token is enough.
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: action/index.mjs

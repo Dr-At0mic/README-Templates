@@ -11,6 +11,8 @@ import { SAMPLE_PROFILE } from './data/sampleProfile';
 import { blobSha, fetchProfile, fetchProject, fetchSponsorData } from './lib/github';
 import { profileForForm, startProfile } from './lib/presets';
 import { forgetProjects, projectFor, saveProject, withProject } from './lib/project';
+import { loadPortrait } from './lib/portrait';
+import { autoRefreshFiles } from './lib/autorefresh';
 import { loadPref, savePref } from './lib/storage';
 import {
   VaultError,
@@ -114,6 +116,15 @@ export default function App() {
     setProfile((p) => (p.source === 'github' && keyOf(p.login) === key ? { ...p, sponsorData } : p));
   }, []);
 
+  // The avatar as a grid of brightness levels, for templates that draw it. Also on its own, for the same reason.
+  const addPortrait = useCallback(async (avatarUrl, key) => {
+    const portrait = await loadPortrait(avatarUrl);
+    if (!portrait) return;
+    const draft = drafts.current.get(key);
+    if (draft) drafts.current.set(key, { ...draft, portrait });
+    setProfile((p) => (p.source === 'github' && keyOf(p.login) === key ? { ...p, portrait } : p));
+  }, []);
+
   const activate = useCallback(
     async (login) => {
       const seq = ++requestSeq.current;
@@ -140,6 +151,7 @@ export default function App() {
         drafts.current.set(key, fresh);
         setProfile(fresh);
         loadSponsors(token, key);
+        addPortrait(live.avatarUrl, key);
       } catch (err) {
         if (seq !== requestSeq.current) return;
         if (err instanceof VaultError || err.status === 401) {
@@ -157,7 +169,7 @@ export default function App() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [signOut, loadSponsors]
+    [signOut, loadSponsors, addPortrait]
   );
 
   // Restore the last active account (if its key is still saved).
@@ -178,6 +190,7 @@ export default function App() {
       tokens.current.set(key, token);
       drafts.current.set(key, prepare(live));
       loadSponsors(token, key);
+      addPortrait(live.avatarUrl, key);
 
       if (vaultAvailable) {
         try {
@@ -438,6 +451,7 @@ export default function App() {
           output={output}
           templateName={template.name}
           artworkOnly={form === 'sponsors'}
+          autoRefresh={form === 'profile' ? () => autoRefreshFiles(profile, template, output.markdown) : undefined}
         />
       )}
     </div>

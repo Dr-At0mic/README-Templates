@@ -16,7 +16,9 @@ function sampleContributions() {
     if (streak === 0 && rand() < 0.06) streak = 3 + Math.floor(rand() * 9);
     const burst = streak > 0 ? (streak--, 4 + rand() * 14) : 0;
     const base = rand() < (weekend ? 0.25 : 0.7) ? rand() * 5 : 0;
-    days.push({ date: d.toISOString().slice(0, 10), count: Math.round(base + burst) });
+    // The last few days are always active, so templates that follow the current streak have one to show.
+    const recent = i < 6 ? 3 + ((i * 5) % 7) : 0;
+    days.push({ date: d.toISOString().slice(0, 10), count: Math.max(recent, Math.round(base + burst)) });
   }
   return { total: days.reduce((sum, d) => sum + d.count, 0), days };
 }

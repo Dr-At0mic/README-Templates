@@ -1,2 +1,4 @@
 # Shell scripts run inside WSL/Linux; CRLF line endings would break them.
 *.sh text eol=lf
+# The bundled action is compared byte for byte in CI.
+action/index.mjs text eol=lf linguist-generated=true
