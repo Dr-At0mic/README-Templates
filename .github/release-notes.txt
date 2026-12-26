@@ -1,4 +1,9 @@
-What's new in 1.9.0
+What's new in 1.9.1
+
+- Burrow replaces Pacman: your year as the tunnels under a garden. A mole with a headlamp digs past your days to a crystal, then finds your repos, the beetles. If you used Pacman, your role and closing line carry over; publish again to get the new artwork.
+- The web version can now save your GitHub key on your device, encrypted, if you choose to.
+
+Also new since 1.8: everything in 1.9.0
 
 Five new templates
 - Phosphor: your avatar printed in characters on a glowing terminal, beside a report of your real numbers. Four screen colours.

@@ -40,7 +40,7 @@ Most README generators hand you a block of markdown, and the rest is your job: c
 
 ## Your token stays with you
 
-You don't hand your GitHub access to anyone. There's **no server, no sign-up and no analytics**: the app runs entirely on your own computer, in its own window or in your browser. In the browser version, keys last only until you close the tab.
+You don't hand your GitHub access to anyone. There's **no server, no sign-up and no analytics**: the app runs entirely on your own computer, in its own window or in your browser. In the browser version, a key is kept only until you close the tab, unless you choose to save it on that device.
 
 - **Direct to GitHub:** your token only ever goes from your machine to GitHub's own API (`api.github.com`), never to us or any third party. The desktop app is locked down to make sure of it: it can't contact any other address.
 - **Your choice of storage:** for each account, save it on this device (encrypted with AES-256-GCM, using a device key the app can't export), keep it for this session only, or remove it. **Clear all saved keys** wipes everything at once.
@@ -135,15 +135,15 @@ A README for one of your projects instead of your profile, set in an original wo
   <img src="assets/public/block-party.png" alt="The Block Party template for a sample project called sky-hop-tower: the name in studded bricks beside a blocky concert with a crowd and a leaderboard, a tracklist of features, install steps as numbered platforms, and the game-world scene with a tower climb and a backpack" width="100%">
 </p>
 
-### Pacman · animated, retro arcade
+### Burrow · animated, playful
 
-Your year as an arcade maze, with a demo game playing on it.
-- **The attract screen:** the maze is your contribution calendar, one column per week and one row per weekday, with a pellet for every day (bigger on busier days) and your busiest days as the power pellets. The walls are generated from your username and mirrored like a real arcade board, and your name lights up in the same neon tubing. After *READY!*, the chomper eats its way to a power pellet, powers up and hunts down the ghosts, which are your featured repos. Each one pops its stars before floating home to the pen. The HUD keeps score: contributions, best day, streak, and your level (years on GitHub).
-- **Scoreboard:** meet the ghosts, one per project, then your numbers as an arcade high-score table, ranked, and your languages as bonus items.
-- **The end card:** an intermission chase, then the chomper writes out your sign-off. *Thanks for playing!* You can set your player class and the closing line.
+Your year as the tunnels under a garden, with a mole digging through them.
+- **Under the garden:** the tunnels are your contribution calendar, one column per week and one row per weekday, with a seed for every day (bigger on busier days) and crystals on your busiest days. The tunnel walls are generated from your username, so every burrow is different. A mole with a headlamp digs its way to a crystal, its lamp flares, and it finds the beetles hiding in the dark, which are your featured repos. Each one shows its stars, then curls up and rolls home to the nest. It's night in dark mode and morning in light mode.
+- **The finds:** meet the beetles, one per project, then your numbers as the haul, biggest first, and your languages as crystals.
+- **The end card:** the beetles parade home with the mole behind them, then the mole digs out your sign-off. *Thanks for digging!* You can set your role and the closing line.
 
 <p align="center">
-  <img src="assets/public/pacman.png" alt="The Pacman template: the name in neon tube lettering over a blue arcade maze made from a year of contributions, with pellets for days, a yellow chomper, ghosts in the pen and an arcade HUD, above a scoreboard of ghosts named after repositories and a high-score table" width="100%">
+  <img src="assets/public/burrow.png" alt="The Burrow template: the name in rounded amber lettering in a night sky over a garden, with tunnels underground made from a year of contributions, seeds for days, glowing crystals, a mole with a headlamp and four beetles in their nest, above a list of beetles named after repositories and a table of numbers" width="100%">
 </p>
 
 ### Breakdown · animated, cinematic VFX
