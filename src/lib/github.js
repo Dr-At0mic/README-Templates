@@ -13,7 +13,7 @@ export class GitHubError extends Error {
   }
 }
 
-async function request(token, path, { method = 'GET', body } = {}) {
+async function request(token, path, { method = 'GET', body, onHeaders } = {}) {
   const res = await fetch(API + path, {
     method,
     headers: {
@@ -24,6 +24,7 @@ async function request(token, path, { method = 'GET', body } = {}) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
+  onHeaders?.(res.headers);
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
@@ -33,10 +34,8 @@ async function request(token, path, { method = 'GET', body } = {}) {
   return data;
 }
 
-const PROFILE_QUERY = `
-query {
-  viewer {
-    login name bio location websiteUrl twitterUsername email company createdAt avatarUrl url
+const PROFILE_FIELDS = `
+    login name bio location websiteUrl twitterUsername company createdAt avatarUrl url
     followers { totalCount }
     socialAccounts(first: 10) { nodes { provider url } }
     pinnedItems(first: 6, types: REPOSITORY) {
@@ -56,8 +55,10 @@ query {
         weeks { contributionDays { date contributionCount } }
       }
     }
-  }
-}`;
+`;
+
+const PROFILE_QUERY = `query { viewer { email ${PROFILE_FIELDS} } }`;
+const PUBLIC_PROFILE_QUERY = `query ($login: String!) { user(login: $login) { ${PROFILE_FIELDS} } }`;
 
 const toRepo = (r) => ({
   name: r.name,
@@ -71,7 +72,17 @@ const toRepo = (r) => ({
 export async function fetchProfile(token) {
   const res = await request(token, '/graphql', { method: 'POST', body: { query: PROFILE_QUERY } });
   if (res?.errors?.length) throw new GitHubError(res.errors[0].message);
-  const v = res.data.viewer;
+  return toProfile(res.data.viewer);
+}
+
+/** Anyone's public profile, in the same shape. Used by the auto-refresh action, whose token isn't the owner's. */
+export async function fetchPublicProfile(token, login) {
+  const res = await request(token, '/graphql', { method: 'POST', body: { query: PUBLIC_PROFILE_QUERY, variables: { login } } });
+  if (res?.errors?.length) throw new GitHubError(res.errors[0].message);
+  return toProfile(res.data.user);
+}
+
+function toProfile(v) {
 
   // Public, non-fork repos only: the README is public, so private names must never leak into it.
   const repos = v.repositories.nodes.filter((r) => r.name.toLowerCase() !== v.login.toLowerCase()).map(toRepo);
@@ -244,10 +255,16 @@ export async function fetchSponsorData(token) {
 /** Inspect <login>/<name> (the profile repo by default) without changing anything, so the user can confirm. */
 export async function inspectRepo(token, login, name = login) {
   let repo;
+  let scopes = null; // classic tokens list their scopes; fine-grained ones don't, so null means unknown
+  const onHeaders = (headers) => {
+    const list = headers.get('x-oauth-scopes');
+    if (list) scopes = list.split(',').map((s) => s.trim());
+  };
+  const canWriteWorkflows = () => (scopes ? scopes.includes('workflow') : null);
   try {
-    repo = await request(token, `/repos/${login}/${name}`);
+    repo = await request(token, `/repos/${login}/${name}`, { onHeaders });
   } catch (err) {
-    if (err.status === 404) return { exists: false };
+    if (err.status === 404) return { exists: false, canWriteWorkflows: canWriteWorkflows() };
     throw err;
   }
   let readme = null;
@@ -265,13 +282,32 @@ export async function inspectRepo(token, login, name = login) {
     hasReadme: Boolean(readme),
     readmeName: readme?.path || '',
     readmeSha: readme?.sha || '',
+    canWriteWorkflows: canWriteWorkflows(),
   };
+}
+
+/** A text file on the default branch as { text, sha }, or null when there isn't one. */
+export async function readFile(token, login, name, path) {
+  try {
+    const file = await request(token, `/repos/${login}/${name}/contents/${path}`);
+    const bytes = Uint8Array.from(atob((file.content || '').replace(/\s/g, '')), (ch) => ch.charCodeAt(0));
+    return { text: new TextDecoder().decode(bytes), sha: file.sha };
+  } catch (err) {
+    if (err.status === 404) return null;
+    throw err;
+  }
+}
+
+/** path → Git SHA for every file on the default branch. */
+export async function listFiles(token, login, name) {
+  const tree = await request(token, `/repos/${login}/${name}/git/trees/HEAD?recursive=1`);
+  return new Map(tree.tree.filter((e) => e.type === 'blob').map((e) => [e.path, e.sha]));
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * Write every file to a repo in a single commit. files: [{ path, content }] — UTF-8 text.
+ * Write every file to a repo in a single commit. files: [{ path, content }] — UTF-8 text, or null to delete.
  * The profile repo (<login>/<login>, the default) is created if it's missing; any other repo must exist.
  */
 export async function publishFiles(token, { login, name = login, files, message }, onStep = () => {}) {
@@ -317,7 +353,7 @@ export async function publishFiles(token, { login, name = login, files, message 
     method: 'POST',
     body: {
       base_tree: parent.tree.sha,
-      tree: files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', content: f.content })),
+      tree: files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', ...(f.content === null ? { sha: null } : { content: f.content }) })),
     },
   });
   onStep('Committing');
@@ -333,7 +369,7 @@ export async function publishFiles(token, { login, name = login, files, message 
 // Empty repos have no ref to build a tree on; the contents API can seed them one file at a time.
 async function publishFileByFile(token, base, repo, files, message, onStep, isProfile) {
   let last;
-  for (const file of files) {
+  for (const file of files.filter((f) => f.content !== null)) {
     onStep(`Writing ${file.path}`);
     let sha;
     try {

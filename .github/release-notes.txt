@@ -1,16 +1,17 @@
-What's new in 1.8.0
+What's new in 1.9.0
 
-Block Party: a README for your projects, not just your profile
-- Your repo's name lands brick by brick in an original world of studded blocks, with a leaderboard of its stars, forks and license.
-- Two scenes: Concert, with a stage, a crowd and your features as an album tracklist, or Game world, with a climb, checkpoints and your features in a backpack.
-- Your install steps become an obstacle course that your character runs. You choose the skin, hair, face and outfit.
+Five new templates
+- Phosphor: your avatar printed in characters on a glowing terminal, beside a report of your real numbers. Four screen colours.
+- Islet: your year as a tiny isometric island, one tile per day, with your projects as its buildings.
+- Familiar: a pixel creature raised by your work. Your main language picks the animal, contributions grow it, and your streak sets its mood.
+- Bento: a clean tray of tiles for your year, streak, rhythm, languages, stars and what you're on now. Four colour schemes.
+- Liftoff, for project repos: a launch page with a rocket trail, your real install commands as a flight plan, and your features.
 
-Project READMEs
-- Pick one of your public repos and the app fills in the sections from its current README, or from its files if it has none: Overview, Features, Preview, Installation, Usage, Technologies, Structure, Contributing and License. Other sections are kept.
-- Edit any section, or empty it to leave it out. Your edits are saved per repo on your device.
-- Publish commits to the repo you picked. It tells you when it replaces a README, and warns you if that README changed on GitHub in the meantime.
-- With a fine-grained token, add Contents write access to the repos you want to publish to.
+Your README can stay fresh by itself
+- Tick "Refresh it every day" when you publish, and a small GitHub workflow in your profile repo redraws the README from your latest public activity. It uses GitHub's own token, never your key.
+- If you edit the README by hand, your text is left alone and only the artwork refreshes.
+- Your key needs the workflow permission for this. The app tells you if it's missing.
 
 Also new
-- The Templates page can be filtered by profile and project templates.
-- Code blocks in the preview look like they do on GitHub, and links to headings work.
+- Long dialogs scroll inside, so their buttons stay in view.
+- The top bar fits on narrow windows.

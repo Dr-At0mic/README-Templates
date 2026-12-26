@@ -1624,8 +1624,22 @@ input[type='checkbox'] {
   font-size: 13px;
 }
 
+/* Tall content scrolls inside the dialog, so the buttons stay in view. */
+.dialog-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 34px);
+}
+
 .dialog-body {
+  min-height: 0;
   padding: 20px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.dialog-body::-webkit-scrollbar {
+  display: none;
 }
 
 .dialog-footer {
@@ -1788,7 +1802,26 @@ input[type='checkbox'] {
 
 @media (max-width: 560px) {
   .topbar {
-    padding: 0 16px;
+    gap: 8px;
+    height: auto;
+    min-height: 56px;
+    padding: 8px 12px;
+  }
+
+  .topbar-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .topbar .button {
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+
+  /* The label says it; the icons are what doesn't fit. */
+  .topbar .button svg {
+    display: none;
   }
 
   .brand-name,

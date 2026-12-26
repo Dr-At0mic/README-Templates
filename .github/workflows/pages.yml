@@ -1,0 +1,49 @@
+# Publishes the web version to GitHub Pages. It's the same app as the desktop one, without the installer.
+#
+# First time: Settings → Pages → Source: GitHub Actions.
+# Optional repository secret WEB_VAULT_SECRET: lets people save an encrypted key in their browser. Without it,
+# keys last for the open tab only. Everything in a web page is public, so don't reuse the desktop app's value.
+
+name: Web version
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.repository == 'Dr-At0mic/README-Templates'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # A stale bundle would make people's daily refresh draw old art.
+      - run: npm run build:action -- --check
+      - run: npm run build:web
+        env:
+          VITE_VAULT_SECRET: ${{ secrets.WEB_VAULT_SECRET }}
+      # The privacy page keeps its address next to the app.
+      - run: cp -r privacy dist/privacy
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
