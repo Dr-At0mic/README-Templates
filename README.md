@@ -10,9 +10,9 @@
   <img src="assets/public/singularity.png" alt="The README Templates studio: profile fields on the left, a live preview of the animated Singularity template on the right" width="100%">
 </p>
 
-A desktop app for Windows and Linux (or a web app you run yourself). Pick a template, and it draws original artwork from your real GitHub activity. Tweak the text, see exactly how GitHub will show it in dark and light mode, and publish straight to your profile.
+A desktop app for Windows and Linux that also [runs in your browser](https://dr-at0mic.github.io/README-Templates/). Pick a template, and it draws original artwork from your real GitHub activity. Tweak the text, see exactly how GitHub will show it in dark and light mode, and publish straight to your profile.
 
-**[⬇ Download the latest release](https://github.com/Dr-At0mic/README-Templates/releases/latest)**
+**[▶ Try it in your browser](https://dr-at0mic.github.io/README-Templates/)** · **[⬇ Download the latest release](https://github.com/Dr-At0mic/README-Templates/releases/latest)**
 
 <a href="https://apps.microsoft.com/detail/9PKHWBM0FP7P"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft Store" width="200"></a>
 
@@ -40,14 +40,14 @@ Most README generators hand you a block of markdown, and the rest is your job: c
 
 ## Your token stays with you
 
-You don't hand your GitHub access to anyone. There's **no server, no sign-up and no analytics**: the app runs entirely on your own computer.
+You don't hand your GitHub access to anyone. There's **no server, no sign-up and no analytics**: the app runs entirely on your own computer, in its own window or in your browser. In the browser version, keys last only until you close the tab.
 
 - **Direct to GitHub:** your token only ever goes from your machine to GitHub's own API (`api.github.com`), never to us or any third party. The desktop app is locked down to make sure of it: it can't contact any other address.
 - **Your choice of storage:** for each account, save it on this device (encrypted with AES-256-GCM, using a device key the app can't export), keep it for this session only, or remove it. **Clear all saved keys** wipes everything at once.
 - **Public data only:** the app reads only your public, non-fork repositories, so private repo names never end up in a public README.
 - **Open source:** every line is in this repo, so you can check it yourself.
 
-Read the full **[privacy policy](https://dr-at0mic.github.io/readme-templates/privacy/)**.
+Read the full **[privacy policy](https://dr-at0mic.github.io/README-Templates/privacy/)**.
 
 <details>
 <summary>Technical details: how tokens are stored</summary>
