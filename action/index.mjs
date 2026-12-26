@@ -699,13 +699,19 @@ function toBase64(text2) {
   return btoa(binary);
 }
 
+// src/templates/renamed.js
+var RENAMED = { pacman: "burrow" };
+var currentId = (id) => Object.hasOwn(RENAMED, id) ? RENAMED[id] : id;
+
 // src/lib/presets.js
 var TEXT_FIELDS = ["name", "headline", "location", "intro", "now", "website", "email", "sponsorPitch"];
+var cleanValues = (values) => Object.values(values || {}).some(Boolean);
 function cleanTemplateData(data) {
   const out = {};
   for (const [templateId, values] of Object.entries(data || {})) {
     const kept = Object.entries(values || {}).filter(([, value]) => value);
-    if (kept.length) out[templateId] = Object.fromEntries(kept);
+    const id = currentId(templateId);
+    if (kept.length && (id === templateId || !cleanValues(data[id]))) out[id] = Object.fromEntries(kept);
   }
   return out;
 }
@@ -828,8 +834,8 @@ function ridge(counts, peak, rand, { x0, x1, base, amp, samples = 84 }) {
     const inner = (t3 - 0.14) / 0.72;
     const value = inner >= 0 && inner <= 1 && counts.length ? blurAt(counts, inner * (counts.length - 1)) : 0;
     const signal = Math.sqrt(value / peak);
-    const grain = Math.abs(Math.sin(t3 * 41 + phase) * 0.5 + (rand() - 0.5)) * 0.09;
-    const h = amp * envelope * (0.06 + 0.94 * signal + grain);
+    const grain2 = Math.abs(Math.sin(t3 * 41 + phase) * 0.5 + (rand() - 0.5)) * 0.09;
+    const h = amp * envelope * (0.06 + 0.94 * signal + grain2);
     points.push([x0 + t3 * (x1 - x0), base - h]);
   }
   return points;
@@ -5242,8 +5248,1476 @@ var breakdown = {
   render: render5
 };
 
-// src/templates/departures/art.js
+// src/templates/burrow/art.js
+var SANS4 = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+var MONO5 = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
+var EXPO4 = "cubic-bezier(0.16, 1, 0.3, 1)";
+var REDUCED4 = "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }";
+var LOOPS2 = `@keyframes flip{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+@keyframes paddle{50%{transform:rotate(0deg)}}`;
+var SEQ = `@keyframes fade{from{opacity:0}}
+@keyframes held{from{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes draw{from{stroke-dashoffset:1}}`;
 var THEMES6 = {
+  dark: {
+    sky: ["#0b1230", "#1d2a52"],
+    star: "#ffffff",
+    moon: "#f7ecc9",
+    grass: ["#4f9a5b", "#2f6b44"],
+    soil: "#5b3d29",
+    soilDark: "#2c1b12",
+    soilLit: "#83593b",
+    pebble: "#74533b",
+    floor: "#1b110c",
+    line: "#ffffff",
+    lineOp: 0.08,
+    fg: "#fbf1de",
+    muted: "#bcab94",
+    onSoil: "#fbeed8",
+    onSoilMuted: "#e2ccab",
+    name: ["#fff0c4", "#ffc46b", "#f58a45"],
+    nameLit: 0.55,
+    seed: "#ffe2a8",
+    levels: [0.34, 0.6, 0.76, 0.9, 1],
+    crystal: ["#d6fff8", "#5ff0e0", "#1fa99f"],
+    find: "#7df5e8",
+    ready: "#ffc46b",
+    fur: "#a79cc9",
+    furLit: "#c6bde0",
+    skin: "#ffb3a7",
+    helmet: "#ff8a4a",
+    helmetDark: "#d9622a",
+    lamp: "#fff6c9",
+    glow: "#fff6c9",
+    beam: 0.42,
+    edge: "#1b110c",
+    beetles: ["#4fe0a0", "#b9a0ff", "#ff917d", "#e6d15c"],
+    leg: "#d2bfa5",
+    spot: "#1b110c",
+    wing: "#fff3cf",
+    rows: ["#ffc46b", "#ffcf86", "#fbd9a2", "#f3dfbb", "#e9dcc4", "#d9ccb6", "#c9bca6"]
+  },
+  light: {
+    sky: ["#cfeaf5", "#f3f7ea"],
+    star: "#ffffff",
+    moon: "#ffd35c",
+    grass: ["#6cb85c", "#47924a"],
+    soil: "#bd9066",
+    soilDark: "#8a6040",
+    soilLit: "#d8b186",
+    pebble: "#a97d55",
+    floor: "#fbf0db",
+    line: "#000000",
+    lineOp: 0.1,
+    fg: "#2b1b10",
+    muted: "#6b543e",
+    onSoil: "#22130a",
+    onSoilMuted: "#321e10",
+    name: ["#c05a1c", "#9a4212", "#742c0a"],
+    nameLit: 0.35,
+    seed: "#8c5a1c",
+    levels: [0.34, 0.55, 0.72, 0.86, 1],
+    crystal: ["#8ff0e6", "#12b3a8", "#0a7a74"],
+    find: "#07746d",
+    ready: "#a34a12",
+    fur: "#6f6592",
+    furLit: "#9287b5",
+    skin: "#f59a8c",
+    helmet: "#f0702c",
+    helmetDark: "#bd4c14",
+    lamp: "#fff3b0",
+    glow: "#ffc93c",
+    beam: 0.75,
+    edge: "#3a2616",
+    beetles: ["#0d8557", "#6b49cc", "#c4432d", "#866800"],
+    leg: "#4a3220",
+    spot: "#2b1b10",
+    wing: "#ffe9b0",
+    rows: ["#8f3f0f", "#8a4617", "#834c20", "#7a4f29", "#705031", "#675039", "#5f4f40"]
+  }
+};
+var MONTHS3 = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+var r15 = (n) => Math.round(n * 10) / 10;
+var r23 = (n) => Math.round(n * 100) / 100;
+var fmt4 = (n) => Number(n || 0).toLocaleString("en-US");
+var trunc3 = (s, n) => {
+  const str = String(s ?? "");
+  return str.length > n ? `${str.slice(0, Math.max(1, n - 1)).trimEnd()}…` : str;
+};
+var short2 = (v) => v >= 1e4 ? `${Math.round(v / 1e3)}K` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}K` : String(v);
+var dayMonth2 = (iso2) => iso2 ? `${Number(iso2.slice(8, 10))} ${MONTHS3[Number(iso2.slice(5, 7)) - 1]}` : "";
+var secs = (t3) => `${r23(t3)}s`;
+var pth2 = (strings, ...vals) => strings.reduce((s, str, i) => s + str + (i < vals.length ? typeof vals[i] === "number" ? r15(vals[i]) : vals[i] : ""), "");
+function balance3(text2, maxChars) {
+  const t3 = String(text2 || "").trim().replace(/\s+/g, " ");
+  if (t3.length <= maxChars) return t3 ? [t3] : [];
+  let cut3 = -1;
+  for (let i = 0; i < t3.length; i++) {
+    if (t3[i] === " " && (cut3 < 0 || Math.abs(i - t3.length / 2) < Math.abs(cut3 - t3.length / 2))) cut3 = i;
+  }
+  return cut3 < 0 ? [trunc3(t3, maxChars)] : [trunc3(t3.slice(0, cut3), maxChars), trunc3(t3.slice(cut3 + 1), maxChars)];
+}
+function mix3(a2, b, t3) {
+  const p = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+  const A = p(a2);
+  const B = p(b);
+  return `#${A.map((v, i) => Math.round(v + (B[i] - v) * t3).toString(16).padStart(2, "0")).join("")}`;
+}
+var PIXEL = {
+  " ": "..... ..... ..... ..... ..... ..... .....",
+  A: ".###. #...# #...# ##### #...# #...# #...#",
+  B: "####. #...# #...# ####. #...# #...# ####.",
+  C: ".###. #...# #.... #.... #.... #...# .###.",
+  D: "###.. #..#. #...# #...# #...# #..#. ###..",
+  E: "##### #.... #.... ####. #.... #.... #####",
+  F: "##### #.... #.... ####. #.... #.... #....",
+  G: ".###. #...# #.... #.### #...# #...# .####",
+  H: "#...# #...# #...# ##### #...# #...# #...#",
+  I: ".###. ..#.. ..#.. ..#.. ..#.. ..#.. .###.",
+  J: "..### ...#. ...#. ...#. ...#. #..#. .##..",
+  K: "#...# #..#. #.#.. ##... #.#.. #..#. #...#",
+  L: "#.... #.... #.... #.... #.... #.... #####",
+  M: "#...# ##.## #.#.# #.#.# #...# #...# #...#",
+  N: "#...# #...# ##..# #.#.# #..## #...# #...#",
+  O: ".###. #...# #...# #...# #...# #...# .###.",
+  P: "####. #...# #...# ####. #.... #.... #....",
+  Q: ".###. #...# #...# #...# #.#.# #..#. .##.#",
+  R: "####. #...# #...# ####. #.#.. #..#. #...#",
+  S: ".#### #.... #.... .###. ....# ....# ####.",
+  T: "##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#..",
+  U: "#...# #...# #...# #...# #...# #...# .###.",
+  V: "#...# #...# #...# #...# #...# .#.#. ..#..",
+  W: "#...# #...# #...# #.#.# #.#.# #.#.# .#.#.",
+  X: "#...# #...# .#.#. ..#.. .#.#. #...# #...#",
+  Y: "#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..",
+  Z: "##### ....# ...#. ..#.. .#... #.... #####",
+  0: ".###. #...# #..## #.#.# ##..# #...# .###.",
+  1: "..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.",
+  2: ".###. #...# ....# ...#. ..#.. .#... #####",
+  3: "##### ...#. ..#.. ...#. ....# #...# .###.",
+  4: "...#. ..##. .#.#. #..#. ##### ...#. ...#.",
+  5: "##### #.... ####. ....# ....# #...# .###.",
+  6: "..##. .#... #.... ####. #...# #...# .###.",
+  7: "##### ....# ...#. ..#.. .#... .#... .#...",
+  8: ".###. #...# #...# .###. #...# #...# .###.",
+  9: ".###. #...# #...# .#### ....# ...#. .##..",
+  ".": "..... ..... ..... ..... ..... .##.. .##..",
+  ",": "..... ..... ..... ..... .##.. ..#.. .#...",
+  ":": "..... .##.. .##.. ..... .##.. .##.. .....",
+  ";": "..... .##.. .##.. ..... .##.. ..#.. .#...",
+  "!": "..#.. ..#.. ..#.. ..#.. ..#.. ..... ..#..",
+  "?": ".###. #...# ....# ...#. ..#.. ..... ..#..",
+  "-": "..... ..... ..... .###. ..... ..... .....",
+  _: "..... ..... ..... ..... ..... ..... #####",
+  "'": "..#.. ..#.. .#... ..... ..... ..... .....",
+  '"': ".#.#. .#.#. ..... ..... ..... ..... .....",
+  "/": "....# ....# ...#. ..#.. .#... #.... #....",
+  "|": "..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#..",
+  "·": "..... ..... ..... ..#.. ..... ..... .....",
+  "★": "..#.. ..#.. ##### .###. .#.#. #...# .....",
+  "+": "..... ..#.. ..#.. ##### ..#.. ..#.. .....",
+  "*": "..... #.#.# .###. ##### .###. #.#.# .....",
+  "=": "..... ..... ##### ..... ##### ..... .....",
+  "%": "##..# ##.#. ...#. ..#.. .#... .#.## #..##",
+  "#": ".#.#. ##### .#.#. .#.#. .#.#. ##### .#.#.",
+  "@": ".###. #...# #.### #.#.# #.##. #.... .####",
+  "&": ".##.. #..#. #.#.. .#... #.#.# #..#. .##.#",
+  "(": "...#. ..#.. .#... .#... .#... ..#.. ...#.",
+  ")": ".#... ..#.. ...#. ...#. ...#. ..#.. .#...",
+  "<": "...#. ..#.. .#... #.... .#... ..#.. ...#.",
+  ">": ".#... ..#.. ...#. ....# ...#. ..#.. .#...",
+  "×": "..... #...# .#.#. ..#.. .#.#. #...# ....."
+};
+var pixelSafe = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/\s+/g, " ");
+var pixelWidth = (s, px) => {
+  const len2 = [...pixelSafe(s)].length;
+  return len2 ? (len2 * 6 - 1) * px : 0;
+};
+function glyphPath(ch) {
+  return PIXEL[ch].split(" ").map((row, y) => {
+    let d = "";
+    for (let x = 0; x < 5; x++) {
+      if (row[x] !== "#") continue;
+      let e = x;
+      while (e < 5 && row[e] === "#") e++;
+      d += `M${x} ${y}h${e - x}v1h${x - e}z`;
+      x = e;
+    }
+    return d;
+  }).join("");
+}
+function pixelKit() {
+  const used = /* @__PURE__ */ new Set();
+  const id = (ch) => `px${ch.codePointAt(0).toString(16)}`;
+  const glyphs = (str) => [...str].map((ch, i) => {
+    if (ch === " ") return "";
+    used.add(ch);
+    return `<use xlink:href="#${id(ch)}" x="${i * 6}"/>`;
+  }).join("");
+  function text2(s, x, y, px, { anchor: anchor3 = "start", fill, attrs = "" } = {}) {
+    const str = pixelSafe(s);
+    if (!str.trim()) return "";
+    if (![...str].every((ch) => PIXEL[ch])) {
+      return `<text x="${r15(x)}" y="${r15(y)}" text-anchor="${anchor3}" font-family="${MONO5}" font-size="${r15(px * 8)}" font-weight="700" fill="${fill}"${attrs}>${escapeXml(String(s).toUpperCase())}</text>`;
+    }
+    const w = pixelWidth(str, px);
+    const x0 = anchor3 === "middle" ? x - w / 2 : anchor3 === "end" ? x - w : x;
+    return `<g transform="translate(${r23(x0)} ${r23(y - 7 * px)}) scale(${px})" fill="${fill}"${attrs}>${glyphs(str)}</g>`;
+  }
+  function strip() {
+    [..."0123456789"].forEach((ch) => used.add(ch));
+    return `<g id="dstrip">${Array.from({ length: 40 }, (_, i) => `<use xlink:href="#${id(String(i % 10))}" y="${i * 9}"/>`).join("")}</g><clipPath id="dclip"><rect x="-.5" y="-.5" width="6" height="8"/></clipPath>`;
+  }
+  const defs = () => [...used].map((ch) => `<path id="${id(ch)}" d="${glyphPath(ch)}"/>`).join("");
+  return { text: text2, strip, defs };
+}
+function pixelCounter(value, digits, x, baseline, px, fill, { anchor: anchor3 = "start", cls = "roll" } = {}) {
+  const str = String(Math.max(0, Math.round(value))).padStart(digits, "0");
+  const w = (str.length * 6 - 1) * px;
+  const x0 = anchor3 === "middle" ? x - w / 2 : anchor3 === "end" ? x - w : x;
+  return `<g transform="translate(${r23(x0)} ${r23(baseline - 7 * px)}) scale(${px})" fill="${fill}">${[...str].map((_, i) => {
+    const p = 10 ** (str.length - 1 - i);
+    let idx = Math.floor(value / p);
+    while (idx > 39) idx -= 10;
+    return `<g transform="translate(${i * 6} 0)" clip-path="url(#dclip)"><g class="${cls}" style="transform:translateY(${-idx * 9}px)"><use xlink:href="#dstrip"/></g></g>`;
+  }).join("")}</g>`;
+}
+var TUBE = {
+  A: [4, "M0 6V0H4V6M0 3.2H4"],
+  B: [4, "M3.2 3V0H0V6H4V3H0"],
+  C: [4, "M4 0H0V6H4"],
+  D: [4, "M0 0H2.6L4 1.6V4.4L2.6 6H0Z"],
+  E: [4, "M4 0H0V6H4M0 3H3"],
+  F: [4, "M4 0H0V6M0 3H3"],
+  G: [4, "M4 0H0V6H4V3.2H2"],
+  H: [4, "M0 0V6M4 0V6M0 3H4"],
+  I: [2, "M0 0H2M1 0V6M0 6H2"],
+  J: [4, "M1 0H4V6H0V4.4"],
+  K: [4, "M0 0V6M4 0L1.2 3H0M1.2 3L4 6"],
+  L: [4, "M0 0V6H4"],
+  M: [5, "M0 6V0L2.5 3.4L5 0V6"],
+  N: [4, "M0 6V0L4 6V0"],
+  O: [4, "M0 0H4V6H0Z"],
+  P: [4, "M0 6V0H4V3.2H0"],
+  Q: [4, "M0 0H4V6H0ZM2.6 4.6L4.4 6.4"],
+  R: [4, "M0 6V0H4V3.2H0M1.8 3.2L4 6"],
+  S: [4, "M4 0H0V3H4V6H0"],
+  T: [4, "M0 0H4M2 0V6"],
+  U: [4, "M0 0V6H4V0"],
+  V: [4, "M0 0V3.4L2 6L4 3.4V0"],
+  W: [5, "M0 0V6L2.5 2.6L5 6V0"],
+  X: [4, "M0 0L4 6M4 0L0 6"],
+  Y: [4, "M0 0L2 3L4 0M2 3V6"],
+  Z: [4, "M0 0H4L0 6H4"],
+  0: [4, "M0 0H4V6H0ZM1.2 4.4L2.8 1.6"],
+  1: [4, "M0.6 1.2L2 0V6M0.4 6H3.6"],
+  2: [4, "M0 0H4V3H0V6H4"],
+  3: [4, "M0 0H4V6H0M1 3H4"],
+  4: [4, "M0 0V3.6H4M3 0V6"],
+  5: [4, "M4 0H0V2.8H4V6H0"],
+  6: [4, "M4 0H0V6H4V3H0"],
+  7: [4, "M0 0H4L1.6 6"],
+  8: [4, "M0 0H4V6H0ZM0 3H4"],
+  9: [4, "M4 3H0V0H4V6H0"],
+  "-": [3, "M0.2 3H2.8"],
+  _: [3.4, "M0 6H3.4"],
+  ".": [0.8, "M0.4 5.9V6.1"],
+  ",": [0.8, "M0.6 5.6L0.2 7"],
+  "!": [0.8, "M0.4 0V3.8M0.4 5.9V6.1"],
+  "'": [0.8, "M0.4 0V1.6"],
+  " ": [2.4, ""]
+};
+var TUBE_GAP = 1.5;
+function tubePolys(d) {
+  const polys = [];
+  const tokens = d.match(/[MLHVZ]|-?[\d.]+/g) || [];
+  let cur = null;
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const t3 = tokens[i];
+    if (t3 === "M") {
+      x = Number(tokens[++i]);
+      y = Number(tokens[++i]);
+      cur = { pts: [[x, y]], closed: false };
+      polys.push(cur);
+    } else if (t3 === "L") {
+      x = Number(tokens[++i]);
+      y = Number(tokens[++i]);
+      cur.pts.push([x, y]);
+    } else if (t3 === "H") {
+      x = Number(tokens[++i]);
+      cur.pts.push([x, y]);
+    } else if (t3 === "V") {
+      y = Number(tokens[++i]);
+      cur.pts.push([x, y]);
+    } else if (t3 === "Z") cur.closed = true;
+  }
+  return polys;
+}
+function roundPoly(pts, r3, closed) {
+  if (pts.length < 2) return "";
+  if (pts.length === 2 && !closed) return pth2`M${pts[0][0]} ${pts[0][1]}L${pts[1][0]} ${pts[1][1]}`;
+  const corner = (a2, p, b) => {
+    const d1 = Math.hypot(p[0] - a2[0], p[1] - a2[1]) || 1;
+    const d2 = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1;
+    const k1 = Math.min(r3, d1 / 2) / d1;
+    const k2 = Math.min(r3, d2 / 2) / d2;
+    return { a: [p[0] + (a2[0] - p[0]) * k1, p[1] + (a2[1] - p[1]) * k1], p, b: [p[0] + (b[0] - p[0]) * k2, p[1] + (b[1] - p[1]) * k2] };
+  };
+  const seg = (k) => pth2`L${k.a[0]} ${k.a[1]}Q${k.p[0]} ${k.p[1]} ${k.b[0]} ${k.b[1]}`;
+  if (closed) {
+    const n = pts.length;
+    const ks = pts.map((p, i) => corner(pts[(i - 1 + n) % n], p, pts[(i + 1) % n]));
+    return pth2`M${ks[0].b[0]} ${ks[0].b[1]}` + ks.slice(1).map(seg).join("") + seg(ks[0]) + "Z";
+  }
+  let d = pth2`M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) d += seg(corner(pts[i - 1], pts[i], pts[i + 1]));
+  const e = pts[pts.length - 1];
+  return d + pth2`L${e[0]} ${e[1]}`;
+}
+var ACCENT = {
+  "́": "M-0.5 -0.9L0.7 -2.1",
+  // acute
+  "̀": "M0.5 -0.9L-0.7 -2.1",
+  // grave
+  "̂": "M-1.1 -0.9L0 -2L1.1 -0.9",
+  // circumflex
+  "̌": "M-1.1 -2L0 -0.9L1.1 -2",
+  // caron
+  "̃": "M-1.4 -1.1L-0.5 -1.9L0.5 -1.1L1.4 -1.9",
+  // tilde
+  "̈": "M-0.9 -1.5V-1.3M0.9 -1.5V-1.3",
+  // diaeresis
+  "̇": "M0 -1.5V-1.3",
+  // dot above
+  "̊": "M-0.6 -0.9H0.6V-2.1H-0.6Z",
+  // ring
+  "̧": "M0 6V7.1L-0.8 7.7"
+  // cedilla
+};
+var tubeClusters = (s) => String(s).toUpperCase().normalize("NFD").match(new RegExp("\\P{M}\\p{M}*", "gu")) || [];
+var canTube = (s) => tubeClusters(s).every((cl) => TUBE[cl[0]] && [...cl.slice(1)].every((mk) => ACCENT[mk]));
+var tubeAccented = (s) => tubeClusters(s).some((cl) => [...cl.slice(1)].some((mk) => mk !== "̧"));
+var tubeUnits = (s) => {
+  const cls = tubeClusters(s);
+  return cls.reduce((sum, cl) => sum + TUBE[cl[0]][0], 0) + TUBE_GAP * Math.max(0, cls.length - 1);
+};
+function tubeGlyphs(s, x, y, u) {
+  let cx = x;
+  return tubeClusters(s).map((cl) => {
+    const ch = cl[0];
+    const [w, d] = TUBE[ch];
+    const at3 = (ox) => (poly) => roundPoly(poly.pts.map(([px, py]) => [cx + (ox + px) * u, y + py * u]), u * (ch === "O" || ch === "0" ? 1.4 : 0.9), poly.closed);
+    const pathD = tubePolys(d).map(at3(0)).join("") + [...cl.slice(1)].map((mk) => tubePolys(ACCENT[mk]).map(at3(w / 2)).join("")).join("");
+    cx += (w + TUBE_GAP) * u;
+    return pathD;
+  }).filter(Boolean);
+}
+function digNumbers(profile) {
+  const days = (profile.contributions?.days || []).slice(-365);
+  let streak = 0;
+  let run = 0;
+  let peak = -1;
+  days.forEach((d, i) => {
+    run = d.count > 0 ? run + 1 : 0;
+    streak = Math.max(streak, run);
+    if (d.count > 0 && (peak < 0 || d.count > days[peak].count)) peak = i;
+  });
+  const last = days.length ? (/* @__PURE__ */ new Date(`${days[days.length - 1].date}T00:00:00Z`)).getUTCDay() : 6;
+  const pad = 6 - last;
+  const grid2 = Array.from({ length: 53 }, () => Array(7).fill(null));
+  days.forEach((d, i) => {
+    const k = days.length - 1 - i + pad;
+    const week = 52 - Math.floor(k / 7);
+    if (week >= 0) grid2[week][6 - k % 7] = { ...d, index: i };
+  });
+  const counts = days.map((d) => d.count).filter((v) => v > 0).sort((a2, b) => a2 - b);
+  const q = (f) => counts[Math.min(counts.length - 1, Math.floor(f * counts.length))] || 0;
+  const cuts = [q(0.25), q(0.5), q(0.75)];
+  const level = (v) => v <= 0 ? 0 : v <= cuts[0] ? 1 : v <= cuts[1] ? 2 : v <= cuts[2] ? 3 : 4;
+  const crystals = [];
+  grid2.flatMap((week, w) => week.map((day, d) => day && day.count > 0 ? { w, d, ...day } : null).filter(Boolean)).sort((a2, b) => b.count - a2.count || b.index - a2.index).forEach((p) => {
+    if (crystals.length < 4 && crystals.every((o) => Math.abs(o.w - p.w) >= 4)) crystals.push(p);
+  });
+  const total = profile.contributions?.total ?? days.reduce((s, d) => s + d.count, 0);
+  const thisYear = (/* @__PURE__ */ new Date()).getFullYear();
+  return {
+    days,
+    grid: grid2,
+    level,
+    crystals,
+    total,
+    active: counts.length,
+    streak,
+    peak: peak >= 0 ? { index: peak, ...days[peak] } : null,
+    maxDay: peak >= 0 ? days[peak].count : 0,
+    years: Math.max(1, thisYear - (profile.joinedYear || thisYear)),
+    since: profile.joinedYear || thisYear,
+    stars: profile.totalStars ?? (profile.repos || []).reduce((s, r3) => s + (r3.stars || 0), 0),
+    followers: profile.followers || 0
+  };
+}
+var featuredRepos2 = (profile) => (profile.featured || []).map((r3) => (profile.repos || []).find((x) => x.name === r3)).filter(Boolean);
+var COLS = 53;
+var ROWS = 9;
+var MID = 26;
+var TUN = 4;
+var DOOR = [MID, 8];
+var NEST_Y = 9.12;
+var NEST_FLOOR = 9.8;
+var SLOTS = [23.6, 25.2, 26.8, 28.4];
+var START = [MID, 0];
+function neighbours(m, c2, r3) {
+  const out = [];
+  if (r3 > 0 && !m.V[c2][r3 - 1]) out.push([c2, r3 - 1, 0, -1, 0]);
+  if (c2 > 0 ? !m.H[c2 - 1][r3] : r3 === TUN) out.push(c2 > 0 ? [c2 - 1, r3, -1, 0, 0] : [COLS - 1, r3, -1, 0, 1]);
+  if (r3 < ROWS - 1 && !m.V[c2][r3]) out.push([c2, r3 + 1, 0, 1, 0]);
+  if (c2 < COLS - 1 ? !m.H[c2][r3] : r3 === TUN) out.push(c2 < COLS - 1 ? [c2 + 1, r3, 1, 0, 0] : [0, r3, 1, 0, 1]);
+  return out;
+}
+function bfs(m, c0, r0) {
+  const dist = new Int16Array(COLS * ROWS).fill(-1);
+  const prev = new Int16Array(COLS * ROWS).fill(-1);
+  const k0 = r0 * COLS + c0;
+  const queue = [k0];
+  dist[k0] = 0;
+  for (let h = 0; h < queue.length; h++) {
+    const k = queue[h];
+    const c2 = k % COLS;
+    const r3 = (k - c2) / COLS;
+    for (const [nc, nr] of neighbours(m, c2, r3)) {
+      const nk = nr * COLS + nc;
+      if (dist[nk] < 0) {
+        dist[nk] = dist[k] + 1;
+        prev[nk] = k;
+        queue.push(nk);
+      }
+    }
+  }
+  return {
+    dist: (c2, r3) => dist[r3 * COLS + c2],
+    path(c2, r3) {
+      const out = [];
+      let k = r3 * COLS + c2;
+      if (dist[k] < 0) return out;
+      while (k !== k0) {
+        out.unshift([k % COLS, Math.floor(k / COLS)]);
+        k = prev[k];
+      }
+      return out;
+    }
+  };
+}
+function buildMaze(seed) {
+  const rand = seededRandom(`burrow:maze:${seed}`);
+  const H = Array.from({ length: COLS - 1 }, () => Array(ROWS).fill(false));
+  const V = Array.from({ length: COLS }, () => Array(ROWS - 1).fill(false));
+  const m = { H, V };
+  const keep = ([k, c2, r3]) => k === "H" && (r3 === 8 && c2 >= 21 && c2 <= 30 || r3 === TUN && (c2 === 0 || c2 === COLS - 2) || r3 === 0 && c2 >= MID - 1 && c2 <= MID);
+  const total = (COLS - 1) * ROWS + COLS * (ROWS - 1);
+  let closed = 0;
+  const run = (i, j, dx, dy, len2) => {
+    const out = [];
+    let x = i;
+    let y = j;
+    for (let k = 0; k < len2; k++) {
+      if (dx) {
+        const ix = dx > 0 ? x : x - 1;
+        if (ix < 0 || ix > COLS - 1 || y < 1 || y > ROWS - 1) return null;
+        out.push(["V", ix, y - 1]);
+        x += dx;
+      } else {
+        const jy = dy > 0 ? y : y - 1;
+        if (x < 1 || x > COLS - 1 || jy < 0 || jy > ROWS - 1) return null;
+        out.push(["H", x - 1, jy]);
+        y += dy;
+      }
+    }
+    return { out, end: [x, y] };
+  };
+  const mirror = ([k, c2, r3]) => k === "V" ? ["V", COLS - 1 - c2, r3] : ["H", COLS - 2 - c2, r3];
+  const valid = () => {
+    for (let c2 = 0; c2 < COLS; c2++) for (let r3 = 0; r3 < ROWS; r3++) if (neighbours(m, c2, r3).length < 2) return false;
+    const b = bfs(m, START[0], START[1]);
+    for (let c2 = 0; c2 < COLS; c2++) for (let r3 = 0; r3 < ROWS; r3++) if (b.dist(c2, r3) < 0) return false;
+    return true;
+  };
+  for (let tries = 0; tries < 2600 && closed < total * 0.27; tries++) {
+    const i = Math.floor(rand() * (MID + 2));
+    const j = Math.floor(rand() * (ROWS + 1));
+    const horiz = rand() < 0.62;
+    const sign = rand() < 0.5 ? -1 : 1;
+    const a2 = horiz ? run(i, j, sign, 0, 1 + Math.floor(rand() * 4)) : run(i, j, 0, sign, 1 + Math.floor(rand() * 2));
+    if (!a2) continue;
+    let units = a2.out;
+    if (rand() < 0.32) {
+      const turn = rand() < 0.5 ? -1 : 1;
+      const b = horiz ? run(a2.end[0], a2.end[1], 0, turn, 1 + Math.floor(rand() * 2)) : run(a2.end[0], a2.end[1], turn, 0, 1 + Math.floor(rand() * 3));
+      if (b) units = units.concat(b.out);
+    }
+    units = units.concat(units.map(mirror));
+    if (units.some(keep)) continue;
+    const fresh = units.filter(([k, c2, r3]) => !m[k][c2][r3]);
+    if (!fresh.length) continue;
+    fresh.forEach(([k, c2, r3]) => m[k][c2][r3] = true);
+    if (valid()) closed += fresh.length;
+    else fresh.forEach(([k, c2, r3]) => m[k][c2][r3] = false);
+  }
+  return m;
+}
+var SPEED = { mole: 10, hunt: 11.5, beetle: 8.2, startled: 4, found: 24, nest: 5 };
+var CATCH = 0.62;
+var FREEZE = 0.45;
+var DT = 1 / 120;
+var CORNERS = [
+  [0, 0],
+  [COLS - 1, 0],
+  [0, ROWS - 1],
+  [COLS - 1, ROWS - 1]
+];
+var dirOf = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? dx > 0 ? "r" : "l" : dy < 0 ? "u" : "d";
+function playDemo(m, n, beetleCount, seed) {
+  const seeds = /* @__PURE__ */ new Set();
+  n.grid.forEach((week, w) => week.forEach((day, d) => day && seeds.add(`${w},${d + 1}`)));
+  const gemNodes = n.crystals.length ? n.crystals.map((p) => [p.w, p.d + 1]) : CORNERS;
+  const fromStart = bfs(m, START[0], START[1]);
+  const runOf = ([c2, r3]) => fromStart.dist(c2, r3);
+  const fit = (p) => Math.abs(Math.min(Math.max(runOf(p), 20), 34) - runOf(p));
+  const target = fit(gemNodes[0]) === 0 ? gemNodes[0] : [...gemNodes].sort((a2, b) => fit(a2) - fit(b) || runOf(a2) - runOf(b))[0];
+  const toCrystal = fromStart.path(target[0], target[1]);
+  const tCrystal = toCrystal.length / SPEED.mole;
+  let today = [COLS - 1, 7];
+  n.grid[52].forEach((day, d) => day && (today = [52, d + 1]));
+  const clampC = (c2) => Math.max(0, Math.min(COLS - 1, c2));
+  const order = [
+    [clampC(target[0] - 6), 0],
+    [clampC(target[0] + 6), ROWS - 1],
+    [clampC(target[0] + 6), 0],
+    [clampC(target[0] - 6), ROWS - 1]
+  ];
+  const gap = Math.max(0.15, Math.min(0.45, (tCrystal - 0.8) / 4));
+  const plans = [
+    { chase: [0], release: (i) => 0.1 + i * gap },
+    { chase: [], release: (i) => 0.1 + i * gap },
+    { chase: [], release: (i) => Math.max(0.2, tCrystal - 1.4) + i * 0.2 },
+    { chase: [], release: (i) => tCrystal + 0.1 + i * 0.35, late: true }
+  ];
+  for (const plan of plans) {
+    const out = simulate(m, { plan, toCrystal, today, seeds, beetleCount, order, seed });
+    if (out) return { ...out, target };
+  }
+  return null;
+}
+function simulate(m, { plan, toCrystal, today, seeds, beetleCount, order, seed }) {
+  const rand = seededRandom(`burrow:demo:${seed}`);
+  const eaten = /* @__PURE__ */ new Map();
+  const popups = [];
+  const sprite = (x, y, node) => ({ x, y, node, from: null, q: [], leg: null, path: [], wp: [{ t: 0, x, y }], dirs: [], looks: [], mode: "wait" });
+  const mole = sprite(START[0], START[1], START);
+  mole.mode = "go";
+  mole.path = toCrystal.slice();
+  mole.vis = [{ t: 0, v: 1 }];
+  const beetles = Array.from({ length: beetleCount }, (_, i) => {
+    const g = sprite(SLOTS[i], NEST_Y, null);
+    g.i = i;
+    g.release = plan.release(i);
+    g.target = plan.chase.includes(i) ? "mole" : order[i % 4];
+    g.startled = false;
+    g.held = 0;
+    g.looks.push({ t: 0, v: "normal" });
+    g.dirs.push({ t: 0, v: "u" });
+    return g;
+  });
+  let t3 = 0;
+  let flareAt = null;
+  let freezeUntil = -1;
+  let doneAt = null;
+  const face = (s, dx, dy, at3) => {
+    if (Math.abs(dx) + Math.abs(dy) < 1e-6) return;
+    const dir = dirOf(dx, dy);
+    if (!s.dirs.length || s.dirs[s.dirs.length - 1].v !== dir) s.dirs.push({ t: at3, v: dir });
+  };
+  const look = (g, v, at3) => {
+    if (!g.looks.length || g.looks[g.looks.length - 1].v !== v) g.looks.push({ t: at3, v });
+  };
+  const step = (s, nb) => {
+    if (!nb) return;
+    const [c2, r3, dx, , tunnel] = nb;
+    if (tunnel) {
+      const out = dx < 0 ? -2 : COLS + 1;
+      const back = dx < 0 ? COLS + 1 : -2;
+      s.q.push({ x: out, y: r3 }, { x: out, y: -20, jump: 1 }, { x: back, y: -20, jump: 1 }, { x: back, y: r3, jump: 1 });
+    }
+    s.q.push({ x: c2, y: r3, node: [c2, r3] });
+  };
+  const toward = (s, [c2, r3]) => neighbours(m, s.node[0], s.node[1]).find(([a2, b]) => a2 === c2 && b === r3);
+  const nextNode = (s) => s.q.find((p) => p.node)?.node || s.node;
+  const prey = () => beetles.filter((g) => g.startled && (g.mode === "roam" || g.mode === "exit" || g.mode === "wait" && Number.isFinite(g.release)));
+  function decideMole(at3) {
+    const key = `${mole.node[0]},${mole.node[1]}`;
+    if (seeds.has(key) && !eaten.has(key)) eaten.set(key, Math.max(0, at3 - 0.03));
+    if (mole.mode === "go") {
+      if (mole.path.length) return step(mole, toward(mole, mole.path.shift()));
+      flareUp(at3);
+    }
+    if (mole.mode === "home") {
+      if (mole.path.length) return step(mole, toward(mole, mole.path.shift()));
+      mole.mode = "done";
+      doneAt = at3;
+      return;
+    }
+    if (mole.mode !== "hunt") return;
+    const left = prey();
+    if (!left.length) {
+      mole.mode = "done";
+      doneAt = at3;
+      beetles.forEach((g) => {
+        if (g.startled) {
+          g.startled = false;
+          look(g, "normal", at3);
+        }
+      });
+      return;
+    }
+    const b = bfs(m, mole.node[0], mole.node[1]);
+    let best = null;
+    left.forEach((g) => {
+      const [c2, r3] = g.mode === "roam" ? nextNode(g) : DOOR;
+      const d = b.dist(c2, r3);
+      if (d >= 0 && (!best || d < best.d)) best = { d, c: c2, r: r3, g };
+    });
+    if (!best) return;
+    if (best.d === 0) {
+      const opts = neighbours(m, mole.node[0], mole.node[1]);
+      const dist = (o) => Math.hypot(o[0] - best.g.x, o[1] - best.g.y);
+      return step(mole, opts.reduce((a2, o) => dist(o) < dist(a2) ? o : a2, opts[0]));
+    }
+    step(mole, toward(mole, b.path(best.c, best.r)[0]));
+  }
+  function decideBeetle(g) {
+    if (g.mode === "exit") g.mode = "roam";
+    const opts = neighbours(m, g.node[0], g.node[1]);
+    const ahead = opts.filter(([c2, r3]) => !g.from || c2 !== g.from[0] || r3 !== g.from[1]);
+    const choices2 = ahead.length ? ahead : opts;
+    let pick3;
+    if (g.startled) {
+      pick3 = choices2[Math.floor(rand() * choices2.length)];
+    } else {
+      const [tx, ty] = g.target === "mole" ? mole.node : g.target;
+      const near = (o) => Math.hypot(o[0] - tx, o[1] - ty);
+      pick3 = choices2.reduce((a2, o) => near(o) < near(a2) ? o : a2, choices2[0]);
+    }
+    step(g, pick3);
+  }
+  function decideFound(g) {
+    if (g.node[0] === DOOR[0] && g.node[1] === DOOR[1]) {
+      g.q.push({ x: DOOR[0], y: NEST_Y }, { x: SLOTS[g.i], y: NEST_Y, home: 1 });
+      return;
+    }
+    if (!g.path.length) g.path = bfs(m, g.node[0], g.node[1]).path(DOOR[0], DOOR[1]);
+    step(g, toward(g, g.path.shift()));
+  }
+  function flareUp(at3) {
+    flareAt = at3;
+    mole.mode = beetles.length ? "hunt" : "home";
+    if (!beetles.length) mole.path = bfs(m, mole.node[0], mole.node[1]).path(today[0], today[1]);
+    beetles.forEach((g) => {
+      if (g.mode === "home" || g.mode === "found") return;
+      g.startled = true;
+      look(g, "startled", at3);
+      if (g.mode === "wait" && !plan.late) g.release = Infinity;
+      if (g.mode === "roam" && g.q.length === 1 && g.q[0].node) {
+        const back = g.node;
+        g.node = g.q[0].node;
+        g.q = [{ x: back[0], y: back[1], node: back }];
+      }
+    });
+  }
+  function catchBeetle(g, at3) {
+    g.mode = "found";
+    g.startled = false;
+    g.held = at3 + FREEZE;
+    look(g, "found", at3);
+    popups.push({ t: at3, x: (g.x + mole.x) / 2, y: (g.y + mole.y) / 2, i: g.i });
+    freezeUntil = at3 + FREEZE;
+    mole.vis.push({ t: at3, v: 0 }, { t: at3 + FREEZE, v: 1 });
+    [mole, ...beetles].forEach((s) => (s.mode !== "found" || s === g) && s.wp.push({ t: at3, x: s.x, y: s.y }, { t: at3 + FREEZE, x: s.x, y: s.y }));
+    const k = g.q.findIndex((p) => p.node);
+    g.q = k >= 0 ? g.q.slice(0, k + 1) : [];
+    g.path = [];
+    if (!g.q.length && g.node) decideFound(g);
+  }
+  function advance(s, speed, dt, onNode) {
+    let budget = dt;
+    while (budget > 1e-9 && s.q.length) {
+      const p = s.q[0];
+      const now = t3 + (dt - budget);
+      if (p.jump) {
+        s.x = p.x;
+        s.y = p.y;
+        s.wp.push({ t: Math.max(now, s.wp[s.wp.length - 1].t + 2e-3), x: s.x, y: s.y });
+        s.q.shift();
+        continue;
+      }
+      if (s.leg !== p) {
+        s.leg = p;
+        face(s, p.x - s.x, p.y - s.y, now);
+      }
+      const d = Math.hypot(p.x - s.x, p.y - s.y);
+      if (d <= speed * budget) {
+        s.x = p.x;
+        s.y = p.y;
+        budget -= d / speed;
+        s.q.shift();
+        const done = t3 + (dt - budget);
+        s.wp.push({ t: done, x: s.x, y: s.y });
+        if (p.home) {
+          s.mode = "home";
+          look(s, "normal", done);
+        }
+        if (p.node) {
+          s.from = s.node;
+          s.node = p.node;
+          if (onNode) onNode(done);
+        }
+      } else {
+        s.x += (p.x - s.x) / d * speed * budget;
+        s.y += (p.y - s.y) / d * speed * budget;
+        budget = 0;
+      }
+    }
+  }
+  decideMole(0);
+  const CAP = 26;
+  while (t3 < CAP) {
+    const frozen = t3 < freezeUntil;
+    if (!frozen) {
+      advance(mole, mole.mode === "hunt" ? SPEED.hunt : SPEED.mole, DT, decideMole);
+      beetles.forEach((g) => {
+        if (g.mode === "wait" && t3 >= g.release) {
+          g.mode = "exit";
+          g.q.push({ x: DOOR[0], y: NEST_Y }, { x: DOOR[0], y: DOOR[1], node: DOOR });
+        }
+        if (g.mode === "exit" || g.mode === "roam") advance(g, g.startled ? SPEED.startled : g.mode === "exit" ? SPEED.nest : SPEED.beetle, DT, () => decideBeetle(g));
+      });
+    }
+    beetles.forEach((g) => g.mode === "found" && t3 >= g.held && advance(g, SPEED.found, DT, () => decideFound(g)));
+    t3 += DT;
+    if (!frozen && mole.mode !== "done") {
+      for (const g of beetles) {
+        if (g.mode !== "roam" && g.mode !== "exit" || Math.hypot(g.x - mole.x, g.y - mole.y) > CATCH) continue;
+        if (!g.startled) return null;
+        catchBeetle(g, t3);
+        break;
+      }
+    }
+    if (flareAt !== null && t3 - flareAt > 7.5 && mole.mode === "hunt") {
+      mole.mode = "done";
+      doneAt = t3;
+    }
+    const settled = beetles.every((g) => g.mode === "home" || g.mode === "wait" && !Number.isFinite(g.release) || g.mode === "roam" && g.startled);
+    if (mole.mode === "done" && !mole.q.length && t3 > freezeUntil && settled) break;
+  }
+  if (flareAt === null) return null;
+  const end = Math.max(t3, doneAt || 0) + 0.2;
+  [mole, ...beetles].forEach((s) => s.wp.push({ t: end, x: s.x, y: s.y }));
+  return { mole, beetles, eaten, popups, flareAt, end };
+}
+function simplify(wp) {
+  const out = [wp[0]];
+  for (let i = 1; i < wp.length - 1; i++) {
+    const a2 = out[out.length - 1];
+    const b = wp[i];
+    const c2 = wp[i + 1];
+    const v1 = [(b.x - a2.x) / Math.max(1e-6, b.t - a2.t), (b.y - a2.y) / Math.max(1e-6, b.t - a2.t)];
+    const v2 = [(c2.x - b.x) / Math.max(1e-6, c2.t - b.t), (c2.y - b.y) / Math.max(1e-6, c2.t - b.t)];
+    if (Math.abs(v1[0] - v2[0]) > 0.01 || Math.abs(v1[1] - v2[1]) > 0.01) out.push(b);
+  }
+  out.push(wp[wp.length - 1]);
+  return out;
+}
+function moleSvg(R, c2, { beam = "", still = false } = {}) {
+  const e = (cx, cy, rx, ry, fill, more = "") => `<ellipse cx="${r15(cx * R)}" cy="${r15(cy * R)}" rx="${r15(rx * R)}" ry="${r15(ry * R)}" fill="${fill}"${more}/>`;
+  const paw = (k) => `<g transform="translate(${r15(R * 0.18)} ${r15(k * R * 0.52)})"><g class="${still ? "" : "paw"}" style="transform:rotate(${k * -38}deg)">${e(0, k * 0.34, 0.24, 0.32, c2.skin)}<path d="${pth2`M${-R * 0.12} ${k * R * 0.6}v${k * R * 0.14}M${0} ${k * R * 0.64}v${k * R * 0.14}M${R * 0.12} ${k * R * 0.6}v${k * R * 0.14}`}" stroke="${c2.wing}" stroke-width="${r23(R * 0.08)}" stroke-linecap="round"/></g></g>`;
+  const outline = ` stroke="${c2.edge}" stroke-width="${r23(Math.max(0.6, R * 0.07))}"`;
+  return `${beam}<path d="${pth2`M${-R * 0.85} 0Q${-R * 1.15} ${R * 0.05} ${-R * 1.25} ${-R * 0.16}`}" fill="none" stroke="${c2.skin}" stroke-width="${r23(R * 0.13)}" stroke-linecap="round"/>${paw(-1)}${paw(1)}
+${e(0.92, 0, 0.3, 0.2, c2.skin)}${e(1.14, 0, 0.1, 0.12, c2.helmetDark)}${e(-0.08, 0, 0.94, 0.68, c2.fur, outline)}${e(-0.3, -0.16, 0.44, 0.26, c2.furLit, ' fill-opacity=".55"')}
+${e(0.42, 0, 0.42, 0.46, c2.helmet, outline)}<path d="${pth2`M${R * 0.06} 0H${R * 0.72}`}" stroke="${c2.helmetDark}" stroke-width="${r23(R * 0.13)}" stroke-linecap="round"/>${e(0.74, 0, 0.15, 0.19, c2.lamp, outline)}`;
+}
+var beamSvg = (R, len2, half, op) => `<path d="${pth2`M${R * 0.76} ${-R * 0.14}L${len2} ${-half}Q${len2 + half * 0.55} 0 ${len2} ${half}L${R * 0.76} ${R * 0.14}Z`}" fill="url(#beam)" opacity="${op}"/>`;
+var beamGrad = (c2, len2) => `<linearGradient id="beam" x1="0" y1="0" x2="${len2}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c2.glow}"/><stop offset="1" stop-color="${c2.glow}" stop-opacity="0"/></linearGradient>`;
+function beetleSvg(s, color, c2, { startled = false, still = false } = {}) {
+  const leg = (k, x, lean) => pth2`M${x * s} ${k * s * 0.2}L${(x + lean) * s} ${k * s * 0.5}`;
+  const legs = (sw) => [-1, 1].flatMap((k) => [leg(k, 0.16, 0.12 + sw * k * 0.07), leg(k, -0.04, sw * -k * 0.08), leg(k, -0.24, -0.12 + sw * k * 0.07)]).join("");
+  const stroke = `fill="none" stroke="${c2.leg}" stroke-width="${r23(s * 0.065)}" stroke-linecap="round"`;
+  const walk = still ? `<path d="${legs(1)}" ${stroke}/>` : `<path class="flip" style="animation-duration:.3s" d="${legs(1)}" ${stroke}/><path class="flip" style="animation-duration:.3s;animation-delay:-.15s" opacity="0" d="${legs(-1)}" ${stroke}/>`;
+  const head = `<path d="${pth2`M${s * 0.4} ${-s * 0.07}Q${s * 0.52} ${-s * 0.1} ${s * 0.56} ${-s * 0.24}M${s * 0.4} ${s * 0.07}Q${s * 0.52} ${s * 0.1} ${s * 0.56} ${s * 0.24}`}" ${stroke}/><circle cx="${r15(s * 0.34)}" r="${r15(s * 0.14)}" fill="${c2.leg}"/>`;
+  const half = (k) => pth2`M${s * 0.3} 0A${s * 0.37} ${s * 0.33} 0 0 ${k < 0 ? 0 : 1} ${-s * 0.44} 0Z`;
+  const spots = (k) => [[0.08, 0.15], [-0.18, 0.16]].map(([x, y]) => `<circle cx="${r15(x * s)}" cy="${r15(k * y * s)}" r="${r23(s * 0.055)}" fill="${c2.spot}" fill-opacity=".75"/>`).join("");
+  const shell = (k) => `<g${startled ? ` transform="rotate(${k * -32} ${r15(s * 0.28)} 0)"` : ""}><path d="${half(k)}" fill="${color}"/>${spots(k)}</g>`;
+  const wings = startled ? `<ellipse cx="${r15(-s * 0.24)}" cy="${r15(-s * 0.12)}" rx="${r15(s * 0.36)}" ry="${r15(s * 0.13)}" transform="rotate(16)" fill="${c2.wing}" fill-opacity=".9"/><ellipse cx="${r15(-s * 0.24)}" cy="${r15(s * 0.12)}" rx="${r15(s * 0.36)}" ry="${r15(s * 0.13)}" transform="rotate(-16)" fill="${c2.wing}" fill-opacity=".9"/>` : "";
+  const seam = startled ? "" : `<path d="${pth2`M${s * 0.28} 0H${-s * 0.42}`}" stroke="${c2.spot}" stroke-width="${r23(s * 0.045)}"/><ellipse cx="${r15(s * 0.02)}" cy="${r15(-s * 0.2)}" rx="${r15(s * 0.16)}" ry="${r15(s * 0.05)}" fill="#fff" fill-opacity=".4"/>`;
+  return `${walk}${head}${wings}${shell(-1)}${shell(1)}${seam}`;
+}
+var curledSvg = (s, color, c2) => `<circle r="${r15(s * 0.42)}" fill="${color}" fill-opacity=".25"/><circle r="${r15(s * 0.25)}" fill="${color}"/><path d="${pth2`M${-s * 0.17} ${-s * 0.1}Q0 ${s * 0.06} ${s * 0.17} ${-s * 0.1}`}" fill="none" stroke="${c2.spot}" stroke-width="${r23(s * 0.06)}"/>`;
+var crystalSvg = (r3, tones) => `<path d="${pth2`M0 ${-r3 * 1.25}L${r3 * 0.8} ${-r3 * 0.35}L${r3 * 0.5} ${r3}H${-r3 * 0.5}L${-r3 * 0.8} ${-r3 * 0.35}Z`}" fill="${tones[1]}"/><path d="${pth2`M0 ${-r3 * 1.25}L${-r3 * 0.8} ${-r3 * 0.35}L${-r3 * 0.5} ${r3}L${-r3 * 0.1} ${-r3 * 0.2}Z`}" fill="${tones[0]}"/><path d="${pth2`M${r3 * 0.8} ${-r3 * 0.35}L${r3 * 0.5} ${r3}H${-r3 * 0.5}L${r3 * 0.15} ${-r3 * 0.1}Z`}" fill="${tones[2]}" fill-opacity=".7"/>`;
+var grain = (x, y, r3) => pth2`M${x - r3 * 0.45} ${y + r3 * 0.45}l${r3 * 0.9} ${-r3 * 0.9}`;
+var P2 = 21;
+var X0 = 54;
+var Y0 = 314;
+var bx = (c2) => X0 + c2 * P2;
+var by = (r3) => Y0 + r3 * P2;
+var RADII = [1.1, 1.75, 2.3, 2.9, 3.5];
+var GEM_R = 7;
+var GROUND = 281;
+var T_NAME = 0.35;
+var T_WALLS = 0.55;
+var T_SWEEP = 0.95;
+var SWEEP = 1.1;
+var T_READY = 2.1;
+var T_PLAY = 2.8;
+var pct = (t3, D) => `${+Math.max(0, Math.min(100, t3 / D * 100)).toFixed(3)}%`;
+var at2 = (p) => `${r15(bx(p.x))}px,${r15(by(p.y))}px`;
+function moveKeys(name, wp, D) {
+  return `@keyframes ${name}{0%{transform:translate(${at2(wp[0])})}${wp.map((p) => `${pct(T_PLAY + p.t, D)}{transform:translate(${at2(p)})}`).join("")}}`;
+}
+function stepKeys(name, list, D, css, first) {
+  return `@keyframes ${name}{0%{${css(first)}}${list.map((s) => `${pct(T_PLAY + s.t, D)}{${css(s.v)}}`).join("")}}`;
+}
+var ROT = { r: 0, d: 90, l: 180, u: 270 };
+function heroSvg6(profile, themeName, { role }) {
+  const c2 = THEMES6[themeName];
+  const dark2 = themeName === "dark";
+  const W6 = 1200;
+  const H = 600;
+  const n = digNumbers(profile);
+  const name = profile.name || profile.login;
+  const login = profile.login || "player";
+  const repos = featuredRepos2(profile);
+  const maze = buildMaze(login);
+  const demo = playDemo(maze, n, Math.min(4, repos.length), login);
+  const px = pixelKit();
+  const css = [];
+  const D = r23(T_PLAY + (demo ? demo.end : 0) + 0.1);
+  const playT = (t3) => T_PLAY + t3;
+  let sprites = "";
+  let popups = "";
+  const beetleS = r15(P2 * 0.9);
+  const moleR = P2 * 0.42;
+  if (demo) {
+    const pw = simplify(demo.mole.wp);
+    const lastP = pw[pw.length - 1];
+    const lastDir = demo.mole.dirs[demo.mole.dirs.length - 1]?.v || "r";
+    css.push(
+      moveKeys("pm", pw, D),
+      stepKeys("pd", demo.mole.dirs, D, (v) => `transform:rotate(${ROT[v]}deg)`, demo.mole.dirs[0]?.v || "l"),
+      // The lamp flares when the mole reaches the crystal.
+      stepKeys("pb", [{ t: demo.flareAt, v: 1 }], D, (v) => `opacity:${v}`, 0)
+    );
+    const beam = `${beamSvg(moleR, 48, 15, c2.beam)}<g class="st" style="animation-name:pb">${beamSvg(moleR, 84, 34, c2.beam)}</g>`;
+    const moleOut = `<g class="mv" style="animation-name:pm;transform:translate(${at2(lastP)})"><g class="appear"><g class="st" style="animation-name:pd;transform:rotate(${ROT[lastDir]}deg)">${moleSvg(moleR, c2, { beam })}</g></g></g>`;
+    demo.beetles.forEach((g) => {
+      const i = g.i;
+      const color = c2.beetles[i];
+      const gw = simplify(g.wp);
+      const last = gw[gw.length - 1];
+      const finalLook = g.looks[g.looks.length - 1]?.v || "normal";
+      const finalDir = g.dirs[g.dirs.length - 1]?.v || "u";
+      const looks2 = { n: "normal", f: "startled", e: "found" };
+      css.push(moveKeys(`b${i}m`, gw, D), stepKeys(`b${i}d`, g.dirs, D, (v) => `transform:rotate(${ROT[v]}deg)`, "u"));
+      const layer = (k, art) => {
+        css.push(stepKeys(`b${i}${k}`, g.looks, D, (v) => `opacity:${v === looks2[k] ? 1 : 0}`, "normal"));
+        return `<g class="st" style="animation-name:b${i}${k}"${finalLook === looks2[k] ? "" : ' opacity="0"'}>${art}</g>`;
+      };
+      sprites += `<g class="mv" style="animation-name:b${i}m;transform:translate(${at2(last)})"><g class="appear"><g class="st" style="animation-name:b${i}d;transform:rotate(${ROT[finalDir]}deg)">
+${layer("n", beetleSvg(beetleS, color, c2))}
+${layer("f", beetleSvg(beetleS, color, c2, { startled: true }))}
+${layer("e", curledSvg(beetleS, color, c2))}</g></g></g>`;
+    });
+    sprites += moleOut;
+    demo.popups.forEach((p) => {
+      const repo = repos[p.i];
+      const label = repo?.stars ? `★${short2(repo.stars)}` : "FOUND";
+      popups += `<g class="win" style="animation-delay:${secs(playT(p.t))};animation-duration:${secs(FREEZE + 0.45)}" opacity="0">${px.text(label, bx(p.x), by(p.y) - 12, 1.8, { anchor: "middle", fill: c2.find })}</g>`;
+    });
+  }
+  const wallD = [];
+  for (let r3 = 0; r3 < ROWS - 1; r3++) {
+    let s = -1;
+    for (let cc = 0; cc <= COLS; cc++) {
+      const on = cc < COLS && maze.V[cc][r3];
+      if (on && s < 0) s = cc;
+      if (!on && s >= 0) {
+        wallD.push(pth2`M${bx(s - 0.5)} ${by(r3 + 0.5)}H${bx(cc - 0.5)}`);
+        s = -1;
+      }
+    }
+  }
+  for (let cc = 0; cc < COLS - 1; cc++) {
+    let s = -1;
+    for (let r3 = 0; r3 <= ROWS; r3++) {
+      const on = r3 < ROWS && maze.H[cc][r3];
+      if (on && s < 0) s = r3;
+      if (!on && s >= 0) {
+        wallD.push(pth2`M${bx(cc + 0.5)} ${by(s - 0.5)}V${by(r3 - 0.5)}`);
+        s = -1;
+      }
+    }
+  }
+  const walls = wallD.join("");
+  const WO = r15(P2 * 0.36);
+  const e = WO / 2;
+  const box = (x0, y0, x1, y1, r3) => roundPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], r3, true);
+  const floor = [
+    box(bx(-0.5) + e, by(-0.5) + e, bx(COLS - 0.5) - e, by(ROWS - 0.5) - e, 9),
+    // The old tunnel on Wednesdays, which comes back in on the other side.
+    box(bx(-1.5), by(TUN - 0.5) + e, bx(0), by(TUN + 0.5) - e, 3),
+    box(bx(COLS - 1), by(TUN - 0.5) + e, bx(COLS + 0.5), by(TUN + 0.5) - e, 3),
+    // The nest, and the way down to it.
+    box(bx(MID - 3.5) + e, by(ROWS - 0.5) + e, bx(MID + 3.5) - e, by(NEST_FLOOR), 12),
+    box(bx(MID - 0.55), by(ROWS - 1), bx(MID + 0.55), by(NEST_Y), 2)
+  ].join("");
+  const eatenAt = demo ? demo.eaten : /* @__PURE__ */ new Map();
+  const gemKey = new Set(n.crystals.map((p) => `${p.w},${p.d + 1}`));
+  const gemNodes = n.crystals.length ? n.crystals.map((p) => [p.w, p.d + 1]) : CORNERS;
+  const plain2 = [[], [], [], [], []];
+  const gone = [[], [], [], [], []];
+  n.grid.forEach(
+    (week, w) => week.forEach((day, d) => {
+      if (!day) return;
+      const key = `${w},${d + 1}`;
+      if (gemKey.has(key)) return;
+      const L = n.level(day.count);
+      const dot = grain(bx(w), by(d + 1), RADII[L]);
+      if (eatenAt.has(key)) gone[L].push(`<path class="held" style="animation-duration:${secs(playT(eatenAt.get(key)))}" opacity="0" d="${dot}"/>`);
+      else plain2[L].push(dot);
+    })
+  );
+  const seedsSvg = plain2.map(
+    (dots, L) => `<g fill="none" stroke="${c2.seed}" stroke-opacity="${c2.levels[L]}" stroke-width="${r15(RADII[L] * 1.45)}" stroke-linecap="round">${dots.length ? `<path d="${dots.join("")}"/>` : ""}${gone[L].join("")}</g>`
+  ).join("");
+  const gemsSvg = gemNodes.map(([w, r3]) => {
+    const key = `${w},${r3}`;
+    const gem = `<g transform="translate(${bx(w)} ${by(r3)})"><circle r="${GEM_R * 2.4}" fill="url(#halo)"/>${crystalSvg(GEM_R, c2.crystal)}</g>`;
+    return eatenAt.has(key) ? `<g class="held" style="animation-duration:${secs(playT(eatenAt.get(key)))}" opacity="0">${gem}</g>` : gem;
+  }).join("");
+  let months = "";
+  let lastLabel = -9;
+  n.grid.forEach((week, w) => {
+    const first = week.find((d) => d && d.date.slice(8) === "01");
+    if (first && w - lastLabel >= 3 && w <= 50) {
+      months += px.text(MONTHS3[Number(first.date.slice(5, 7)) - 1], bx(w) - P2 * 0.4, by(-0.5) - 6, 1.3, { fill: c2.onSoilMuted });
+      lastLabel = w;
+    }
+  });
+  const NAME_W = 1080;
+  const nameStr = String(name || "").trim();
+  const upper = nameStr.toUpperCase();
+  let nameLines3 = [upper];
+  let u = 13;
+  let tube = canTube(upper);
+  if (tube) {
+    u = Math.min(13, NAME_W / tubeUnits(upper));
+    if (u < 7.2 && upper.includes(" ")) {
+      const two = balance3(upper, Math.ceil(upper.length / 2) + 6);
+      if (two.length === 2) {
+        nameLines3 = two.map((l) => l.replace(/…$/, ""));
+        u = Math.min(9, ...nameLines3.map((l) => NAME_W / tubeUnits(l)));
+      }
+    }
+  }
+  const NAME_MID = 168;
+  const capH = 6 * u;
+  const lift = tube && tubeAccented(nameLines3[0]) ? u * 2.4 : 0;
+  const lineGap = u * (nameLines3[1] && tubeAccented(nameLines3[1]) ? 3.6 : 2.4);
+  const blockH = nameLines3.length * capH + (nameLines3.length - 1) * lineGap;
+  const nameTop = r15(NAME_MID - blockH / 2);
+  let nameMask = "";
+  let nameLit = "";
+  let nameHalf = 0;
+  let nameBox = { x: 60, y: nameTop, w: 1080, h: blockH };
+  if (tube) {
+    const glyphs = nameLines3.flatMap((line, li) => {
+      const w = tubeUnits(line) * u;
+      nameHalf = Math.max(nameHalf, w / 2);
+      return tubeGlyphs(line, (W6 - w) / 2, nameTop + li * (capH + lineGap), u);
+    });
+    const wo = r15(u * 0.98);
+    glyphs.forEach((d, i) => {
+      const delay = `animation-delay:${secs(T_NAME + i * 0.05)}`;
+      nameMask += `<path class="draw" style="${delay}" pathLength="1" d="${d}" stroke="#fff" stroke-width="${wo}"/>`;
+      nameLit += `<path class="draw" style="${delay}" pathLength="1" d="${d}"/>`;
+    });
+    nameLit = `<g transform="translate(${r23(-u * 0.08)} ${r23(-u * 0.2)})" fill="none" stroke="#fff" stroke-opacity="${c2.nameLit}" stroke-width="${r15(u * 0.16)}" stroke-linecap="round" stroke-linejoin="round">${nameLit}</g>`;
+  } else {
+    nameHalf = 540;
+    const size = Math.min(78, NAME_W / Math.max(1, [...nameStr].length) * 1.6);
+    const ty = r15(NAME_MID + size * 0.36);
+    nameMask = `<g class="lightUp" style="animation-delay:${secs(T_NAME)}"><text x="${W6 / 2}" y="${ty}" text-anchor="middle" font-family="${SANS4}" font-size="${r15(size)}" font-weight="800" letter-spacing="${r15(size * 0.04)}" fill="#fff">${escapeXml(upper)}</text></g>`;
+    nameBox = { x: 40, y: r15(NAME_MID - size * 0.7), w: 1120, h: r15(size * 1.2) };
+  }
+  const kickBits = ["DIGGER", role ? role : `@${login}`, profile.location].filter(Boolean);
+  const kicker = px.text(trunc3(kickBits.join(" · "), 70), W6 / 2, nameBox.y - 20 - lift, 1.7, { anchor: "middle", fill: c2.muted });
+  const headLines = nameLines3.length > 1 ? [trunc3(String(profile.headline || "").trim(), 100)].filter(Boolean) : balance3(profile.headline || "", 84);
+  const hy = r15(nameBox.y + nameBox.h + 34);
+  const headline = headLines.map((l, i) => `<text x="${W6 / 2}" y="${hy + i * 22}" text-anchor="middle" font-family="${SANS4}" font-size="16.5" fill="${c2.fg}" fill-opacity=".78">${escapeXml(l)}</text>`).join("");
+  const digits = Math.max(2, String(n.total).length);
+  const hud = `<g class="hud">
+  ${px.text("DUG UP", 64, 34, 2, { fill: c2.muted })}
+  ${pixelCounter(n.total, digits, 64, 58, 2.4, c2.fg)}
+  ${px.text("BEST DAY", W6 / 2, 34, 2, { anchor: "middle", fill: c2.muted })}
+  ${px.text(n.peak ? `${n.maxDay} · ${dayMonth2(n.peak.date)}` : "0", W6 / 2, 58, 2.4, { anchor: "middle", fill: c2.fg })}
+  ${px.text("STREAK", W6 - 64, 34, 2, { anchor: "end", fill: c2.muted })}
+  ${px.text(`${n.streak} ${n.streak === 1 ? "DAY" : "DAYS"}`, W6 - 64, 58, 2.4, { anchor: "end", fill: c2.fg })}
+</g>`;
+  const rnd2 = seededRandom(`burrow:garden:${login}`);
+  const moon = nameHalf < 450;
+  let sky2 = "";
+  for (let k = 0; dark2 && k < 90; k++) {
+    const x = rnd2() * W6;
+    const y = 10 + rnd2() * (GROUND - 40);
+    const size = 0.6 + rnd2() * 0.9;
+    const middle = Math.abs(x - W6 / 2) < Math.max(nameHalf + 24, 430) && y > nameBox.y - 40 - lift;
+    const counters = y < 70 && (x < 260 || x > W6 - 260 || Math.abs(x - W6 / 2) < 150);
+    if (!middle && !counters && !(moon && Math.hypot(x - 1096, y - 142) < 44)) sky2 += `<circle cx="${r15(x)}" cy="${r15(y)}" r="${r15(size)}" fill="${c2.star}" fill-opacity="${r23(0.35 + rnd2() * 0.5)}"/>`;
+  }
+  if (moon) sky2 += `<circle cx="1096" cy="142" r="46" fill="${c2.moon}" fill-opacity=".12"/><circle cx="1096" cy="142" r="27" fill="${c2.moon}"/>${dark2 ? `<circle cx="1088" cy="135" r="5" fill="${c2.sky[1]}" fill-opacity=".16"/><circle cx="1104" cy="149" r="7" fill="${c2.sky[1]}" fill-opacity=".13"/>` : ""}`;
+  let blades = `M0 ${GROUND + 6}V${GROUND}`;
+  for (let x = 0; x < W6; ) {
+    const w = 5 + rnd2() * 7;
+    const h = rnd2() < 0.3 ? 7 + rnd2() * 5 : 2 + rnd2() * 4;
+    blades += pth2`L${x + w * (0.3 + rnd2() * 0.4)} ${GROUND - h}L${Math.min(W6, x + w)} ${GROUND}`;
+    x += w;
+  }
+  blades += `V${GROUND + 6}Z`;
+  const hill = `<path d="M70 ${GROUND + 3}Q92 ${GROUND - 27} 116 ${GROUND - 27}T164 ${GROUND + 3}Z" fill="${c2.soil}"/><path d="M84 ${GROUND - 11}Q99 ${GROUND - 25} 116 ${GROUND - 25}" fill="none" stroke="${c2.soilLit}" stroke-width="2" stroke-linecap="round"/><path d="M118 ${GROUND - 26}q1 -8 0 -13" fill="none" stroke="${c2.grass[0]}" stroke-width="2" stroke-linecap="round"/><path d="M118 ${GROUND - 37}q-10 1 -11 -8q9 -1 11 8q1 -10 12 -10q0 10 -12 10" fill="${c2.grass[0]}"/>`;
+  let pebbles = "";
+  for (let k = 0; k < 70; k++) {
+    const x = rnd2() * W6;
+    const y = GROUND + 14 + rnd2() * (H - GROUND - 24);
+    const free = y > by(ROWS) && y < 548 || x < bx(-1.6) - 6 || x > bx(COLS + 0.6) + 6;
+    if (free) pebbles += `<ellipse cx="${r15(x)}" cy="${r15(y)}" rx="${r15(2 + rnd2() * 5)}" ry="${r15(1.5 + rnd2() * 2.5)}"/>`;
+  }
+  const ground = `<rect y="${GROUND}" width="${W6}" height="${H - GROUND}" fill="url(#soil)"/><g fill="${c2.pebble}" fill-opacity=".6">${pebbles}</g>${hill}<path d="${blades}" fill="url(#grass)"/>`;
+  const footY = 572;
+  let lx = 64;
+  let legend = px.text("LESS", lx, footY, 1.5, { fill: c2.onSoilMuted });
+  lx += pixelWidth("LESS", 1.5) + 12;
+  RADII.forEach((rr, L) => {
+    if (L === 0) return;
+    legend += `<path d="${grain(lx + rr, footY - 5.2, rr)}" fill="none" stroke="${c2.onSoil}" stroke-width="${r15(rr * 1.45)}" stroke-linecap="round"/>`;
+    lx += rr * 2 + 8;
+  });
+  legend += px.text("MORE", lx + 4, footY, 1.5, { fill: c2.onSoilMuted });
+  lx += pixelWidth("MORE", 1.5) + 28;
+  legend += `<g transform="translate(${r15(lx + GEM_R)} ${footY - 5})">${crystalSvg(GEM_R, c2.crystal)}</g>`;
+  legend += px.text(n.crystals.length ? "BUSIEST DAYS" : "CRYSTAL", lx + GEM_R * 2 + 10, footY, 1.5, { fill: c2.onSoilMuted });
+  const deep = `${n.years} ${n.years === 1 ? "YEAR" : "YEARS"} DEEP`;
+  const footer = `<g class="hud">${legend}
+  ${px.text(`${fmt4(n.total)} ${n.total === 1 ? "CONTRIBUTION" : "CONTRIBUTIONS"} · ${fmt4(n.active)} ACTIVE ${n.active === 1 ? "DAY" : "DAYS"}`, W6 / 2 + 70, footY, 1.5, { anchor: "middle", fill: c2.onSoilMuted })}
+  ${px.text(deep, W6 - 64, footY, 2, { anchor: "end", fill: c2.onSoil })}
+  ${px.text(`SINCE ${n.since}`, W6 - 64 - pixelWidth(deep, 2) - 14, footY, 1.5, { anchor: "end", fill: c2.onSoilMuted })}
+</g>`;
+  const start = `<g class="win" style="animation-delay:${secs(T_READY)};animation-duration:${secs(T_PLAY - T_READY)}" opacity="0">${px.text("DIG!", bx(MID), by(ROWS - 1) + 7, 2, { anchor: "middle", fill: c2.ready })}</g>`;
+  const glintAt = demo ? playT(demo.flareAt) : T_PLAY;
+  const boardTop = by(-0.5) - 8;
+  const boardBottom = by(NEST_FLOOR) + 8;
+  css.unshift(`
+.mv{animation-duration:${secs(D)};animation-timing-function:linear;animation-fill-mode:both}
+.st{animation-duration:${secs(D)};animation-timing-function:step-end;animation-fill-mode:both}
+.held{animation-name:held;animation-timing-function:step-end;animation-fill-mode:both}
+.win{animation-name:held;animation-timing-function:step-end}
+.appear{animation:fade .01s step-end ${secs(T_READY - 0.2)} both}
+.hud{animation:fade .6s ease-out .15s both}
+.walls{transform-box:fill-box;transform-origin:center;animation:grow .6s ${EXPO4} ${secs(T_WALLS)} both}
+.sweep{transform-box:fill-box;transform-origin:left center;animation:grow ${secs(SWEEP)} linear ${secs(T_SWEEP)} both}
+.scanbar{animation:scanbar ${secs(SWEEP)} linear ${secs(T_SWEEP)}}
+.roll{animation:roll ${secs(SWEEP)} cubic-bezier(.3,0,.3,1) ${secs(T_SWEEP)} both}
+.late{animation:fade .5s ease-out ${secs(T_SWEEP)} both}
+.draw{stroke-dasharray:1 1;animation:draw .9s cubic-bezier(.5,0,.3,1) both}
+.lightUp{animation:fade 1s ease-out both}
+.rise{animation:rise .8s ${EXPO4} both}
+.glint{animation:glint 1.1s cubic-bezier(.4,0,.2,1) ${secs(glintAt)} both}
+.flip{animation-name:flip;animation-iteration-count:infinite}
+.paw{animation:paddle .3s ease-in-out infinite}
+@keyframes roll{from{transform:translateY(0)}}
+@keyframes scanbar{from{transform:translateX(${-(COLS * P2)}px);opacity:1}99.9%{opacity:1}}
+@keyframes glint{from{transform:translateX(-1300px)}}
+${SEQ}
+${LOOPS2}
+${REDUCED4}`);
+  const aria = `${name}${profile.headline ? ` — ${profile.headline.replace(/[.!?\s]+$/, "")}` : ""}. A cutaway of the tunnels under a garden, made from the last year of contributions: one seed per day, bigger on busier days, with crystals on the busiest days. A mole with a headlamp digs its way to a crystal and then finds the beetles, which are the featured repositories. ${fmt4(n.total)} contributions dug up.`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(aria)}">
+<style>${css.join("\n")}</style>
+<defs>
+  <clipPath id="frame"><rect width="${W6}" height="${H}" rx="16"/></clipPath>
+  <clipPath id="wallsIn"><rect class="walls" x="0" y="${boardTop}" width="${W6}" height="${boardBottom - boardTop}"/></clipPath>
+  <clipPath id="sweepIn"><rect class="sweep" x="${bx(-0.6)}" y="${boardTop}" width="${COLS * P2 + P2 * 0.2}" height="${boardBottom - boardTop}"/></clipPath>
+  <clipPath id="dug"><rect x="${r15(bx(-0.5) + e - 1.5)}" y="${r15(by(-0.5) + e - 1.5)}" width="${r15(COLS * P2 - WO + 3)}" height="${r15(ROWS * P2 - WO + 3)}"/></clipPath>
+  <clipPath id="board"><rect x="${bx(-1.5)}" y="${by(-0.5)}" width="${(COLS + 1) * P2 + P2}" height="${by(NEST_FLOOR) - by(-0.5)}"/></clipPath>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2.sky[0]}"/><stop offset="1" stop-color="${c2.sky[1]}"/></linearGradient>
+  <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2.soil}"/><stop offset="1" stop-color="${mix3(c2.soil, dark2 ? c2.soilDark : c2.soilLit, 0.35)}"/></linearGradient>
+  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2.grass[0]}"/><stop offset="1" stop-color="${c2.grass[1]}"/></linearGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="${c2.crystal[1]}" stop-opacity=".5"/><stop offset="1" stop-color="${c2.crystal[1]}" stop-opacity="0"/></radialGradient>
+  ${beamGrad(c2, 96)}
+  <linearGradient id="nameGrad" x1="0" y1="${nameBox.y}" x2="0" y2="${nameBox.y + nameBox.h}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c2.name[0]}"/><stop offset=".55" stop-color="${c2.name[1]}"/><stop offset="1" stop-color="${c2.name[2]}"/></linearGradient>
+  <linearGradient id="glintGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="scanGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c2.lamp}" stop-opacity="0"/><stop offset="1" stop-color="${c2.lamp}" stop-opacity=".35"/></linearGradient>
+  <mask id="nameMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W6}" height="${H}"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${nameMask}</g></mask>
+  ${px.strip()}
+</defs>
+<g clip-path="url(#frame)">
+  <rect width="${W6}" height="${H}" fill="url(#sky)"/>
+  ${sky2}
+  ${ground}
+  ${hud}
+  <g class="late">${months}</g>
+  <g class="hud">${kicker}</g>
+  <g mask="url(#nameMask)"><rect x="0" y="${r15(nameBox.y - 40)}" width="${W6}" height="${r15(nameBox.h + 80)}" fill="url(#nameGrad)"/><rect class="glint" x="${W6 + 100}" y="${r15(nameBox.y - 40)}" width="160" height="${r15(nameBox.h + 80)}" fill="url(#glintGrad)"/></g>
+  ${nameLit}
+  <g class="rise" style="animation-delay:${secs(T_NAME + 0.7)}">${headline}</g>
+  <g clip-path="url(#wallsIn)">
+    <path d="${floor}" fill="${c2.soilDark}" stroke="${c2.soilDark}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${floor}" fill="${c2.floor}"/>
+    <g clip-path="url(#dug)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${walls}" stroke="${c2.soilDark}" stroke-width="${r15(WO + 2)}"/><path d="${walls}" stroke="${c2.soil}" stroke-width="${WO}"/><path d="${walls}" stroke="${c2.soilLit}" stroke-width="1.5" transform="translate(0 -1.7)"/></g>
+  </g>
+  <g clip-path="url(#sweepIn)">${seedsSvg}${gemsSvg}</g>
+  <rect class="scanbar" x="${bx(COLS - 0.5) - 60}" y="${by(-0.5) + 4}" width="60" height="${by(ROWS - 0.5) - by(-0.5) - 8}" fill="url(#scanGrad)" opacity="0"/>
+  ${start}
+  <g clip-path="url(#board)">${sprites}</g>
+  ${popups}
+  ${footer}
+</g>
+<rect x="0.5" y="0.5" width="${W6 - 1}" height="${H - 1}" rx="16" fill="none" stroke="${c2.line}" stroke-opacity="${c2.lineOp}"/>
+<defs>${px.defs()}</defs>
+</svg>`;
+}
+function scoreSvg(profile, themeName) {
+  const c2 = THEMES6[themeName];
+  const dark2 = themeName === "dark";
+  const W6 = 1200;
+  const H = 528;
+  const n = digNumbers(profile);
+  const repos = featuredRepos2(profile).slice(0, 4);
+  const langs = (profile.languages || []).slice(0, 6);
+  const px = pixelKit();
+  const LX = 56;
+  const RX = 640;
+  let cast = px.text("THE BEETLES", LX, 62, 3, { fill: c2.fg });
+  cast += px.text("EVERY PROJECT HIDES UNTIL YOU DIG IT OUT", LX, 86, 1.5, { fill: c2.muted });
+  const rowY = (k) => 132 + k * 74;
+  repos.forEach((repo, k) => {
+    const y = rowY(k);
+    const t0 = 0.35 + k * 0.55;
+    const desc = trunc3(repo.description || "", 66);
+    const meta = [repo.stars ? `★ ${short2(repo.stars)}` : "", repo.language || ""].filter(Boolean).join(" · ");
+    const label = trunc3(repo.name, Math.floor((560 - pixelWidth(meta, 1.6) - 18 - LX - 56) / (6 * 2.6)) - 2);
+    const nameW = pixelWidth(label, 2.6);
+    cast += `<g transform="translate(${LX + 22} ${y})"><g class="pop" style="animation-delay:${secs(t0)}">${beetleSvg(36, c2.beetles[k], c2)}</g></g>`;
+    cast += `<clipPath id="tw${k}"><rect class="type" style="animation-delay:${secs(t0 + 0.2)};animation-timing-function:steps(${Math.max(1, label.length)})" x="${LX + 56}" y="${y - 24}" width="${r15(nameW + 4)}" height="30"/></clipPath>`;
+    cast += `<g clip-path="url(#tw${k})">${px.text(label, LX + 56, y - 2, 2.6, { fill: c2.beetles[k] })}</g>`;
+    if (desc) cast += `<text class="rise" style="animation-delay:${secs(t0 + 0.45)}" x="${LX + 56}" y="${y + 20}" font-family="${SANS4}" font-size="13.5" fill="${c2.fg}" fill-opacity=".72">${escapeXml(desc)}</text>`;
+    if (meta) cast += `<g class="rise" style="animation-delay:${secs(t0 + 0.55)}">${px.text(meta, 560, y - 2, 1.6, { anchor: "end", fill: c2.muted })}</g>`;
+  });
+  if (!repos.length) {
+    cast += `<g class="rise" style="animation-delay:.4s"><g transform="translate(${LX + 22} ${rowY(0)})" opacity=".45">${beetleSvg(36, c2.muted, c2, { still: true })}</g>${px.text("NO BEETLES YET", LX + 56, rowY(0) - 2, 2.6, { fill: c2.muted })}<text x="${LX + 56}" y="${rowY(0) + 20}" font-family="${SANS4}" font-size="13.5" fill="${c2.fg}" fill-opacity=".6">Featured repositories show up here, one beetle each.</text></g>`;
+  }
+  const stats = [
+    { v: n.total, label: n.total === 1 ? "CONTRIBUTION" : "CONTRIBUTIONS" },
+    { v: n.active, label: n.active === 1 ? "ACTIVE DAY" : "ACTIVE DAYS" },
+    { v: n.streak, label: "DAY STREAK" },
+    { v: n.maxDay, label: n.peak ? `BEST DAY · ${dayMonth2(n.peak.date)}` : "BEST DAY" },
+    { v: n.stars, label: n.stars === 1 ? "STAR" : "STARS" },
+    { v: n.followers, label: n.followers === 1 ? "FOLLOWER" : "FOLLOWERS" },
+    { v: n.years, label: n.years === 1 ? "YEAR ON GITHUB" : "YEARS ON GITHUB" }
+  ].sort((a2, b) => b.v - a2.v);
+  let table = px.text("THE HAUL", RX, 62, 3, { fill: c2.fg });
+  table += px.text("NO.", RX, 104, 1.5, { fill: c2.muted }) + px.text("COUNT", RX + 230, 104, 1.5, { anchor: "end", fill: c2.muted }) + px.text("FIND", RX + 262, 104, 1.5, { fill: c2.muted });
+  stats.forEach((s, k) => {
+    const y = 140 + k * 36;
+    const color = c2.rows[k % c2.rows.length];
+    const line = `${px.text(String(k + 1), RX, y, 2.4, { fill: color })}${px.text(fmt4(s.v).replace(/,/g, ""), RX + 230, y, 2.4, { anchor: "end", fill: color })}${px.text(trunc3(s.label, 17), RX + 262, y, 2.4, { fill: color })}`;
+    table += `<clipPath id="hs${k}"><rect class="type" style="animation-delay:${secs(0.5 + k * 0.16)};animation-timing-function:steps(18)" x="${RX - 2}" y="${y - 22}" width="530" height="28"/></clipPath><g clip-path="url(#hs${k})">${line}</g>`;
+  });
+  const ROW_Y = 432;
+  const EAT0 = 2.2;
+  const EAT_V = 520;
+  const seedXs = [];
+  for (let x = 72; x <= W6 - 72; x += 24) seedXs.push(x);
+  const eatAt = (x) => EAT0 + (x - 30) / EAT_V;
+  const seeds = seedXs.map((x) => `<path class="held" style="animation-duration:${secs(eatAt(x))}" d="${grain(x, ROW_Y, 3)}" stroke="${c2.seed}" stroke-width="4.2" stroke-linecap="round" opacity="0"/>`).join("");
+  const moleEnd = W6 - 88;
+  const mole = `<g class="run" style="transform:translate(${moleEnd}px,${ROW_Y}px)"><g class="enter">${moleSvg(14, c2, { beam: beamSvg(14, 62, 16, c2.beam) })}</g></g>`;
+  let bonus = px.text("CRYSTALS", LX, 480, 1.6, { fill: c2.muted });
+  const slotW = (W6 - LX * 2 - 150) / Math.max(1, langs.length);
+  langs.forEach((l, k) => {
+    const x = LX + 150 + k * slotW;
+    const col = langColor(l.name);
+    const tPop = eatAt(x + 10);
+    bonus += `<g class="pop" style="animation-delay:${secs(tPop)}"><g transform="translate(${r15(x + 12)} 483)">${crystalSvg(11, ["#ffffff66", col, "#00000055"])}</g></g>`;
+    bonus += `<g class="rise" style="animation-delay:${secs(tPop + 0.1)}">${px.text(trunc3(l.name, 12), x + 30, 480, 1.7, { fill: c2.fg })}${px.text(`${Math.round(l.share * 100)}%`, x + 30, 498, 1.5, { fill: c2.muted })}</g>`;
+  });
+  if (!langs.length) bonus += px.text("NONE YET · PUSH SOME CODE TO GROW ONE", LX + 150, 480, 1.7, { fill: c2.muted });
+  const css = `
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}
+.type{transform-box:fill-box;transform-origin:left center;animation-name:grow;animation-duration:.5s;animation-fill-mode:both}
+.rise{animation:rise .7s ${EXPO4} both}
+.held{animation-name:held;animation-timing-function:step-end;animation-fill-mode:both}
+.enter{animation:fade .1s ease-out ${secs(EAT0)} both}
+.run{animation:run ${secs((moleEnd - 30) / EAT_V)} linear ${secs(EAT0)} both}
+.boot{animation:fade .5s ease-out both}
+.flip{animation-name:flip;animation-iteration-count:infinite}
+.paw{animation:paddle .3s ease-in-out infinite}
+@keyframes run{from{transform:translate(-30px,${ROW_Y}px)}}
+${SEQ}
+${LOOPS2}
+${REDUCED4}`;
+  const aria = `Finds. ${repos.length ? `The beetles are the featured projects: ${repos.map((r3) => r3.name).join(", ")}.` : "No featured projects yet."} The haul: ${stats.map((s) => `${fmt4(s.v)} ${s.label.toLowerCase()}`).join(", ")}.${langs.length ? ` Crystals, the languages: ${langs.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : ""}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(aria)}">
+<style>${css}</style>
+<defs>
+  <clipPath id="frame"><rect width="${W6}" height="${H}" rx="16"/></clipPath>
+  ${beamGrad(c2, 70)}
+</defs>
+<g clip-path="url(#frame)">
+  <rect width="${W6}" height="${H}" fill="${c2.soil}"/>
+  <g class="boot"><g fill="${c2.floor}" stroke="${c2.soilDark}" stroke-width="2"><rect x="16" y="16" width="${W6 - 32}" height="${H - 32}" rx="14"/></g>
+  <path d="M600 40V384" stroke="${c2.soil}" stroke-width="7" stroke-linecap="round"/><path d="M16 ${ROW_Y - 25}H${W6 - 16}M16 ${ROW_Y + 23}H${W6 - 16}" stroke="${c2.soil}" stroke-width="7"/></g>
+  ${cast}
+  ${table}
+  ${seeds}
+  ${mole}
+  ${bonus}
+</g>
+<rect x="0.5" y="0.5" width="${W6 - 1}" height="${H - 1}" rx="16" fill="none" stroke="${c2.line}" stroke-opacity="${c2.lineOp}"/>
+<defs>${px.defs()}</defs>
+</svg>`;
+}
+var linkLabel2 = (url) => String(url || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+function endSvg2(profile, themeName, { signoff }) {
+  const c2 = THEMES6[themeName];
+  const W6 = 1200;
+  const H = 300;
+  const px = pixelKit();
+  const name = profile.name || profile.login;
+  const link = profile.website ? linkLabel2(profile.website) : profile.email ? profile.email : `github.com/${profile.login}`;
+  const LANE = 150;
+  const A = 0.25;
+  const AT = 2.5;
+  const TRAIL = 4 * 58 + 40;
+  const parade = `<g class="parade" style="transform:translate(${W6 + 80 + TRAIL}px,${LANE}px)">${c2.beetles.map((col, i) => `<g transform="translate(${-i * 58} ${i % 2 ? 9 : -9})">${beetleSvg(34, col, c2)}</g>`).join("")}<g transform="translate(${-TRAIL} 0)">${moleSvg(26, c2, { beam: beamSvg(26, 116, 36, c2.beam) })}</g></g>`;
+  const SIGN_PX = 4.2;
+  const sign = pixelSafe(signoff);
+  const signW = Math.min(980, pixelWidth(sign, SIGN_PX));
+  const scale = signW < pixelWidth(sign, SIGN_PX) ? signW / pixelWidth(sign, SIGN_PX) : 1;
+  const spx = r23(SIGN_PX * scale);
+  const sx0 = (W6 - signW) / 2;
+  const SY = 104;
+  const W0 = A + AT - 0.3;
+  const WT = Math.max(0.9, signW / 700);
+  const WX0 = sx0 - 30;
+  const WX1 = sx0 + signW + 34;
+  const WY = r15(SY - 3.5 * spx);
+  const writer = `<g class="write" style="transform:translate(${r15(WX1)}px,${WY}px)"><g class="enter">${moleSvg(20, c2, { beam: beamSvg(20, 88, 26, c2.beam) })}</g></g>`;
+  const tail = W0 + WT;
+  const css = `
+.parade{animation:parade ${AT}s linear ${A}s both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}
+.write{animation:write ${r23(WT)}s linear ${r23(W0)}s both}
+.enter{animation:fade .2s ease-out ${r23(W0 - 0.2)}s both}
+.reveal{transform-box:fill-box;transform-origin:left center;animation:grow ${r23(WT)}s linear ${r23(W0)}s both}
+.rise{animation:rise .8s ${EXPO4} both}
+.boot{animation:fade .6s ease-out both}
+.flip{animation-name:flip;animation-iteration-count:infinite}
+.paw{animation:paddle .3s ease-in-out infinite}
+@keyframes parade{from{transform:translate(-60px,${LANE}px)}}
+@keyframes write{from{transform:translate(${r15(WX0)}px,${WY}px)}}
+${SEQ}
+${LOOPS2}
+${REDUCED4}`;
+  const chamber = `${roundPoly([[18, 18], [W6 - 18, 18], [W6 - 18, H - 18], [18, H - 18]], 20, true)}M-4 ${LANE - 30}H30V${LANE + 30}H-4ZM${W6 - 30} ${LANE - 30}H${W6 + 4}V${LANE + 30}H${W6 - 30}Z`;
+  const aria = `End card: the beetles parade through a tunnel with the mole behind them, lamp on. Then the sign-off: ${signoff}${name ? `, ${name}` : ""}.`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(aria)}">
+<style>${css}</style>
+<defs>
+  <clipPath id="frame"><rect width="${W6}" height="${H}" rx="16"/></clipPath>
+  <clipPath id="signIn"><rect class="reveal" x="${r15(WX0)}" y="${r15(SY - 7 * spx - 6)}" width="${r15(WX1 - WX0)}" height="${r15(7 * spx + 12)}"/></clipPath>
+  ${beamGrad(c2, 130)}
+</defs>
+<g clip-path="url(#frame)">
+  <rect width="${W6}" height="${H}" fill="${c2.soil}"/>
+  <path class="boot" d="${chamber}" fill="${c2.floor}"/>
+  ${parade}
+  <g clip-path="url(#signIn)">${px.text(sign, sx0, SY, spx, { fill: c2.ready })}</g>
+  ${writer}
+  <g class="rise" style="animation-delay:${r23(tail)}s">${px.text(trunc3(name, 40), W6 / 2, 162, 2.6, { anchor: "middle", fill: c2.fg })}</g>
+  <g class="rise" style="animation-delay:${r23(tail + 0.2)}s">${px.text("MORE AT", W6 / 2 - 8, 206, 2, { anchor: "end", fill: c2.find })}${px.text(trunc3(link, 44), W6 / 2 + 8, 206, 2, { fill: c2.fg })}</g>
+  <g class="rise" style="animation-delay:${r23(tail + 0.4)}s">${px.text(`@${profile.login} · ${(/* @__PURE__ */ new Date()).getFullYear()}`, W6 - 46, H - 38, 1.4, { anchor: "end", fill: c2.muted })}</g>
+  ${c2.beetles.map((col, i) => `<g transform="translate(${60 + i * 46} ${H - 46}) rotate(${[-14, 8, -4, 16][i]})"><g class="pop" style="animation-delay:${r23(tail + 0.4 + i * 0.1)}s">${beetleSvg(28, col, c2, { still: true })}</g></g>`).join("")}
+</g>
+<rect x="0.5" y="0.5" width="${W6 - 1}" height="${H - 1}" rx="16" fill="none" stroke="${c2.line}" stroke-opacity="${c2.lineOp}"/>
+<defs>${px.defs()}</defs>
+</svg>`;
+}
+
+// src/templates/burrow/index.js
+var ASSETS4 = {
+  heroDark: "assets/burrow-hero-dark.svg",
+  heroLight: "assets/burrow-hero-light.svg",
+  scoreDark: "assets/burrow-finds-dark.svg",
+  scoreLight: "assets/burrow-finds-light.svg",
+  endDark: "assets/burrow-end-dark.svg",
+  endLight: "assets/burrow-end-light.svg"
+};
+var DEFAULT_SIGNOFF6 = "Thanks for digging!";
+var html4 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function picture4(dark2, light2, alt) {
+  return [
+    '<p align="center">',
+    "<picture>",
+    `  <source media="(prefers-color-scheme: dark)" srcset="./${dark2}">`,
+    `  <img alt="${html4(alt)}" src="./${light2}" width="100%">`,
+    "</picture>",
+    "</p>"
+  ].join("\n");
+}
+function options6(p) {
+  const o = p.templateData?.burrow || {};
+  return {
+    role: o.role?.trim() || "",
+    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF6
+  };
+}
+function render6(p) {
+  const contact = renderLinks(p);
+  const wall = renderSponsorWall(p);
+  const opts = options6(p);
+  const name = p.name || p.login;
+  const n = digNumbers(p);
+  const beetles = featuredRepos2(p).slice(0, 4);
+  const extra = featuredRepos2(p).slice(4);
+  const fmt7 = (v) => v.toLocaleString("en-US");
+  const langs = (p.languages || []).slice(0, 6);
+  const day = (iso2) => (/* @__PURE__ */ new Date(`${iso2}T00:00:00Z`)).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+  const stars2 = (v) => v >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : v;
+  const out = [
+    picture4(
+      ASSETS4.heroDark,
+      ASSETS4.heroLight,
+      `${name}: ${(p.headline || "GitHub profile").replace(/[.!?\s]+$/, "")}. A cutaway of the tunnels under a garden, built from the last year of contributions: one seed per day, bigger on busier days, with the name in the sky over it. A mole with a headlamp digs its way to a crystal (one of the busiest days) and then finds the beetles, which are the featured repositories. ${fmt7(n.total)} contributions on ${fmt7(n.active)} active days; best day ${n.maxDay}; longest streak ${n.streak} ${n.streak === 1 ? "day" : "days"}.`
+    ),
+    "",
+    `<p align="center"><b>${html4(name)}</b>${opts.role ? ` · ${html4(opts.role)}` : ""}${p.headline ? ` · ${html4(p.headline)}` : ""}</p>`,
+    contact.html,
+    ""
+  ];
+  if (p.intro) out.push(`**The digger.** ${p.intro}`, "");
+  if (p.now) out.push(`**Now digging:** ${p.now}`, "");
+  out.push(
+    "#### The finds",
+    "",
+    picture4(
+      ASSETS4.scoreDark,
+      ASSETS4.scoreLight,
+      `The finds. ${beetles.length ? `The beetles, one per featured project: ${beetles.map((r3) => r3.name).join(", ")}.` : "No featured projects yet."} The haul: ${fmt7(n.total)} contributions, ${fmt7(n.active)} active days, a ${n.streak}-day streak, ${n.maxDay} on the best day${n.peak ? ` (${day(n.peak.date)})` : ""}, ${fmt7(n.stars)} stars, ${fmt7(n.followers)} followers, ${n.years} ${n.years === 1 ? "year" : "years"} on GitHub.` + (langs.length ? ` Crystals, the languages: ${langs.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : "")
+    ),
+    "",
+    "<details>",
+    "<summary><sub>How to read the burrow</sub></summary>",
+    "",
+    `- **The tunnels are your year:** one column per week of the last 12 months and one row per weekday (Sunday on top), like the contribution calendar. Every day is a seed, bigger and brighter on busier days; a faint speck is a day off.`,
+    `- **Crystals** are your busiest days. The mole digs its way to one of them, and its headlamp flares.`,
+    `- **The beetles** are your featured repos, one each. In the brighter light the mole finds them one by one; each shows its stars, then curls up and rolls home to the nest.`,
+    `- **The tunnel walls** are generated from your username, so every burrow is different. The old tunnel on Wednesdays comes out on the other side.`,
+    `- **In the sky:** your contributions over the year, your best day and your longest streak. At the bottom, your years on GitHub.`,
+    `- **The haul** is your numbers, biggest first. The **crystals** under it are your languages by share of code.`,
+    "",
+    "<sub>Artwork: original animated SVG, generated by README Templates · template: Burrow. Motion stops if your system asks for reduced motion.</sub>",
+    "",
+    "</details>",
+    ""
+  );
+  if (beetles.length) {
+    out.push("#### The beetles", "");
+    [...beetles, ...extra].forEach((repo) => {
+      out.push(`- **[${repo.name}](${repo.url})**${repo.description ? ` · ${repo.description}` : ""}  `);
+      const meta = [repo.language, repo.stars ? `★ ${stars2(repo.stars)}` : ""].filter(Boolean).join(" · ");
+      if (meta) out.push(`  <sub>${meta}</sub>`);
+    });
+    out.push("");
+  }
+  if (langs.length) out.push(`**Crystals:** ${langs.map((l) => l.name).join(" · ")}`, "");
+  if (wall.html) out.push(wall.html, "");
+  out.push(picture4(ASSETS4.endDark, ASSETS4.endLight, `End card: the beetles parade through a tunnel with the mole behind them, lamp on. Then the sign-off: ${opts.signoff}`));
+  return {
+    markdown: out.join("\n") + "\n",
+    assets: {
+      ...contact.assets,
+      ...wall.assets,
+      [ASSETS4.heroDark]: heroSvg6(p, "dark", opts),
+      [ASSETS4.heroLight]: heroSvg6(p, "light", opts),
+      [ASSETS4.scoreDark]: scoreSvg(p, "dark"),
+      [ASSETS4.scoreLight]: scoreSvg(p, "light"),
+      [ASSETS4.endDark]: endSvg2(p, "dark", opts),
+      [ASSETS4.endLight]: endSvg2(p, "light", opts)
+    }
+  };
+}
+var burrow = {
+  id: "burrow",
+  name: "Burrow",
+  tagline: "Your year as the tunnels under a garden: a seed for every day, crystals on your busiest ones. A mole with a headlamp digs through and finds your repos, the beetles.",
+  animated: true,
+  tags: ["Animated", "Playful", "Data art"],
+  hero: (p, theme) => heroSvg6(p, theme, options6(p)),
+  fields: [
+    {
+      key: "role",
+      label: "Role",
+      help: "Shown after DIGGER over your name, and beside it in the text. Empty shows your @handle.",
+      maxLength: 32,
+      placeholder: () => "e.g. Backend engineer"
+    },
+    {
+      key: "signoff",
+      label: "Closing line",
+      help: "The mole digs it out on the end card.",
+      maxLength: 40,
+      placeholder: () => DEFAULT_SIGNOFF6
+    }
+  ],
+  sponsorPage: {
+    defaults: { signoff: "THANKS FOR THE SEEDS" },
+    pitchLabel: "Help me dig.",
+    nowLabel: "Now digging:",
+    role: (p) => options6(p).role,
+    heroAlt: (p, name) => `${name}. The tunnels under a garden, built from the last year of contributions, one seed per day, with a mole digging through them.`,
+    panel: {
+      title: "The haul so far",
+      art: (p) => scoreSvg(p, "dark"),
+      alt: (p) => {
+        const n = digNumbers(p);
+        return `The finds. The haul: ${n.total.toLocaleString("en-US")} contributions, longest streak ${n.streak} days.`;
+      }
+    },
+    fundsTitle: "The beetles you help me find",
+    notes: (p) => {
+      const langs = (p.languages || []).slice(0, 6);
+      return langs.length ? [`**Crystals:** ${langs.map((l) => l.name).join(" · ")}`] : [];
+    },
+    wall: { heading: "The garden wall", top: "Head gardeners", regular: "Gardeners", oneTime: "Left a seed" },
+    outro: "This garden grows on seeds. Plant one.",
+    end: { art: (p) => endSvg2(p, "dark", options6(p)), alt: (p) => `End card: the beetles parade home. ${options6(p).signoff}` }
+  },
+  render: render6
+};
+
+// src/templates/departures/art.js
+var THEMES7 = {
   dark: {
     housing: "#111214",
     board: "#060607",
@@ -5348,8 +6822,8 @@ function plane(color) {
 function flightNumber(profile, i) {
   return `${initials(profile.name || profile.login).replace(/[^A-Z]/g, "").padEnd(2, "X").slice(0, 2)}${String(101 + i)}`;
 }
-function heroSvg6(profile, themeName, opts) {
-  const c2 = THEMES6[themeName];
+function heroSvg7(profile, themeName, opts) {
+  const c2 = THEMES7[themeName];
   const W6 = 1200;
   const H = 600;
   const n = proNumbers(profile);
@@ -5445,7 +6919,7 @@ ${parts2.join("\n")}
 </svg>`;
 }
 function timetableSvg(profile, themeName) {
-  const c2 = THEMES6[themeName];
+  const c2 = THEMES7[themeName];
   const W6 = 1200;
   const H = 430;
   const n = proNumbers(profile);
@@ -5519,7 +6993,7 @@ ${parts2.join("\n")}
 </svg>`;
 }
 function finalCallSvg(profile, themeName, opts) {
-  const c2 = THEMES6[themeName];
+  const c2 = THEMES7[themeName];
   const W6 = 1200;
   const H = 190;
   const X = 40;
@@ -5550,7 +7024,7 @@ ${flaps(c2, "M", text2, start, 76, 0.3, 0.03)}
 }
 
 // src/templates/departures/index.js
-var ASSETS4 = {
+var ASSETS5 = {
   heroDark: "assets/departures-board-dark.svg",
   heroLight: "assets/departures-board-light.svg",
   tableDark: "assets/departures-timetable-dark.svg",
@@ -5558,14 +7032,14 @@ var ASSETS4 = {
   endDark: "assets/departures-final-dark.svg",
   endLight: "assets/departures-final-light.svg"
 };
-var DEFAULT_SIGNOFF6 = "Thanks for stopping by";
+var DEFAULT_SIGNOFF7 = "Thanks for stopping by";
 var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-function options6(p) {
+function options7(p) {
   const o = p.templateData?.departures || {};
   return {
     title: o.title?.trim() || "",
     organisation: o.organisation?.trim() || "",
-    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF6
+    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF7
   };
 }
 var heroAlt3 = (p, opts) => {
@@ -5578,15 +7052,15 @@ var tableAlt = (p) => {
   const busiest = n.weekdayAvg.indexOf(Math.max(...n.weekdayAvg));
   return `Timetable: average contributions per weekday over the last year, busiest on ${DAYS[busiest]}s (${n.weekdayAvg[busiest].toFixed(1)} a day). ${fmt2(n.total)} contributions, ${fmt2(n.active)} active days, longest streak ${n.streak} days, ${fmt2(n.stars)} stars, ${fmt2(n.followers)} followers, on GitHub since ${n.since}.`;
 };
-function render6(p) {
+function render7(p) {
   const contact = renderLinks(p);
   const wall = renderSponsorWall(p);
-  const opts = options6(p);
+  const opts = options7(p);
   const name = p.name || p.login;
   const role = roleLine(opts.title, opts.organisation);
   const featured = featuredRepos(p);
   const out = [
-    picture2(ASSETS4.heroDark, ASSETS4.heroLight, heroAlt3(p, opts)),
+    picture2(ASSETS5.heroDark, ASSETS5.heroLight, heroAlt3(p, opts)),
     "",
     `<p align="center"><b>${html2(name)}</b>${role ? ` · ${html2(role)}` : ""}${p.headline ? `<br>${html2(p.headline)}` : ""}</p>`,
     contact.html,
@@ -5597,7 +7071,7 @@ function render6(p) {
   out.push(
     "#### Timetable",
     "",
-    picture2(ASSETS4.tableDark, ASSETS4.tableLight, tableAlt(p)),
+    picture2(ASSETS5.tableDark, ASSETS5.tableLight, tableAlt(p)),
     "",
     "<details>",
     "<summary><sub>Reading the board</sub></summary>",
@@ -5613,18 +7087,18 @@ function render6(p) {
   );
   if (featured.length) out.push("#### Departures", "", ...repoList(featured, (i) => `\`${flightNumber(p, i)}\` `), "");
   if (wall.html) out.push(wall.html, "");
-  out.push(picture2(ASSETS4.endDark, ASSETS4.endLight, `Final call: ${opts.signoff}.`));
+  out.push(picture2(ASSETS5.endDark, ASSETS5.endLight, `Final call: ${opts.signoff}.`));
   return {
     markdown: out.join("\n") + "\n",
     assets: {
       ...contact.assets,
       ...wall.assets,
-      [ASSETS4.heroDark]: heroSvg6(p, "dark", opts),
-      [ASSETS4.heroLight]: heroSvg6(p, "light", opts),
-      [ASSETS4.tableDark]: timetableSvg(p, "dark"),
-      [ASSETS4.tableLight]: timetableSvg(p, "light"),
-      [ASSETS4.endDark]: finalCallSvg(p, "dark", opts),
-      [ASSETS4.endLight]: finalCallSvg(p, "light", opts)
+      [ASSETS5.heroDark]: heroSvg7(p, "dark", opts),
+      [ASSETS5.heroLight]: heroSvg7(p, "light", opts),
+      [ASSETS5.tableDark]: timetableSvg(p, "dark"),
+      [ASSETS5.tableLight]: timetableSvg(p, "light"),
+      [ASSETS5.endDark]: finalCallSvg(p, "dark", opts),
+      [ASSETS5.endLight]: finalCallSvg(p, "light", opts)
     }
   };
 }
@@ -5634,42 +7108,42 @@ var departures = {
   tagline: "A split-flap departures board: your name clatters into place letter by letter, your projects are the flights, and what you’re on now is boarding.",
   animated: true,
   tags: ["Animated", "Professional", "Mechanical"],
-  hero: (p, theme) => heroSvg6(p, theme, options6(p)),
+  hero: (p, theme) => heroSvg7(p, theme, options7(p)),
   fields: [
     { key: "title", label: "Title", help: "Flipped in on the row under your name. Defaults to the first sentence of your headline.", maxLength: 40, placeholder: () => "Principal Consultant" },
     { key: "organisation", label: "Organisation", help: "Shown after your title.", maxLength: 40, placeholder: () => "Company or team" },
-    { key: "signoff", label: "Final call", help: "Flipped in on the last board.", maxLength: 40, placeholder: () => DEFAULT_SIGNOFF6 }
+    { key: "signoff", label: "Final call", help: "Flipped in on the last board.", maxLength: 40, placeholder: () => DEFAULT_SIGNOFF7 }
   ],
   sponsorPage: {
     defaults: { signoff: "Thank you for flying with us" },
     pitchLabel: "Flight plan.",
     nowLabel: "Now boarding:",
-    role: (p) => roleLine(options6(p).title, options6(p).organisation),
-    heroAlt: (p) => heroAlt3(p, options6(p)),
+    role: (p) => roleLine(options7(p).title, options7(p).organisation),
+    heroAlt: (p) => heroAlt3(p, options7(p)),
     panel: { title: "Timetable", art: (p) => timetableSvg(p, "dark"), alt: tableAlt },
     fundsTitle: "Routes your sponsorship keeps flying",
     repoPrefix: (i) => `\`GATE ${i + 1}\` `,
     wall: { heading: "Passenger list", top: "First class", regular: "Frequent flyers", oneTime: "Passengers" },
     outro: "Every sponsor keeps another route on the board.",
-    end: { art: (p) => finalCallSvg(p, "dark", options6(p)), alt: (p) => `Final call: ${options6(p).signoff}.` }
+    end: { art: (p) => finalCallSvg(p, "dark", options7(p)), alt: (p) => `Final call: ${options7(p).signoff}.` }
   },
-  render: render6
+  render: render7
 };
 
 // src/templates/dollhouse/art.js
 var BUBBLE = "'Arial Rounded MT Bold', 'Nunito Black', Nunito, 'Varela Round', 'Segoe UI Black', 'Arial Black', sans-serif";
 var ROUND = "'Arial Rounded MT Bold', Nunito, 'Varela Round', 'Segoe UI', -apple-system, Helvetica, Arial, sans-serif";
 var HAND2 = "'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', cursive";
-var EXPO4 = "cubic-bezier(0.16, 1, 0.3, 1)";
+var EXPO5 = "cubic-bezier(0.16, 1, 0.3, 1)";
 var BACK2 = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 var GRAVITY2 = "cubic-bezier(0.55, 0, 1, 0.45)";
-var REDUCED4 = "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }";
-var LOOPS2 = `
+var REDUCED5 = "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }";
+var LOOPS3 = `
 .sw{transform-box:fill-box;animation:sway 3.2s ease-in-out infinite}
 .tw{transform-box:fill-box;transform-origin:center;animation:twinkle 2.6s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
 @keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.6)}}`;
-var THEMES7 = {
+var THEMES8 = {
   light: {
     wallA: "#ffe4ef",
     wallB: "#fff3f8",
@@ -5737,7 +7211,7 @@ var THEMES7 = {
     cells: ["#43244a", "#7a3a70", "#b44f95", "#ff6fb5", "#ffc4e0"]
   }
 };
-var P2 = {
+var P3 = {
   pink: "#ff7eb6",
   hot: "#ff3d8b",
   berry: "#c81d6b",
@@ -5750,7 +7224,7 @@ var P2 = {
   white: "#ffffff",
   lens: "#2d0c27"
 };
-var r15 = (n) => Math.round(n * 10) / 10;
+var r16 = (n) => Math.round(n * 10) / 10;
 var pick2 = (rand, list) => list[Math.floor(rand() * list.length)];
 function wrap4(text2, maxChars, maxLines) {
   const words = String(text2 || "").split(/\s+/).filter(Boolean);
@@ -5773,18 +7247,18 @@ function wrap4(text2, maxChars, maxLines) {
   return lines;
 }
 function heartPath(x, y, s) {
-  return `M${r15(x)} ${r15(y + s * 0.9)} C${r15(x - s * 1.3)} ${r15(y + s * 0.05)} ${r15(x - s * 1.02)} ${r15(y - s * 1.1)} ${r15(x)} ${r15(y - s * 0.42)} C${r15(x + s * 1.02)} ${r15(y - s * 1.1)} ${r15(x + s * 1.3)} ${r15(y + s * 0.05)} ${r15(x)} ${r15(y + s * 0.9)} Z`;
+  return `M${r16(x)} ${r16(y + s * 0.9)} C${r16(x - s * 1.3)} ${r16(y + s * 0.05)} ${r16(x - s * 1.02)} ${r16(y - s * 1.1)} ${r16(x)} ${r16(y - s * 0.42)} C${r16(x + s * 1.02)} ${r16(y - s * 1.1)} ${r16(x + s * 1.3)} ${r16(y + s * 0.05)} ${r16(x)} ${r16(y + s * 0.9)} Z`;
 }
 function sparklePath(x, y, s) {
   const k = s * 0.26;
-  return `M${r15(x)} ${r15(y - s)} Q${r15(x + k)} ${r15(y - k)} ${r15(x + s)} ${r15(y)} Q${r15(x + k)} ${r15(y + k)} ${r15(x)} ${r15(y + s)} Q${r15(x - k)} ${r15(y + k)} ${r15(x - s)} ${r15(y)} Q${r15(x - k)} ${r15(y - k)} ${r15(x)} ${r15(y - s)} Z`;
+  return `M${r16(x)} ${r16(y - s)} Q${r16(x + k)} ${r16(y - k)} ${r16(x + s)} ${r16(y)} Q${r16(x + k)} ${r16(y + k)} ${r16(x)} ${r16(y + s)} Q${r16(x - k)} ${r16(y + k)} ${r16(x - s)} ${r16(y)} Q${r16(x - k)} ${r16(y - k)} ${r16(x)} ${r16(y - s)} Z`;
 }
 function starPoints(cx, cy, outer, inner, spikes = 5) {
   const pts = [];
   for (let i = 0; i < spikes * 2; i++) {
     const a2 = i / (spikes * 2) * Math.PI * 2 - Math.PI / 2;
     const r3 = i % 2 ? inner : outer;
-    pts.push(`${r15(cx + Math.cos(a2) * r3)},${r15(cy + Math.sin(a2) * r3)}`);
+    pts.push(`${r16(cx + Math.cos(a2) * r3)},${r16(cy + Math.sin(a2) * r3)}`);
   }
   return pts.join(" ");
 }
@@ -5792,15 +7266,15 @@ function scallopCircle(R, bumps, bulge) {
   let d = "";
   for (let k = 0; k <= bumps; k++) {
     const a2 = k / bumps * Math.PI * 2 - Math.PI / 2;
-    const x = r15(Math.cos(a2) * R);
-    const y = r15(Math.sin(a2) * R);
+    const x = r16(Math.cos(a2) * R);
+    const y = r16(Math.sin(a2) * R);
     d += k === 0 ? `M${x} ${y}` : ` A${bulge} ${bulge} 0 0 1 ${x} ${y}`;
   }
   return d + " Z";
 }
 function sparkles(list, c2, delay0 = 0) {
   return list.map(
-    ([x, y, s, color], i) => `<g class="pop" style="animation-delay:${(delay0 + i * 0.12).toFixed(2)}s"><path class="tw" style="animation-delay:${(i * 0.43).toFixed(2)}s" d="${sparklePath(x, y, s)}" fill="${color || P2.butter}" stroke="${c2.ink}" stroke-width="2" stroke-linejoin="round"/></g>`
+    ([x, y, s, color], i) => `<g class="pop" style="animation-delay:${(delay0 + i * 0.12).toFixed(2)}s"><path class="tw" style="animation-delay:${(i * 0.43).toFixed(2)}s" d="${sparklePath(x, y, s)}" fill="${color || P3.butter}" stroke="${c2.ink}" stroke-width="2" stroke-linejoin="round"/></g>`
   ).join("");
 }
 var CAT_NAMES = ["Mochi", "Biscuit", "Peaches", "Boba", "Noodle", "Pudding", "Sprinkles", "Waffles", "Bonbon", "Marshmallow"];
@@ -5835,7 +7309,7 @@ var compact2 = (v) => v >= 1e4 ? `${(v / 1e3).toFixed(v >= 1e5 ? 0 : 1)}k` : v.t
 var SKINS2 = ["#ffe2cf", "#f6c9a6", "#e3ab83", "#b97c58", "#8a5638"];
 var HAIRS = ["#5a3324", "#8a5532", "#f0c36a", "#ff9fc9", "#b79cff", "#3b2430"];
 var HAIR_STYLES = ["buns", "pigtails", "bob"];
-var DRESSES = [P2.pink, P2.lilac, P2.mint, P2.sky, P2.peach];
+var DRESSES = [P3.pink, P3.lilac, P3.mint, P3.sky, P3.peach];
 var FURS = [
   { fur: "#ffffff", belly: "#ffffff", stripe: null, ear: "#ffb6d3" },
   { fur: "#ffb36b", belly: "#fff0dc", stripe: "#e8873a", ear: "#ff9fbf" },
@@ -5864,15 +7338,15 @@ function doll(c2, look, balloons2) {
   const hairStroke = `fill="${hair}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"`;
   let back = "";
   if (look.style === "buns") {
-    back = [-1, 1].map((s) => `<circle cx="${s * 40}" cy="-216" r="21" ${hairStroke}/><path d="M${s * 26} -206 q${s * 8} -8 ${s * 18} -2" stroke="${P2.hot}" stroke-width="6" stroke-linecap="round" fill="none"/>`).join("");
+    back = [-1, 1].map((s) => `<circle cx="${s * 40}" cy="-216" r="21" ${hairStroke}/><path d="M${s * 26} -206 q${s * 8} -8 ${s * 18} -2" stroke="${P3.hot}" stroke-width="6" stroke-linecap="round" fill="none"/>`).join("");
   } else if (look.style === "pigtails") {
-    back = [-1, 1].map((s) => `<path d="M${s * 44} -192 C${s * 86} -178 ${s * 84} -116 ${s * 62} -96 C${s * 66} -126 ${s * 54} -150 ${s * 40} -160 Z" ${hairStroke}/><circle cx="${s * 49}" cy="-186" r="7" fill="${P2.hot}" stroke="${ink}" stroke-width="3"/>`).join("");
+    back = [-1, 1].map((s) => `<path d="M${s * 44} -192 C${s * 86} -178 ${s * 84} -116 ${s * 62} -96 C${s * 66} -126 ${s * 54} -150 ${s * 40} -160 Z" ${hairStroke}/><circle cx="${s * 49}" cy="-186" r="7" fill="${P3.hot}" stroke="${ink}" stroke-width="3"/>`).join("");
   }
   const hairLength = look.style === "bob" ? -146 : -132;
   let hem = "";
   for (let k = 0; k < 6; k++) {
     const x = 52 - k * (104 / 6);
-    hem += ` Q${r15(x - 52 / 6)} -38 ${r15(x - 104 / 6)} -52`;
+    hem += ` Q${r16(x - 52 / 6)} -38 ${r16(x - 104 / 6)} -52`;
   }
   const dressPath = `M-20 -128 L20 -128 C24 -108 34 -80 52 -52${hem} C-34 -80 -24 -108 -20 -128 Z`;
   const bangs = "M-50 -166 C-58 -248 58 -248 50 -166 Q40 -186 27 -175 Q15 -193 3 -179 Q-10 -195 -22 -177 Q-36 -192 -50 -166 Z";
@@ -5889,8 +7363,8 @@ ${back}
 <rect x="6" y="-52" width="12" height="46" rx="6" fill="${sk}" stroke="${ink}" stroke-width="3"/>
 <rect x="-19.5" y="-26" width="15" height="18" rx="5" fill="#fff" stroke="${ink}" stroke-width="2.5"/>
 <rect x="4.5" y="-26" width="15" height="18" rx="5" fill="#fff" stroke="${ink}" stroke-width="2.5"/>
-<rect x="-26" y="-12" width="22" height="13" rx="6.5" fill="${P2.hot}" stroke="${ink}" stroke-width="3"/>
-<rect x="4" y="-12" width="22" height="13" rx="6.5" fill="${P2.hot}" stroke="${ink}" stroke-width="3"/>
+<rect x="-26" y="-12" width="22" height="13" rx="6.5" fill="${P3.hot}" stroke="${ink}" stroke-width="3"/>
+<rect x="4" y="-12" width="22" height="13" rx="6.5" fill="${P3.hot}" stroke="${ink}" stroke-width="3"/>
 <path d="M24 -116 Q50 -126 60 -166" fill="none" stroke="${ink}" stroke-width="15" stroke-linecap="round"/>
 <path d="M24 -116 Q50 -126 60 -166" fill="none" stroke="${sk}" stroke-width="9" stroke-linecap="round"/>
 <circle cx="60" cy="-170" r="8" fill="${sk}" stroke="${ink}" stroke-width="3"/>
@@ -5903,17 +7377,17 @@ ${back}
 <circle cx="-24" cy="-118" r="10" fill="${look.dress}" stroke="${ink}" stroke-width="3.5"/>
 <circle cx="24" cy="-118" r="10" fill="${look.dress}" stroke="${ink}" stroke-width="3.5"/>
 <path d="M-17 -129 Q-14 -112 0 -121 Q14 -112 17 -129 Z" fill="#fff" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
-<path d="M0 -104 l-12 -7 v14 Z M0 -104 l12 -7 v14 Z" fill="${P2.hot}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M0 -104 l-12 -7 v14 Z M0 -104 l12 -7 v14 Z" fill="${P3.hot}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
 <circle cx="0" cy="-174" r="48" fill="${sk}" stroke="${ink}" stroke-width="4"/>
 <path d="${bangs}" ${hairStroke}/>
 <path d="M-50 -170 Q-60 -150 -52 -128 Q-44 -146 -42 -162 Z M50 -170 Q60 -150 52 -128 Q44 -146 42 -162 Z" ${hairStroke}/>
 ${eye(-1)}${eye(1)}
-<ellipse cx="-29" cy="-150" rx="9" ry="5" fill="${P2.blush}" opacity="0.8"/>
-<ellipse cx="29" cy="-150" rx="9" ry="5" fill="${P2.blush}" opacity="0.8"/>
-<path d="M-7 -151 Q0 -140 7 -151 Z" fill="${P2.hot}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
+<ellipse cx="-29" cy="-150" rx="9" ry="5" fill="${P3.blush}" opacity="0.8"/>
+<ellipse cx="29" cy="-150" rx="9" ry="5" fill="${P3.blush}" opacity="0.8"/>
+<path d="M-7 -151 Q0 -140 7 -151 Z" fill="${P3.hot}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
 <g transform="translate(34 -214) rotate(22)">
-  <path d="M0 0 L-24 -14 Q-30 0 -24 14 Z M0 0 L24 -14 Q30 0 24 14 Z" fill="${P2.hot}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
-  <circle r="6.5" fill="${P2.hot}" stroke="${ink}" stroke-width="3"/>
+  <path d="M0 0 L-24 -14 Q-30 0 -24 14 Z M0 0 L24 -14 Q30 0 24 14 Z" fill="${P3.hot}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+  <circle r="6.5" fill="${P3.hot}" stroke="${ink}" stroke-width="3"/>
 </g>`;
 }
 function balloons(c2) {
@@ -5923,11 +7397,11 @@ function balloons(c2) {
     [hand[0], -330, 27, "gLilac"],
     [hand[0] + 44, -296, 23, "gPeach"]
   ];
-  const strings = list.map(([x, y, s]) => `<path d="M${x} ${r15(y + s * 0.9 + 6)} Q${r15((x + hand[0]) / 2 + 6)} ${r15((y + hand[1]) / 2 + 30)} ${hand[0]} ${hand[1]}" fill="none" stroke="${c2.wire}" stroke-width="1.8"/>`).join("");
+  const strings = list.map(([x, y, s]) => `<path d="M${x} ${r16(y + s * 0.9 + 6)} Q${r16((x + hand[0]) / 2 + 6)} ${r16((y + hand[1]) / 2 + 30)} ${hand[0]} ${hand[1]}" fill="none" stroke="${c2.wire}" stroke-width="1.8"/>`).join("");
   const shapes = list.map(
     ([x, y, s, g]) => `<path d="${heartPath(x, y, s)}" fill="url(#${g})" stroke="${c2.ink}" stroke-width="3.5" stroke-linejoin="round"/>
-<path d="M${x} ${r15(y + s * 0.9)} l-5 7 h10 Z" fill="${c2.ink}"/>
-<ellipse cx="${r15(x - s * 0.5)}" cy="${r15(y - s * 0.38)}" rx="${r15(s * 0.2)}" ry="${r15(s * 0.13)}" transform="rotate(-35 ${r15(x - s * 0.5)} ${r15(y - s * 0.38)})" fill="#fff" opacity="0.75"/>`
+<path d="M${x} ${r16(y + s * 0.9)} l-5 7 h10 Z" fill="${c2.ink}"/>
+<ellipse cx="${r16(x - s * 0.5)}" cy="${r16(y - s * 0.38)}" rx="${r16(s * 0.2)}" ry="${r16(s * 0.13)}" transform="rotate(-35 ${r16(x - s * 0.5)} ${r16(y - s * 0.38)})" fill="#fff" opacity="0.75"/>`
   ).join("");
   return `<g class="sw" style="transform-origin:50% 100%">${strings}${shapes}</g>`;
 }
@@ -5935,7 +7409,7 @@ function coolCat(c2, f) {
   const ink = c2.ink;
   const furStroke = `fill="${f.fur}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"`;
   const stripes = f.stripe ? `<path d="M-12 -170 l3 13 M0 -173 v15 M12 -170 l-3 13" stroke="${f.stripe}" stroke-width="5" stroke-linecap="round"/>` : "";
-  const lens = (s) => `<path d="${heartPath(s * 23, -133, 19)}" fill="url(#lens)" stroke="${P2.hot}" stroke-width="4.5" stroke-linejoin="round"/>
+  const lens = (s) => `<path d="${heartPath(s * 23, -133, 19)}" fill="url(#lens)" stroke="${P3.hot}" stroke-width="4.5" stroke-linejoin="round"/>
 <path d="M${s * 23 - 12} -138 l7 -7" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>`;
   return `
 <g transform="translate(38 -12)"><g class="sw" style="transform-origin:0% 100%;animation-delay:-1s">
@@ -5950,17 +7424,17 @@ function coolCat(c2, f) {
 <ellipse cx="0" cy="-128" rx="57" ry="46" ${furStroke}/>
 ${stripes}
 <ellipse cx="-22" cy="-131" rx="8" ry="10" fill="${ink}"/><ellipse cx="22" cy="-131" rx="8" ry="10" fill="${ink}"/>
-<ellipse cx="-36" cy="-106" rx="9" ry="5" fill="${P2.blush}" opacity="0.7"/><ellipse cx="36" cy="-106" rx="9" ry="5" fill="${P2.blush}" opacity="0.7"/>
-<path d="M-5 -116 h10 l-5 6 Z" fill="${P2.pink}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
+<ellipse cx="-36" cy="-106" rx="9" ry="5" fill="${P3.blush}" opacity="0.7"/><ellipse cx="36" cy="-106" rx="9" ry="5" fill="${P3.blush}" opacity="0.7"/>
+<path d="M-5 -116 h10 l-5 6 Z" fill="${P3.pink}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
 <path d="M-10 -105 Q-5 -99 0 -105 Q5 -99 10 -105" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M-32 -112 L-74 -120 M-32 -104 L-74 -102 M32 -112 L74 -120 M32 -104 L74 -102" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
 <path d="M-34 -88 Q0 -74 34 -88" fill="none" stroke="${ink}" stroke-width="13" stroke-linecap="round"/>
-<path d="M-34 -88 Q0 -74 34 -88" fill="none" stroke="${P2.hot}" stroke-width="8" stroke-linecap="round"/>
-<path d="${heartPath(0, -72, 9)}" fill="${P2.butter}" stroke="${ink}" stroke-width="2.5"/>
+<path d="M-34 -88 Q0 -74 34 -88" fill="none" stroke="${P3.hot}" stroke-width="8" stroke-linecap="round"/>
+<path d="${heartPath(0, -72, 9)}" fill="${P3.butter}" stroke="${ink}" stroke-width="2.5"/>
 <ellipse cx="-18" cy="-5" rx="15" ry="9" fill="${f.fur}" stroke="${ink}" stroke-width="3"/><ellipse cx="18" cy="-5" rx="15" ry="9" fill="${f.fur}" stroke="${ink}" stroke-width="3"/>
 <path d="M-22 -8 v6 M-14 -8 v6 M14 -8 v6 M22 -8 v6" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
 <g class="shades">
-  <path d="M-52 -136 L-42 -138 M52 -136 L42 -138 M-6 -138 Q0 -143 6 -138" fill="none" stroke="${P2.hot}" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M-52 -136 L-42 -138 M52 -136 L42 -138 M-6 -138 Q0 -143 6 -138" fill="none" stroke="${P3.hot}" stroke-width="4.5" stroke-linecap="round"/>
   ${lens(-1)}${lens(1)}
 </g>`;
 }
@@ -5974,13 +7448,13 @@ function kittenHead(c2, f) {
 ${f.stripe ? `<path d="M-7 -26 l2 8 M0 -27 v9 M7 -26 l-2 8" stroke="${f.stripe}" stroke-width="3.5" stroke-linecap="round"/>` : ""}
 <g class="blink" style="animation-delay:3.6s"><ellipse cx="-13" cy="-2" rx="6.5" ry="8.5" fill="${ink}"/><circle cx="-10.8" cy="-5.5" r="2.6" fill="#fff"/></g>
 <g class="blink" style="animation-delay:3.6s"><ellipse cx="13" cy="-2" rx="6.5" ry="8.5" fill="${ink}"/><circle cx="15.2" cy="-5.5" r="2.6" fill="#fff"/></g>
-<ellipse cx="-23" cy="9" rx="7" ry="4" fill="${P2.blush}" opacity="0.75"/><ellipse cx="23" cy="9" rx="7" ry="4" fill="${P2.blush}" opacity="0.75"/>
-<path d="M-3.5 6 h7 l-3.5 4 Z" fill="${P2.pink}"/>
+<ellipse cx="-23" cy="9" rx="7" ry="4" fill="${P3.blush}" opacity="0.75"/><ellipse cx="23" cy="9" rx="7" ry="4" fill="${P3.blush}" opacity="0.75"/>
+<path d="M-3.5 6 h7 l-3.5 4 Z" fill="${P3.pink}"/>
 <path d="M-7 13 Q-3.5 17 0 13 Q3.5 17 7 13" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
 }
 function catFace(c2, f, s = 1) {
   const ink = c2.ink;
-  const sw = r15(3.5 / s);
+  const sw = r16(3.5 / s);
   const furStroke = `fill="${f.fur}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"`;
   return `<g transform="scale(${s})">
 <path d="M-40 -14 L-36 -56 L-8 -36 Z" ${furStroke}/><path d="M40 -14 L36 -56 L8 -36 Z" ${furStroke}/>
@@ -5989,8 +7463,8 @@ function catFace(c2, f, s = 1) {
 ${f.stripe ? `<path d="M-9 -36 l2 10 M0 -38 v12 M9 -36 l-2 10" stroke="${f.stripe}" stroke-width="4" stroke-linecap="round"/>` : ""}
 <ellipse cx="-17" cy="-3" rx="7.5" ry="9.5" fill="${ink}"/><circle cx="-14.5" cy="-7" r="3" fill="#fff"/>
 <ellipse cx="17" cy="-3" rx="7.5" ry="9.5" fill="${ink}"/><circle cx="19.5" cy="-7" r="3" fill="#fff"/>
-<ellipse cx="-29" cy="10" rx="8" ry="4.5" fill="${P2.blush}" opacity="0.75"/><ellipse cx="29" cy="10" rx="8" ry="4.5" fill="${P2.blush}" opacity="0.75"/>
-<path d="M-4.5 8 h9 l-4.5 5 Z" fill="${P2.pink}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
+<ellipse cx="-29" cy="10" rx="8" ry="4.5" fill="${P3.blush}" opacity="0.75"/><ellipse cx="29" cy="10" rx="8" ry="4.5" fill="${P3.blush}" opacity="0.75"/>
+<path d="M-4.5 8 h9 l-4.5 5 Z" fill="${P3.pink}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M-8 17 Q-4 21 0 17 Q4 21 8 17" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
 </g>`;
 }
@@ -6001,7 +7475,7 @@ ${grad("gPink", "#ffc6e0", "#ff86ba", "#ff559c")}
 ${grad("gLilac", "#efe6ff", "#c8adff", "#9f7dff")}
 ${grad("gPeach", "#ffe2d4", "#ffab92", "#ff8069")}
 <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.52" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P2.lens}"/><stop offset="1" stop-color="#8a1f63"/></linearGradient>
+<linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P3.lens}"/><stop offset="1" stop-color="#8a1f63"/></linearGradient>
 <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.4" fill="#fff"/><circle cx="10.5" cy="10.5" r="2.4" fill="#fff"/></pattern>`;
 }
 function glyphWidth(ch) {
@@ -6022,7 +7496,7 @@ function bubbleName(name, c2, { cx, baseline, maxWidth, maxSize, delay0 }) {
   const letters = [];
   for (const ch of chars) {
     const w = glyphWidth(ch) * size;
-    if (ch.trim()) letters.push({ ch, x: r15(x + w / 2), w: r15(w * 0.94), i: letters.length });
+    if (ch.trim()) letters.push({ ch, x: r16(x + w / 2), w: r16(w * 0.94), i: letters.length });
     x += w + track * size;
   }
   const fills = ["url(#gPink)", "url(#gLilac)", "url(#gPink)", "url(#gPeach)"];
@@ -6048,10 +7522,10 @@ function windowSvg(x0, y0, c2, themeName, side) {
   const ink = c2.ink;
   let view;
   if (themeName === "dark") {
-    view = side === "L" ? `<circle cx="${x0 + 58}" cy="${y0 + 56}" r="20" fill="${P2.butter}"/><circle cx="${x0 + 68}" cy="${y0 + 49}" r="17" fill="url(#${id}g)"/>${[[110, 46, 5], [124, 104, 4], [44, 118, 3.5]].map(([x, y, s], i) => `<path class="tw" style="animation-delay:${i * 0.6}s" d="${sparklePath(x0 + x, y0 + y, s)}" fill="#fff"/>`).join("")}` : [[48, 46, 5], [108, 60, 6], [76, 112, 4], [124, 124, 3.5], [40, 120, 3]].map(([x, y, s], i) => `<path class="tw" style="animation-delay:${(0.3 + i * 0.5).toFixed(1)}s" d="${sparklePath(x0 + x, y0 + y, s)}" fill="#fff"/>`).join("");
+    view = side === "L" ? `<circle cx="${x0 + 58}" cy="${y0 + 56}" r="20" fill="${P3.butter}"/><circle cx="${x0 + 68}" cy="${y0 + 49}" r="17" fill="url(#${id}g)"/>${[[110, 46, 5], [124, 104, 4], [44, 118, 3.5]].map(([x, y, s], i) => `<path class="tw" style="animation-delay:${i * 0.6}s" d="${sparklePath(x0 + x, y0 + y, s)}" fill="#fff"/>`).join("")}` : [[48, 46, 5], [108, 60, 6], [76, 112, 4], [124, 124, 3.5], [40, 120, 3]].map(([x, y, s], i) => `<path class="tw" style="animation-delay:${(0.3 + i * 0.5).toFixed(1)}s" d="${sparklePath(x0 + x, y0 + y, s)}" fill="#fff"/>`).join("");
   } else {
-    const cloud = (x, y, k) => `<g fill="#fff"><circle cx="${x}" cy="${y}" r="${12 * k}"/><circle cx="${r15(x + 15 * k)}" cy="${r15(y - 7 * k)}" r="${15 * k}"/><circle cx="${r15(x + 31 * k)}" cy="${y}" r="${12 * k}"/><rect x="${x}" y="${y}" width="${r15(31 * k)}" height="${r15(12 * k)}"/></g>`;
-    view = side === "L" ? `<circle cx="${x0 + 54}" cy="${y0 + 54}" r="18" fill="${P2.butter}" stroke="#ffc94d" stroke-width="3"/>${cloud(x0 + 76, y0 + 112, 1)}` : `${cloud(x0 + 30, y0 + 58, 0.9)}${cloud(x0 + 84, y0 + 118, 1.1)}`;
+    const cloud = (x, y, k) => `<g fill="#fff"><circle cx="${x}" cy="${y}" r="${12 * k}"/><circle cx="${r16(x + 15 * k)}" cy="${r16(y - 7 * k)}" r="${15 * k}"/><circle cx="${r16(x + 31 * k)}" cy="${y}" r="${12 * k}"/><rect x="${x}" y="${y}" width="${r16(31 * k)}" height="${r16(12 * k)}"/></g>`;
+    view = side === "L" ? `<circle cx="${x0 + 54}" cy="${y0 + 54}" r="18" fill="${P3.butter}" stroke="#ffc94d" stroke-width="3"/>${cloud(x0 + 76, y0 + 112, 1)}` : `${cloud(x0 + 30, y0 + 58, 0.9)}${cloud(x0 + 84, y0 + 118, 1.1)}`;
   }
   const drape = (s) => {
     const xe = s < 0 ? x0 - 6 : x0 + w + 6;
@@ -6059,7 +7533,7 @@ function windowSvg(x0, y0, c2, themeName, side) {
     const tie = xe - s * 16;
     return `<path d="M${xe} ${y0 + 10} L${xi} ${y0 + 10} Q${xi + s * 8} ${y0 + 66} ${tie} ${y0 + 92} Q${xi + s * 2} ${y0 + 126} ${xi - s * 4} ${y0 + 160} L${xe} ${y0 + 160} Z" fill="${c2.curtain}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>
 <path d="M${xe - s * 14} ${y0 + 16} Q${xe - s * 20} ${y0 + 60} ${tie - s * 2} ${y0 + 90} M${xe - s * 16} ${y0 + 156} Q${xe - s * 18} ${y0 + 124} ${tie - s * 2} ${y0 + 98}" fill="none" stroke="${ink}" stroke-width="2" opacity="0.35"/>
-<rect x="${tie - 9}" y="${y0 + 88}" width="18" height="9" rx="4.5" fill="${P2.butter}" stroke="${ink}" stroke-width="2.5"/>`;
+<rect x="${tie - 9}" y="${y0 + 88}" width="18" height="9" rx="4.5" fill="${P3.butter}" stroke="${ink}" stroke-width="2.5"/>`;
   };
   let scallops = "";
   for (let x = x0 - 6; x <= x0 + w + 6; x += 19) scallops += `<circle cx="${x}" cy="${y0 + 6}" r="9.5"/>`;
@@ -6075,8 +7549,8 @@ function windowSvg(x0, y0, c2, themeName, side) {
   <rect x="${x0 + 10}" y="${y0 + h / 2 - 3}" width="${w - 20}" height="6" fill="${c2.frame}" stroke="${ink}" stroke-width="2"/>
   <rect x="${x0 - 12}" y="${y0 + h - 4}" width="${w + 24}" height="14" rx="6" fill="${c2.frame}" stroke="${ink}" stroke-width="3.5"/>
   ${drape(-1)}${drape(1)}
-  <g fill="${P2.hot}" stroke="${ink}" stroke-width="3.5">${scallops}</g>
-  <rect x="${x0 - 16}" y="${y0 - 14}" width="${w + 32}" height="22" rx="8" fill="${P2.hot}" stroke="${ink}" stroke-width="3.5"/>
+  <g fill="${P3.hot}" stroke="${ink}" stroke-width="3.5">${scallops}</g>
+  <rect x="${x0 - 16}" y="${y0 - 14}" width="${w + 32}" height="22" rx="8" fill="${P3.hot}" stroke="${ink}" stroke-width="3.5"/>
   <g fill="#fff" opacity="0.85">${Array.from({ length: 9 }, (_, i) => `<circle cx="${x0 - 2 + i * 20.5}" cy="${y0 - 3}" r="2.6"/>`).join("")}</g>
 </g>`;
 }
@@ -6086,7 +7560,7 @@ function garland(c2, weeks) {
     [600, 40, 1144, 46]
   ];
   const sag = 68;
-  const colors = [P2.pink, P2.butter, P2.lilac, P2.mint, P2.sky];
+  const colors = [P3.pink, P3.butter, P3.lilac, P3.mint, P3.sky];
   const glowIds = ["glPink", "glButter", "glLilac", "glMint", "glSky"];
   const max = Math.max(1, ...weeks);
   let wires = "";
@@ -6098,22 +7572,22 @@ function garland(c2, weeks) {
     wires += `<path d="M${x0} ${y0} Q${qx} ${qy} ${x1} ${y1}" fill="none" stroke="${c2.wire}" stroke-width="2.5"/>`;
     for (let k = 0; k < 26; k++, i++) {
       const t3 = (k + 0.5) / 26;
-      const x = r15((1 - t3) ** 2 * x0 + 2 * (1 - t3) * t3 * qx + t3 * t3 * x1);
-      const y = r15((1 - t3) ** 2 * y0 + 2 * (1 - t3) * t3 * qy + t3 * t3 * y1);
+      const x = r16((1 - t3) ** 2 * x0 + 2 * (1 - t3) * t3 * qx + t3 * t3 * x1);
+      const y = r16((1 - t3) ** 2 * y0 + 2 * (1 - t3) * t3 * qy + t3 * t3 * y1);
       const ratio = weeks[i] / max;
       const level = weeks[i] === 0 ? 0 : ratio < 0.25 ? 1 : ratio < 0.5 ? 2 : ratio < 0.75 ? 3 : 4;
       const color = colors[i % colors.length];
-      const by2 = r15(y + 13);
+      const by2 = r16(y + 13);
       const socket = `<rect x="${x - 3.5}" y="${y - 1}" width="7" height="6" rx="1.5" fill="${c2.wire}"/>`;
       if (level === 0) {
         bulbs += `${socket}<path d="${heartPath(x, by2, 7.5)}" fill="${c2.bulbOff}" stroke="${c2.ink}" stroke-width="1.5"/>`;
       } else {
         const glow = `<circle${i % 3 === 0 ? ` class="tw" style="animation-delay:${(i % 7 * 0.37).toFixed(2)}s"` : ""} cx="${x}" cy="${by2}" r="${10 + level * 4}" fill="url(#${glowIds[i % 5]})" opacity="${(0.4 + level * 0.15).toFixed(2)}"/>`;
-        bulbs += `${socket}<g class="lit" style="animation-delay:${(1.05 + i * 0.03).toFixed(2)}s">${glow}<path d="${heartPath(x, by2, 7.5)}" fill="${color}" stroke="${c2.ink}" stroke-width="1.5"/><circle cx="${r15(x - 3)}" cy="${r15(by2 - 3)}" r="1.6" fill="#fff" opacity="0.9"/></g>`;
+        bulbs += `${socket}<g class="lit" style="animation-delay:${(1.05 + i * 0.03).toFixed(2)}s">${glow}<path d="${heartPath(x, by2, 7.5)}" fill="${color}" stroke="${c2.ink}" stroke-width="1.5"/><circle cx="${r16(x - 3)}" cy="${r16(by2 - 3)}" r="1.6" fill="#fff" opacity="0.9"/></g>`;
       }
     }
   }
-  const bow = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0 L-13 -8 Q-16 0 -13 8 Z M0 0 L13 -8 Q16 0 13 8 Z" fill="${P2.hot}" stroke="${c2.ink}" stroke-width="2.5" stroke-linejoin="round"/><circle r="4" fill="${P2.hot}" stroke="${c2.ink}" stroke-width="2.5"/></g>`;
+  const bow = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0 L-13 -8 Q-16 0 -13 8 Z M0 0 L13 -8 Q16 0 13 8 Z" fill="${P3.hot}" stroke="${c2.ink}" stroke-width="2.5" stroke-linejoin="round"/><circle r="4" fill="${P3.hot}" stroke="${c2.ink}" stroke-width="2.5"/></g>`;
   const glowDefs = glowIds.map((id, k) => `<radialGradient id="${id}"><stop offset="0" stop-color="${colors[k]}" stop-opacity="0.95"/><stop offset="1" stop-color="${colors[k]}" stop-opacity="0"/></radialGradient>`).join("");
   return { defs: glowDefs, svg: `<g class="garland">${wires}${bulbs}${bow(56, 46)}${bow(600, 40)}${bow(1144, 46)}</g>` };
 }
@@ -6125,18 +7599,18 @@ function ribbon(text2, cx, cy, c2) {
   const tail = (s) => {
     const xe = s < 0 ? x0 : x1;
     const out = xe + s * 46;
-    return `<path d="M${xe - s * 14} ${top + 12} L${out} ${top + 12} L${out - s * 14} ${top + 32} L${out} ${top + 52} L${xe - s * 14} ${top + 52} Z" fill="${P2.berry}" stroke="${c2.ink}" stroke-width="3.5" stroke-linejoin="round"/>
+    return `<path d="M${xe - s * 14} ${top + 12} L${out} ${top + 12} L${out - s * 14} ${top + 32} L${out} ${top + 52} L${xe - s * 14} ${top + 52} Z" fill="${P3.berry}" stroke="${c2.ink}" stroke-width="3.5" stroke-linejoin="round"/>
 <path d="M${xe} ${top + 40} L${xe - s * 14} ${top + 52} L${xe - s * 14} ${top + 40} Z" fill="${c2.ink}" opacity="0.55"/>`;
   };
   return `<g class="tails">${tail(-1)}${tail(1)}</g>
 <g class="ribbon">
-  <rect x="${x0}" y="${top}" width="${width}" height="40" rx="6" fill="${P2.hot}" stroke="${c2.ink}" stroke-width="3.5"/>
+  <rect x="${x0}" y="${top}" width="${width}" height="40" rx="6" fill="${P3.hot}" stroke="${c2.ink}" stroke-width="3.5"/>
   <path d="M${x0 + 8} ${top + 7} H${x1 - 8} M${x0 + 8} ${top + 33} H${x1 - 8}" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.7"/>
   <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-family="${ROUND}" font-size="16" font-weight="800" letter-spacing="2.4" fill="#fff">${escapeXml(text2)}</text>
 </g>`;
 }
-function heroSvg7(profile, themeName, { speech }) {
-  const c2 = THEMES7[themeName];
+function heroSvg8(profile, themeName, { speech }) {
+  const c2 = THEMES8[themeName];
   const W6 = 1200;
   const H = 600;
   const n = dollhouseNumbers(profile);
@@ -6151,8 +7625,8 @@ function heroSvg7(profile, themeName, { speech }) {
     const a2 = i / 12 * Math.PI * 2 + (burstRand() - 0.5) * 0.4;
     const dx = Math.cos(a2) * (330 + burstRand() * 60);
     const dy = Math.sin(a2) * (150 + burstRand() * 40);
-    burstCss += `@keyframes b${i}{from{transform:translate(${r15(-dx)}px,${r15(-dy)}px) scale(.3) rotate(${Math.round(burstRand() * 90 - 45)}deg);opacity:1}55%{opacity:1}}`;
-    return `<g transform="translate(${r15(600 + dx)} ${r15(196 + dy)})"><path style="animation:b${i} 1.1s ${EXPO4} ${landed.toFixed(2)}s forwards" opacity="0" d="${heartPath(0, 0, 9 + burstRand() * 6)}" fill="${[P2.pink, P2.lilac, P2.butter, P2.hot][i % 4]}" stroke="${c2.ink}" stroke-width="2"/></g>`;
+    burstCss += `@keyframes b${i}{from{transform:translate(${r16(-dx)}px,${r16(-dy)}px) scale(.3) rotate(${Math.round(burstRand() * 90 - 45)}deg);opacity:1}55%{opacity:1}}`;
+    return `<g transform="translate(${r16(600 + dx)} ${r16(196 + dy)})"><path style="animation:b${i} 1.1s ${EXPO5} ${landed.toFixed(2)}s forwards" opacity="0" d="${heartPath(0, 0, 9 + burstRand() * 6)}" fill="${[P3.pink, P3.lilac, P3.butter, P3.hot][i % 4]}" stroke="${c2.ink}" stroke-width="2"/></g>`;
   }).join("");
   const since = profile.joinedYear ? `since ${profile.joinedYear}` : "";
   let ribbonText = [`@${profile.login}`, profile.location, since].filter(Boolean).join("  ·  ");
@@ -6192,7 +7666,7 @@ function heroSvg7(profile, themeName, { speech }) {
 .cat{transform-box:fill-box;transform-origin:50% 100%;animation:popup .6s ${BACK2} 1.05s both}
 .shades{transform-box:fill-box;transform-origin:center;animation:shades .9s 1.8s both}
 .ribbon{transform-box:fill-box;transform-origin:center;animation:unfurl .55s ${BACK2} ${(landed + 0.15).toFixed(2)}s both}
-.tails{transform-box:fill-box;transform-origin:center;animation:tails .5s ${EXPO4} ${(landed + 0.4).toFixed(2)}s both}
+.tails{transform-box:fill-box;transform-origin:center;animation:tails .5s ${EXPO5} ${(landed + 0.4).toFixed(2)}s both}
 .kit{animation:spring .7s ${BACK2} 2.15s both}
 .lid{transform-box:fill-box;transform-origin:50% 100%;animation:wobble 1s ease-out 2.2s both}
 .paws{transform-box:fill-box;transform-origin:50% 100%;animation:pop .35s ${BACK2} 2.55s both}
@@ -6214,8 +7688,8 @@ function heroSvg7(profile, themeName, { speech }) {
 @keyframes wobble{0%{transform:rotate(14deg)}35%{transform:translateY(-14px) rotate(-10deg)}65%{transform:rotate(5deg)}100%{transform:none}}
 @keyframes blink{50%{transform:scaleY(.1)}}
 ${burstCss}
-${LOOPS2}
-${REDUCED4}`;
+${LOOPS3}
+${REDUCED5}`;
   const label = `${name}${profile.headline ? ` — ${profile.headline.replace(/[.!?\s]+$/, "")}` : ""}. A pastel doll's-house room: a doll on heart balloons, a cat in heart-shaped sunglasses, and a kitten in a gift box${speech !== profile.headline ? ` saying “${speech}”` : ""}.`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(label)}">
 <style>${css}</style>
@@ -6254,23 +7728,23 @@ ${REDUCED4}`;
   <g clip-path="url(#boxClip)"><g class="kit">
     <g transform="translate(600 494)">${kittenHead(c2, look.kitten)}</g>
     <g transform="translate(600 447) rotate(-12)"><g class="lid">
-      <rect x="-48" y="-9" width="96" height="18" rx="4" fill="${P2.lilac}" stroke="${c2.ink}" stroke-width="3.5"/>
-      <rect x="-7" y="-9" width="14" height="18" fill="${P2.hot}" stroke="${c2.ink}" stroke-width="2.5"/>
+      <rect x="-48" y="-9" width="96" height="18" rx="4" fill="${P3.lilac}" stroke="${c2.ink}" stroke-width="3.5"/>
+      <rect x="-7" y="-9" width="14" height="18" fill="${P3.hot}" stroke="${c2.ink}" stroke-width="2.5"/>
     </g></g>
   </g></g>
-  <rect x="557" y="514" width="86" height="58" rx="4" fill="${P2.lilac}" stroke="${c2.ink}" stroke-width="3.5"/>
-  <rect x="593" y="514" width="14" height="58" fill="${P2.hot}" stroke="${c2.ink}" stroke-width="2.5"/>
+  <rect x="557" y="514" width="86" height="58" rx="4" fill="${P3.lilac}" stroke="${c2.ink}" stroke-width="3.5"/>
+  <rect x="593" y="514" width="14" height="58" fill="${P3.hot}" stroke="${c2.ink}" stroke-width="2.5"/>
   <path d="M566 524 v38 M634 524 v38" stroke="#fff" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" opacity="0.8"/>
   <g class="paws"><ellipse cx="582" cy="515" rx="10" ry="6.5" fill="${look.kitten.fur}" stroke="${c2.ink}" stroke-width="3"/><ellipse cx="618" cy="515" rx="10" ry="6.5" fill="${look.kitten.fur}" stroke="${c2.ink}" stroke-width="3"/></g>
   ${bubbleSvg}
   ${sparkles(
     [
-      [282, 146, 14, P2.butter],
+      [282, 146, 14, P3.butter],
       [918, 136, 16, "#fff"],
-      [392, 316, 9, P2.butter],
+      [392, 316, 9, P3.butter],
       [814, 314, 11, "#fff"],
       [312, 430, 8, "#fff"],
-      [880, 420, 10, P2.butter]
+      [880, 420, 10, P3.butter]
     ],
     c2,
     landed
@@ -6289,7 +7763,7 @@ function heartCells(count, pitch, cx, cy) {
         const x = cx + i * pitch;
         const y = cy + j * pitch;
         const f = inside((x - cx) / scale, -(y - cy) / scale + 0.14);
-        if (f <= 0) cells.push({ x: r15(x), y: r15(y), f });
+        if (f <= 0) cells.push({ x: r16(x), y: r16(y), f });
       }
     }
     if (cells.length >= count) {
@@ -6336,7 +7810,7 @@ function sticker(shape, color, c2, big, small, x, y, rot, delay) {
 </g></g>`;
 }
 function pawPrint(x, y, angle, color) {
-  return `<g transform="translate(${r15(x)} ${r15(y)}) rotate(${Math.round(angle)})"><g class="paw" fill="${color}">
+  return `<g transform="translate(${r16(x)} ${r16(y)}) rotate(${Math.round(angle)})"><g class="paw" fill="${color}">
   <ellipse cx="0" cy="3" rx="7" ry="6"/><circle cx="-7" cy="-5" r="2.8"/><circle cx="-2.5" cy="-9" r="2.8"/><circle cx="2.5" cy="-9" r="2.8"/><circle cx="7" cy="-5" r="2.8"/>
 </g></g>`;
 }
@@ -6348,7 +7822,7 @@ function bottle(x, base, color, level, name, pct2, c2, delay) {
   <ellipse cx="0" cy="3" rx="40" ry="6" fill="${ink}" opacity="0.14"/>
   <rect x="-34" y="-68" width="68" height="68" rx="17" fill="#fff" fill-opacity="${c2.glass}" stroke="${ink}" stroke-width="3.5"/>
   <clipPath id="liq${x}"><rect x="-30" y="-64" width="60" height="60" rx="14"/></clipPath>
-  <g clip-path="url(#liq${x})"><rect class="fill" style="animation-delay:${(delay + 0.25).toFixed(2)}s" x="-30" y="${r15(liquidTop)}" width="60" height="${r15(-4 - liquidTop)}" fill="${color}"/></g>
+  <g clip-path="url(#liq${x})"><rect class="fill" style="animation-delay:${(delay + 0.25).toFixed(2)}s" x="-30" y="${r16(liquidTop)}" width="60" height="${r16(-4 - liquidTop)}" fill="${color}"/></g>
   <rect x="-24" y="-60" width="7" height="44" rx="3.5" fill="#fff" opacity="0.7"/>
   <rect x="-12" y="-78" width="24" height="12" rx="3" fill="#fff" fill-opacity="${c2.glass}" stroke="${ink}" stroke-width="3"/>
   <rect x="-15" y="-108" width="30" height="34" rx="8" fill="${color}" stroke="${ink}" stroke-width="3.5"/>
@@ -6358,7 +7832,7 @@ function bottle(x, base, color, level, name, pct2, c2, delay) {
 </g></g>`;
 }
 function diarySvg(profile, themeName, { catName }) {
-  const c2 = THEMES7[themeName];
+  const c2 = THEMES8[themeName];
   const W6 = 1200;
   const H = 600;
   const n = dollhouseNumbers(profile);
@@ -6379,7 +7853,7 @@ function diarySvg(profile, themeName, { catName }) {
   const heart = [...months.values()].map((g, i) => `<g class="month" style="animation-delay:${(0.9 + i * 0.1).toFixed(2)}s">${g}</g>`).join("");
   const stickers = [
     ["heart", "#ffb3d1", compact2(n.total), "CONTRIBUTIONS"],
-    ["star", P2.butter, compact2(n.streak), "DAY STREAK"],
+    ["star", P3.butter, compact2(n.streak), "DAY STREAK"],
     ["cat", "#ddd0ff", compact2(n.followers), "FAN CLUB"],
     ["flower", "#b6f0da", compact2(n.stars), "STARS"]
   ].map(([shape, color, big, small], i) => sticker(shape, color, c2, big, small, 552 + i * 172, 268 + (i % 2 ? 10 : -6), Math.round(rand() * 14 - 7), 1.3 + i * 0.18)).join("");
@@ -6394,7 +7868,7 @@ function diarySvg(profile, themeName, { catName }) {
   }).join("");
   const est = n.joinedYear ? `<g transform="translate(390 222) rotate(12)"><g class="slap" style="animation-delay:2s">
   <rect x="-58" y="-19" width="116" height="38" rx="19" fill="${c2.sticker}" stroke="${c2.sticker}" stroke-width="12"/>
-  <rect x="-58" y="-19" width="116" height="38" rx="19" fill="${P2.lilac}" stroke="${ink}" stroke-width="3"/>
+  <rect x="-58" y="-19" width="116" height="38" rx="19" fill="${P3.lilac}" stroke="${ink}" stroke-width="3"/>
   <text x="0" y="6" text-anchor="middle" font-family="${ROUND}" font-size="15" font-weight="800" letter-spacing="1.5" fill="#4a1838">EST. ${n.joinedYear}</text>
 </g></g>` : "";
   let holes = "";
@@ -6405,16 +7879,16 @@ function diarySvg(profile, themeName, { catName }) {
 .peek{animation:peek .6s ${BACK2} .5s both}
 .ear{transform-box:fill-box;transform-origin:50% 100%;animation:twitch 4.5s ease-in-out 3s infinite}
 .hook{transform-box:fill-box;transform-origin:50% 100%;animation:pop .35s ${BACK2} .95s both}
-.card{animation:rise .55s ${EXPO4} both}
-.title{animation:rise .5s ${EXPO4} .25s both}
+.card{animation:rise .55s ${EXPO5} both}
+.title{animation:rise .5s ${EXPO5} .25s both}
 .pol{animation:polaroid .75s ${BACK2} .35s both}
 .dev{animation:develop 2s ease-out .6s both}
 .month{animation:fadein .5s ease-out both}
 .slap{transform-box:fill-box;transform-origin:center;animation:slap .55s cubic-bezier(.2,.9,.3,1.3) both}
 .bottle{transform-box:fill-box;transform-origin:50% 100%;animation:pop .5s ${BACK2} both}
-.fill{transform-box:fill-box;transform-origin:50% 100%;animation:pour .9s ${EXPO4} both}
+.fill{transform-box:fill-box;transform-origin:50% 100%;animation:pour .9s ${EXPO5} both}
 .paw{transform-box:fill-box;transform-origin:center;animation:pop .3s ${BACK2} both}
-.note{animation:rise .5s ${EXPO4} 3.85s both}
+.note{animation:rise .5s ${EXPO5} 3.85s both}
 .pop{transform-box:fill-box;transform-origin:center;animation:pop .45s ${BACK2} both}
 @keyframes peek{from{transform:translateY(64px)}}
 @keyframes twitch{0%,84%,100%{transform:none}88%{transform:rotate(-16deg)}93%{transform:rotate(5deg)}}
@@ -6425,8 +7899,8 @@ function diarySvg(profile, themeName, { catName }) {
 @keyframes slap{0%{opacity:0;transform:scale(1.9) rotate(-16deg)}55%{opacity:1;transform:scale(.9) rotate(2deg)}100%{transform:none}}
 @keyframes pour{from{transform:scaleY(0)}}
 @keyframes pop{from{opacity:0;transform:scale(0)}}
-${LOOPS2}
-${REDUCED4}`;
+${LOOPS3}
+${REDUCED5}`;
   const label = `${profile.login}'s diary: the last year as a heart of ${days.length} tiny hearts, one per day; ${n.total.toLocaleString("en-US")} contributions, longest streak ${n.streak} days, ${n.followers.toLocaleString("en-US")} followers, ${n.stars.toLocaleString("en-US")} stars. ` + (langs.length ? `Top languages as nail polish: ${langs.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : "") + ` Paw prints signed by ${catName}.`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(label)}">
 <style>${css}</style>
@@ -6434,7 +7908,7 @@ ${REDUCED4}`;
   ${sharedDefs(c2)}
   <path id="cell" d="${heartPath(0, 0, 4.1)}"/>
   <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.4" fill="${c2.paperDot}" fill-opacity="${c2.paperDotOpacity}"/></pattern>
-  <pattern id="washi" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="${P2.blush}"/><rect width="5" height="12" fill="#fff" opacity="0.55"/></pattern>
+  <pattern id="washi" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="${P3.blush}"/><rect width="5" height="12" fill="#fff" opacity="0.55"/></pattern>
 </defs>
 <g transform="translate(1032 70)"><g class="peek">
   <g class="ear"><path d="M-40 -14 L-36 -56 L-8 -36 Z" fill="${look.cat.fur}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-33 -24 L-31 -45 L-15 -34 Z" fill="${look.cat.ear}"/></g>
@@ -6448,7 +7922,7 @@ ${REDUCED4}`;
 </g>
 <g class="hook"><ellipse cx="1004" cy="86" rx="13" ry="9" fill="${look.cat.fur}" stroke="${ink}" stroke-width="3"/><ellipse cx="1060" cy="86" rx="13" ry="9" fill="${look.cat.fur}" stroke="${ink}" stroke-width="3"/><path d="M999 81 v7 M1009 81 v7 M1055 81 v7 M1065 81 v7" stroke="${ink}" stroke-width="2" stroke-linecap="round"/></g>
 <g class="title">
-  <text x="104" y="148" font-family="${BUBBLE}" font-size="42" font-weight="900" fill="${P2.hot}">Dear diary,</text>
+  <text x="104" y="148" font-family="${BUBBLE}" font-size="42" font-weight="900" fill="${P3.hot}">Dear diary,</text>
   <text x="106" y="180" font-family="${HAND2}" font-size="18" fill="${c2.muted}">a year of @${escapeXml(profile.login)}, in hearts &amp; stickers</text>
 </g>
 <g transform="translate(265 372) rotate(-4)"><g class="pol">
@@ -6466,11 +7940,11 @@ ${stickers}
 <text class="note" x="490" y="378" font-family="${HAND2}" font-size="18" fill="${c2.muted}">favourite shades ♡</text>
 ${bottles}
 ${trail}
-<text class="note" x="600" y="146" text-anchor="end" font-family="${HAND2}" font-size="18" fill="${P2.hot}">${escapeXml(catName)} was here</text>
+<text class="note" x="600" y="146" text-anchor="end" font-family="${HAND2}" font-size="18" fill="${P3.hot}">${escapeXml(catName)} was here</text>
 ${sparkles(
     [
-      [452, 330, 11, P2.butter],
-      [1132, 372, 10, P2.butter],
+      [452, 330, 11, P3.butter],
+      [1132, 372, 10, P3.butter],
       [96, 548, 8, "#fff"]
     ],
     c2,
@@ -6479,7 +7953,7 @@ ${sparkles(
 </svg>`;
 }
 function braceletSvg(profile, themeName, { signoff }) {
-  const c2 = THEMES7[themeName];
+  const c2 = THEMES8[themeName];
   const W6 = 1200;
   const H = 210;
   const ink = c2.ink;
@@ -6504,10 +7978,10 @@ function braceletSvg(profile, themeName, { signoff }) {
     const x = startX + i * pitch;
     const y = curveY(x);
     const delay = (1 + i * 0.08).toFixed(2);
-    if (!ch.trim()) return `<g transform="translate(${r15(x)} ${r15(y)})"><g class="lb" style="animation-delay:${delay}s"><circle r="8" fill="url(#pearl)" stroke="${ink}" stroke-width="2"/></g></g>`;
-    return `<g transform="translate(${r15(x)} ${r15(y)}) rotate(${r15(angle(x))})"><g class="lb" style="animation-delay:${delay}s">
+    if (!ch.trim()) return `<g transform="translate(${r16(x)} ${r16(y)})"><g class="lb" style="animation-delay:${delay}s"><circle r="8" fill="url(#pearl)" stroke="${ink}" stroke-width="2"/></g></g>`;
+    return `<g transform="translate(${r16(x)} ${r16(y)}) rotate(${r16(angle(x))})"><g class="lb" style="animation-delay:${delay}s">
   <rect x="-20" y="-20" width="40" height="40" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
-  <rect x="-15" y="-16" width="30" height="7" rx="3.5" fill="${P2.blush}" opacity="0.35"/>
+  <rect x="-15" y="-16" width="30" height="7" rx="3.5" fill="${P3.blush}" opacity="0.35"/>
   <text y="9" text-anchor="middle" font-family="${ROUND}" font-size="24" font-weight="900" fill="${i % 2 ? "#c81d6b" : "#4a1838"}">${escapeXml(ch)}</text>
 </g></g>`;
   }).join("");
@@ -6515,7 +7989,7 @@ function braceletSvg(profile, themeName, { signoff }) {
   const lettersRight = 600 + (600 - startX) + 24;
   const charmGap = 34;
   const kinds = ["round", "pearl", "heart", "pearl", "round", "star", "pearl"];
-  const colors = [P2.pink, P2.lilac, P2.mint, P2.butter, P2.sky, P2.peach];
+  const colors = [P3.pink, P3.lilac, P3.mint, P3.butter, P3.sky, P3.peach];
   const spacers = [];
   for (const side of [-1, 1]) {
     let x = side < 0 ? x0 + 24 : x1 - 24;
@@ -6533,32 +8007,32 @@ function braceletSvg(profile, themeName, { signoff }) {
     }
   }
   const beads = spacers.map(({ x, kind, r: r3, side, k, color }) => {
-    const y = r15(curveY(x));
+    const y = r16(curveY(x));
     const cls = side < 0 ? "bl" : "br";
     const style = `animation-delay:${(0.35 + k * 0.035).toFixed(2)}s`;
     let shape;
     if (kind === "pearl") shape = `<circle r="${r3}" fill="url(#pearl)" stroke="${ink}" stroke-width="2"/>`;
-    else if (kind === "heart") shape = `<path d="${heartPath(0, 0, 11)}" fill="${P2.hot}" stroke="${ink}" stroke-width="2.5"/>`;
-    else if (kind === "star") shape = `<polygon points="${starPoints(0, 1, 13, 6.5)}" fill="${P2.butter}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    else if (kind === "heart") shape = `<path d="${heartPath(0, 0, 11)}" fill="${P3.hot}" stroke="${ink}" stroke-width="2.5"/>`;
+    else if (kind === "star") shape = `<polygon points="${starPoints(0, 1, 13, 6.5)}" fill="${P3.butter}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
     else shape = `<circle r="${r3}" fill="${color}" stroke="${ink}" stroke-width="2.5"/><circle cx="-3.5" cy="-3.5" r="3" fill="#fff" opacity="0.75"/>`;
-    return `<g transform="translate(${r15(x)} ${y})"><g class="${cls}" style="${style}">${shape}</g></g>`;
+    return `<g transform="translate(${r16(x)} ${y})"><g class="${cls}" style="${style}">${shape}</g></g>`;
   }).join("");
   const charm = (x, inner, delay, swayDelay) => {
-    const y = r15(curveY(x));
-    return `<g transform="translate(${r15(x)} ${y})"><g class="ch" style="animation-delay:${delay}s"><g class="sw" style="transform-origin:50% 0%;animation-delay:${swayDelay}s">
-  <circle cx="0" cy="8" r="7" fill="none" stroke="${P2.butter}" stroke-width="3.5"/>
+    const y = r16(curveY(x));
+    return `<g transform="translate(${r16(x)} ${y})"><g class="ch" style="animation-delay:${delay}s"><g class="sw" style="transform-origin:50% 0%;animation-delay:${swayDelay}s">
+  <circle cx="0" cy="8" r="7" fill="none" stroke="${P3.butter}" stroke-width="3.5"/>
   ${inner}
 </g></g></g>`;
   };
   const catCharm = `<g transform="translate(0 46)">${catFace(c2, look.cat, 0.52)}</g>`;
   const heartCharm = `<g transform="translate(0 40)"><path d="${heartPath(0, 0, 20)}" fill="url(#gPink)" stroke="${ink}" stroke-width="3"/><ellipse cx="-9" cy="-8" rx="4" ry="2.6" transform="rotate(-35 -9 -8)" fill="#fff" opacity="0.8"/></g>`;
   const css = `
-.cord{animation:draw 1.1s ${EXPO4} .1s both}
-.bl{animation:threadL .5s ${EXPO4} both}
-.br{animation:threadR .5s ${EXPO4} both}
+.cord{animation:draw 1.1s ${EXPO5} .1s both}
+.bl{animation:threadL .5s ${EXPO5} both}
+.br{animation:threadR .5s ${EXPO5} both}
 .lb{transform-box:fill-box;transform-origin:center;animation:drop .6s ${BACK2} both}
 .ch{transform-box:fill-box;transform-origin:50% 0%;animation:pop .5s ${BACK2} both}
-.caption{animation:rise .5s ${EXPO4} .2s both}
+.caption{animation:rise .5s ${EXPO5} .2s both}
 .clasp{animation:fade .4s ease-out both}
 .pop{transform-box:fill-box;transform-origin:center;animation:pop .45s ${BACK2} both}
 @keyframes draw{from{stroke-dashoffset:100}}
@@ -6568,8 +8042,8 @@ function braceletSvg(profile, themeName, { signoff }) {
 @keyframes pop{from{opacity:0;transform:scale(0)}}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes fade{from{opacity:0}}
-${LOOPS2}
-${REDUCED4}`;
+${LOOPS3}
+${REDUCED5}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(`A bead bracelet spelling ${letters.join("")}. Thanks for visiting @${profile.login}.`)}">
 <style>${css}</style>
 <defs>
@@ -6579,9 +8053,9 @@ ${REDUCED4}`;
 <text class="caption" x="600" y="34" text-anchor="middle" font-family="${HAND2}" font-size="19" fill="${c2.muted}">thanks for visiting @${escapeXml(profile.login)} ♡</text>
 <path class="cord" d="M${x0} ${yEnd} Q600 ${yEnd + sagDepth * 2} ${x1} ${yEnd}" pathLength="100" stroke-dasharray="100" fill="none" stroke="${c2.cord}" stroke-width="3" stroke-linecap="round"/>
 <g class="clasp">
-  <circle cx="${x0 - 2}" cy="${yEnd}" r="10" fill="none" stroke="${P2.butter}" stroke-width="5"/>
+  <circle cx="${x0 - 2}" cy="${yEnd}" r="10" fill="none" stroke="${P3.butter}" stroke-width="5"/>
   <circle cx="${x0 - 2}" cy="${yEnd}" r="10" fill="none" stroke="${ink}" stroke-width="1.5" opacity="0.6"/>
-  <path d="M${x1 + 2} ${yEnd - 10} q22 0 22 10 q0 10 -22 10 q8 -10 0 -20 Z" fill="${P2.butter}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M${x1 + 2} ${yEnd - 10} q22 0 22 10 q0 10 -22 10 q8 -10 0 -20 Z" fill="${P3.butter}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
 </g>
 ${beads}
 ${charm(lettersLeft - charmGap + 6, catCharm, 1.75, 0)}
@@ -6589,8 +8063,8 @@ ${charm(lettersRight + charmGap - 6, heartCharm, 1.9, -1.4)}
 ${letterBeads}
 ${sparkles(
     [
-      [x0 + 6, yEnd - 34, 9, P2.butter],
-      [x1 - 6, yEnd - 34, 9, P2.butter]
+      [x0 + 6, yEnd - 34, 9, P3.butter],
+      [x1 - 6, yEnd - 34, 9, P3.butter]
     ],
     c2,
     1.6
@@ -6599,7 +8073,7 @@ ${sparkles(
 }
 
 // src/templates/dollhouse/index.js
-var ASSETS5 = {
+var ASSETS6 = {
   heroDark: "assets/dollhouse-hero-dark.svg",
   heroLight: "assets/dollhouse-hero-light.svg",
   diaryDark: "assets/dollhouse-diary-dark.svg",
@@ -6607,18 +8081,18 @@ var ASSETS5 = {
   endDark: "assets/dollhouse-end-dark.svg",
   endLight: "assets/dollhouse-end-light.svg"
 };
-var html4 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-function picture4(dark2, light2, alt) {
+var html5 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function picture5(dark2, light2, alt) {
   return [
     '<p align="center">',
     "<picture>",
     `  <source media="(prefers-color-scheme: dark)" srcset="./${dark2}">`,
-    `  <img alt="${html4(alt)}" src="./${light2}" width="100%">`,
+    `  <img alt="${html5(alt)}" src="./${light2}" width="100%">`,
     "</picture>",
     "</p>"
   ].join("\n");
 }
-function options7(p) {
+function options8(p) {
   const o = p.templateData?.dollhouse || {};
   return {
     speech: o.speech?.trim() || p.headline || "Welcome to my dollhouse!",
@@ -6626,23 +8100,23 @@ function options7(p) {
     signoff: o.signoff?.trim() || "XOXO"
   };
 }
-function render7(p) {
+function render8(p) {
   const contact = renderLinks(p);
   const wall = renderSponsorWall(p);
-  const opts = options7(p);
+  const opts = options8(p);
   const name = p.name || p.login;
   const n = dollhouseNumbers(p);
   const featured = p.featured.map((r3) => p.repos.find((x) => x.name === r3)).filter(Boolean);
   const fmt7 = (v) => v.toLocaleString("en-US");
   const langs = (p.languages || []).slice(0, 5);
   const out = [
-    picture4(
-      ASSETS5.heroDark,
-      ASSETS5.heroLight,
+    picture5(
+      ASSETS6.heroDark,
+      ASSETS6.heroLight,
       `${name}: ${(p.headline || "GitHub profile").replace(/[.!?\s]+$/, "")}. A pastel doll's-house room: a doll on heart balloons, a cat in heart-shaped sunglasses, and a kitten in a gift box${opts.speech !== p.headline ? ` saying “${opts.speech}”` : ""}.`
     ),
     "",
-    `<p align="center"><b>${html4(name)}</b>${p.headline ? ` · ${html4(p.headline)}` : ""}</p>`,
+    `<p align="center"><b>${html5(name)}</b>${p.headline ? ` · ${html5(p.headline)}` : ""}</p>`,
     contact.html,
     ""
   ];
@@ -6651,9 +8125,9 @@ function render7(p) {
   out.push(
     "#### My diary",
     "",
-    picture4(
-      ASSETS5.diaryDark,
-      ASSETS5.diaryLight,
+    picture5(
+      ASSETS6.diaryDark,
+      ASSETS6.diaryLight,
       `Diary page: the last year as a heart made of one tiny heart per day. Stickers: ${fmt7(n.total)} contributions, ${n.streak}-day longest streak, ${fmt7(n.followers)} followers, ${fmt7(n.stars)} stars.` + (langs.length ? ` Favourite shades: ${langs.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : "")
     ),
     "",
@@ -6681,18 +8155,18 @@ function render7(p) {
     out.push("");
   }
   if (wall.html) out.push(wall.html, "");
-  out.push(picture4(ASSETS5.endDark, ASSETS5.endLight, `A bead bracelet spelling “${opts.signoff}”. Thanks for visiting!`));
+  out.push(picture5(ASSETS6.endDark, ASSETS6.endLight, `A bead bracelet spelling “${opts.signoff}”. Thanks for visiting!`));
   return {
     markdown: out.join("\n") + "\n",
     assets: {
       ...contact.assets,
       ...wall.assets,
-      [ASSETS5.heroDark]: heroSvg7(p, "dark", opts),
-      [ASSETS5.heroLight]: heroSvg7(p, "light", opts),
-      [ASSETS5.diaryDark]: diarySvg(p, "dark", opts),
-      [ASSETS5.diaryLight]: diarySvg(p, "light", opts),
-      [ASSETS5.endDark]: braceletSvg(p, "dark", opts),
-      [ASSETS5.endLight]: braceletSvg(p, "light", opts)
+      [ASSETS6.heroDark]: heroSvg8(p, "dark", opts),
+      [ASSETS6.heroLight]: heroSvg8(p, "light", opts),
+      [ASSETS6.diaryDark]: diarySvg(p, "dark", opts),
+      [ASSETS6.diaryLight]: diarySvg(p, "light", opts),
+      [ASSETS6.endDark]: braceletSvg(p, "dark", opts),
+      [ASSETS6.endLight]: braceletSvg(p, "light", opts)
     }
   };
 }
@@ -6702,7 +8176,7 @@ var dollhouse = {
   tagline: "A pastel-pink doll’s house: bubble-letter name, a cool cat in heart shades, and your year drawn as a heart of tiny hearts.",
   animated: true,
   tags: ["Animated", "Kawaii", "Pastel"],
-  hero: (p, theme) => heroSvg7(p, theme, options7(p)),
+  hero: (p, theme) => heroSvg8(p, theme, options8(p)),
   fields: [
     {
       key: "speech",
@@ -6730,10 +8204,10 @@ var dollhouse = {
     defaults: { speech: "Will you be my sponsor?", signoff: "THANK U" },
     pitchLabel: "Dear sponsor,",
     nowLabel: "Currently obsessed with:",
-    heroAlt: (p, name) => `${name}. A pastel doll's-house room. A kitten in a gift box asks: “${options7(p).speech}”`,
+    heroAlt: (p, name) => `${name}. A pastel doll's-house room. A kitten in a gift box asks: “${options8(p).speech}”`,
     panel: {
       title: "A peek at my diary",
-      art: (p) => diarySvg(p, "dark", options7(p)),
+      art: (p) => diarySvg(p, "dark", options8(p)),
       alt: (p) => {
         const n = dollhouseNumbers(p);
         return `Diary page: the last year as a heart made of one tiny heart per day, with ${n.total.toLocaleString("en-US")} contributions and a ${n.streak}-day longest streak.`;
@@ -6743,9 +8217,9 @@ var dollhouse = {
     repoPrefix: () => "🎀 ",
     wall: { heading: "My best friends", top: "Besties forever", regular: "Best friends", oneTime: "Sweet visitors" },
     outro: "There’s always room for one more in the dollhouse.",
-    end: { art: (p) => braceletSvg(p, "dark", options7(p)), alt: (p) => `A bead bracelet spelling “${options7(p).signoff}”.` }
+    end: { art: (p) => braceletSvg(p, "dark", options8(p)), alt: (p) => `A bead bracelet spelling “${options8(p).signoff}”.` }
   },
-  render: render7
+  render: render8
 };
 
 // src/templates/pixels.js
@@ -7123,7 +8597,7 @@ function creature(kind, stage, mood, scarf = "#d9534f") {
 // src/templates/familiar/art.js
 var W2 = 1200;
 var PX = 6;
-var THEMES8 = {
+var THEMES9 = {
   dark: {
     sky: ["#0d1030", "#161a47", "#23265f", "#3a3578", "#5b4a8c"],
     disc: ["#fff3cf", "#e9d8ac"],
@@ -7313,8 +8787,8 @@ function fireflies(count, c2, rand, cx, cy, spread) {
   return out;
 }
 var snore = (x, y, c2) => `<g fill="${c2.name}" stroke="${c2.card}" stroke-width="6" paint-order="stroke">${[[0, 0, 3], [30, -34, 4], [70, -76, 5]].map(([dx, dy, s]) => `<path d="M${x + dx} ${y + dy}h${s * 5}v${s}h-${s}v${s}h-${s}v${s}h-${s}v${s}h${s * 3}v${s}h-${s * 5}v-${s}h${s}v-${s}h${s}v-${s}h${s}v-${s}h-${s * 3}z"/>`).join("")}</g>`;
-function heroSvg8(p, theme, o) {
-  const c2 = THEMES8[theme];
+function heroSvg9(p, theme, o) {
+  const c2 = THEMES9[theme];
   const H = 600;
   const f = read(p, o);
   const rand = seededRandom(`familiar:${p.login}`);
@@ -7338,7 +8812,7 @@ var heroAlt4 = (p, o) => {
   return `Pixel art of ${describe(f)}, in a forest clearing with ${p.name || p.login}. ${moodLine(f)}. ${fmt2(f.n.total)} contributions in the last year, and ${f.lights} fireflies for ${f.lights} active days in the last thirty.`;
 };
 function panelSvg2(p, theme, o) {
-  const c2 = THEMES8[theme];
+  const c2 = THEMES9[theme];
   const H = 470;
   const f = read(p, o);
   const { n } = f;
@@ -7374,8 +8848,8 @@ var panelAlt2 = (p, o) => {
   const next = STAGES[f.stage + 1];
   return `Growth stages by contributions in the last year: ${STAGES.map((s) => `${s.name} from ${fmt2(s.from)}`).join(", ")}. ${f.name} is at ${STAGES[f.stage].name.toLowerCase()} with ${fmt2(f.n.total)}${next ? `, ${fmt2(next.from - f.n.total)} short of ${next.name.toLowerCase()}` : ""}. Longest streak: ${f.n.streak} days.`;
 };
-function endSvg2(p, theme, o) {
-  const c2 = THEMES8[theme];
+function endSvg3(p, theme, o) {
+  const c2 = THEMES9[theme];
   const H = 300;
   const f = read(p, o);
   const rand = seededRandom(`familiar-end:${p.login}`);
@@ -7390,20 +8864,20 @@ function endSvg2(p, theme, o) {
 }
 
 // src/templates/familiar/index.js
-var DEFAULT_SIGNOFF7 = "Quietly now. Thanks for visiting.";
-function options8(p) {
+var DEFAULT_SIGNOFF8 = "Quietly now. Thanks for visiting.";
+function options9(p) {
   const o = p.templateData?.familiar || {};
-  return { creature: o.creature?.trim() || "", signoff: o.signoff?.trim() || DEFAULT_SIGNOFF7 };
+  return { creature: o.creature?.trim() || "", signoff: o.signoff?.trim() || DEFAULT_SIGNOFF8 };
 }
-function render8(p) {
-  const o = options8(p);
+function render9(p) {
+  const o = options9(p);
   const { name } = read(p, o);
   return composeReadme(p, {
     id: "familiar",
     name: "Familiar",
-    hero: { draw: (t3) => heroSvg8(p, t3, o), alt: heroAlt4(p, o) },
+    hero: { draw: (t3) => heroSvg9(p, t3, o), alt: heroAlt4(p, o) },
     panel: { draw: (t3) => panelSvg2(p, t3, o), alt: panelAlt2(p, o) },
-    end: { draw: (t3) => endSvg2(p, t3, o), alt: `${name} asleep in the clearing. ${o.signoff}` },
+    end: { draw: (t3) => endSvg3(p, t3, o), alt: `${name} asleep in the clearing. ${o.signoff}` },
     now: "Working on",
     panelTitle: "Care card",
     workTitle: "Projects",
@@ -7421,38 +8895,38 @@ var familiar = {
   tagline: "A pixel creature raised by your work: your main language picks the animal, contributions grow it, and your streak sets its mood.",
   animated: true,
   tags: ["Animated", "Pixel art", "Cozy", "Playful"],
-  hero: (p, theme) => heroSvg8(p, theme, options8(p)),
+  hero: (p, theme) => heroSvg9(p, theme, options9(p)),
   fields: [
     { key: "creature", label: "Creature’s name", maxLength: 18, placeholder: defaultName },
-    { key: "signoff", label: "Closing line", maxLength: 48, placeholder: () => DEFAULT_SIGNOFF7 }
+    { key: "signoff", label: "Closing line", maxLength: 48, placeholder: () => DEFAULT_SIGNOFF8 }
   ],
   sponsorPage: {
     defaults: { signoff: "Thank you for looking after us." },
     pitchLabel: "Why sponsor.",
     nowLabel: "Working on:",
-    heroAlt: (p) => heroAlt4(p, options8(p)),
-    panel: { title: "Care card", art: (p) => panelSvg2(p, "dark", options8(p)), alt: (p) => panelAlt2(p, options8(p)) },
+    heroAlt: (p) => heroAlt4(p, options9(p)),
+    panel: { title: "Care card", art: (p) => panelSvg2(p, "dark", options9(p)), alt: (p) => panelAlt2(p, options9(p)) },
     fundsTitle: "What your sponsorship feeds",
     wall: { heading: "Caretakers", top: "Head caretakers", regular: "Caretakers", oneTime: "Friends who stopped by" },
     outro: "Every sponsor keeps the clearing lit.",
-    end: { art: (p) => endSvg2(p, "dark", options8(p)), alt: (p) => options8(p).signoff }
+    end: { art: (p) => endSvg3(p, "dark", options9(p)), alt: (p) => options9(p).signoff }
   },
-  render: render8
+  render: render9
 };
 
 // src/templates/fathom/art.js
 var SERIF3 = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif";
-var MONO5 = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
+var MONO6 = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 var UI2 = "-apple-system, BlinkMacSystemFont, 'Segoe UI', ui-sans-serif, Helvetica, Arial, sans-serif";
 var HAND3 = "'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', cursive";
-var EXPO5 = "cubic-bezier(0.16, 1, 0.3, 1)";
+var EXPO6 = "cubic-bezier(0.16, 1, 0.3, 1)";
 var DIVE = "cubic-bezier(0.55, 0, 0.15, 1)";
-var REDUCED5 = "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }";
+var REDUCED6 = "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }";
 var TAU2 = Math.PI * 2;
 var ARRIVE = 2.4;
-var LOOPS3 = `@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+var LOOPS4 = `@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,-5px)}}`;
-var THEMES9 = {
+var THEMES10 = {
   dark: {
     water: ["#1c5c7a", "#0c3550", "#072033", "#04121f", "#020a12"],
     surf: "#c4f1ff",
@@ -7575,27 +9049,27 @@ var ZONES = [
 ];
 var CHALLENGER = 10935;
 var zoneOf = (m) => [...ZONES].reverse().find((z) => m >= z.from) || ZONES[0];
-var MONTHS3 = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-var r16 = (n) => Math.round(n * 10) / 10;
-var fmt4 = (n) => Number(n || 0).toLocaleString("en-US");
-var trunc3 = (s, n) => {
+var MONTHS4 = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+var r17 = (n) => Math.round(n * 10) / 10;
+var fmt5 = (n) => Number(n || 0).toLocaleString("en-US");
+var trunc4 = (s, n) => {
   const str = String(s ?? "");
   return str.length > n ? `${str.slice(0, Math.max(1, n - 1)).trimEnd()}…` : str;
 };
-var plural2 = (v, one, many = `${one}s`) => `${fmt4(v)} ${v === 1 ? one : many}`;
-var short2 = (v) => v >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : String(v);
-var dayMonth2 = (iso2) => iso2 ? `${iso2.slice(8, 10)} ${MONTHS3[Number(iso2.slice(5, 7)) - 1]}` : "";
-var monthYear = (iso2) => iso2 ? `${MONTHS3[Number(iso2.slice(5, 7)) - 1]} ${iso2.slice(0, 4)}` : "";
-var pth2 = (strings, ...vals) => strings.reduce((s, str, i) => s + str + (i < vals.length ? typeof vals[i] === "number" ? r16(vals[i]) : vals[i] : ""), "");
+var plural2 = (v, one, many = `${one}s`) => `${fmt5(v)} ${v === 1 ? one : many}`;
+var short3 = (v) => v >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : String(v);
+var dayMonth3 = (iso2) => iso2 ? `${iso2.slice(8, 10)} ${MONTHS4[Number(iso2.slice(5, 7)) - 1]}` : "";
+var monthYear = (iso2) => iso2 ? `${MONTHS4[Number(iso2.slice(5, 7)) - 1]} ${iso2.slice(0, 4)}` : "";
+var pth3 = (strings, ...vals) => strings.reduce((s, str, i) => s + str + (i < vals.length ? typeof vals[i] === "number" ? r17(vals[i]) : vals[i] : ""), "");
 var pthi = (strings, ...vals) => strings.reduce((s, str, i) => s + str + (i < vals.length ? typeof vals[i] === "number" ? Math.round(vals[i]) : vals[i] : ""), "");
-function balance3(text2, maxChars) {
+function balance4(text2, maxChars) {
   const t3 = String(text2 || "").trim().replace(/\s+/g, " ");
   if (t3.length <= maxChars) return t3 ? [t3] : [];
   let cut3 = -1;
   for (let i = 0; i < t3.length; i++) {
     if (t3[i] === " " && (cut3 < 0 || Math.abs(i - t3.length / 2) < Math.abs(cut3 - t3.length / 2))) cut3 = i;
   }
-  return cut3 < 0 ? [trunc3(t3, maxChars)] : [trunc3(t3.slice(0, cut3), maxChars), trunc3(t3.slice(cut3 + 1), maxChars)];
+  return cut3 < 0 ? [trunc4(t3, maxChars)] : [trunc4(t3.slice(0, cut3), maxChars), trunc4(t3.slice(cut3 + 1), maxChars)];
 }
 function rgb2(color) {
   const s = String(color);
@@ -7618,7 +9092,7 @@ function rgb2(color) {
   return [ch(h + 1 / 3), ch(h), ch(h - 1 / 3)].map((v) => v * 255);
 }
 var hex3 = (c2) => `#${c2.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("")}`;
-var mix3 = (a2, b, t3) => {
+var mix4 = (a2, b, t3) => {
   const A = rgb2(a2);
   const B = rgb2(b);
   return hex3(A.map((v, i) => v + (B[i] - v) * t3));
@@ -7678,7 +9152,7 @@ function defaultSite(profile) {
   const last = words.length ? words[words.length - 1] : profile.login;
   const raw = last.length > 14 && last.includes("-") ? last.split("-").filter(Boolean).pop() : last;
   const base = raw.charAt(0).toUpperCase() + raw.slice(1);
-  return `${trunc3(base, 16)} ${SITE_KIND[fathomNumbers(profile).zone.name]}`;
+  return `${trunc4(base, 16)} ${SITE_KIND[fathomNumbers(profile).zone.name]}`;
 }
 var SPECIES2 = {
   Rust: "Oxidus ferrugineus",
@@ -7746,8 +9220,8 @@ function causticNet(rand, x0, y0, w, h, cell) {
   return out;
 }
 function loop(name, { dur, delay = 0, kx = 1, ky = 1, origin = "0px 0px", reverse = false }, inner) {
-  const style = `animation-duration:${dur}s;animation-delay:-${r16(delay)}s;transform-origin:${origin}${reverse ? ";animation-direction:reverse" : ""}`;
-  const g = `<g class="${name}" style="${style}">${kx !== 1 || ky !== 1 ? `<g transform="scale(${r16(1 / kx * 100) / 100} ${r16(1 / ky * 100) / 100})">${inner}</g>` : inner}</g>`;
+  const style = `animation-duration:${dur}s;animation-delay:-${r17(delay)}s;transform-origin:${origin}${reverse ? ";animation-direction:reverse" : ""}`;
+  const g = `<g class="${name}" style="${style}">${kx !== 1 || ky !== 1 ? `<g transform="scale(${r17(1 / kx * 100) / 100} ${r17(1 / ky * 100) / 100})">${inner}</g>` : inner}</g>`;
   return kx !== 1 || ky !== 1 ? `<g transform="scale(${kx} ${ky})">${g}</g>` : g;
 }
 var FISH = [
@@ -7761,41 +9235,41 @@ function fishSvg(c2, dark2, { L, color, kind, uid }) {
   const hh = L * k.h / 2;
   const a2 = L * 0.5;
   const b = -L * 0.3;
-  const body = pth2`M${a2} 0C${0.46 * L} ${-0.8 * hh} ${0.22 * L} ${-hh} ${0.05 * L} ${-hh}C${-0.14 * L} ${-hh} ${-0.24 * L} ${-0.42 * hh} ${b} ${-0.22 * hh}L${b} ${0.22 * hh}C${-0.24 * L} ${0.42 * hh} ${-0.14 * L} ${hh} ${0.05 * L} ${hh}C${0.22 * L} ${hh} ${0.46 * L} ${0.8 * hh} ${a2} 0Z`;
+  const body = pth3`M${a2} 0C${0.46 * L} ${-0.8 * hh} ${0.22 * L} ${-hh} ${0.05 * L} ${-hh}C${-0.14 * L} ${-hh} ${-0.24 * L} ${-0.42 * hh} ${b} ${-0.22 * hh}L${b} ${0.22 * hh}C${-0.24 * L} ${0.42 * hh} ${-0.14 * L} ${hh} ${0.05 * L} ${hh}C${0.22 * L} ${hh} ${0.46 * L} ${0.8 * hh} ${a2} 0Z`;
   const tail = {
-    fork: pth2`M${b + 3} ${-0.16 * hh}L${b - 0.21 * L} ${-0.98 * hh}Q${b - 0.1 * L} 0 ${b - 0.21 * L} ${0.98 * hh}L${b + 3} ${0.16 * hh}Z`,
-    fan: pth2`M${b + 3} ${-0.2 * hh}Q${b - 0.1 * L} ${-0.9 * hh} ${b - 0.22 * L} ${-0.72 * hh}Q${b - 0.27 * L} 0 ${b - 0.22 * L} ${0.72 * hh}Q${b - 0.1 * L} ${0.9 * hh} ${b + 3} ${0.2 * hh}Z`,
-    round: pth2`M${b + 3} ${-0.24 * hh}Q${b - 0.2 * L} ${-0.8 * hh} ${b - 0.18 * L} 0Q${b - 0.2 * L} ${0.8 * hh} ${b + 3} ${0.24 * hh}Z`
+    fork: pth3`M${b + 3} ${-0.16 * hh}L${b - 0.21 * L} ${-0.98 * hh}Q${b - 0.1 * L} 0 ${b - 0.21 * L} ${0.98 * hh}L${b + 3} ${0.16 * hh}Z`,
+    fan: pth3`M${b + 3} ${-0.2 * hh}Q${b - 0.1 * L} ${-0.9 * hh} ${b - 0.22 * L} ${-0.72 * hh}Q${b - 0.27 * L} 0 ${b - 0.22 * L} ${0.72 * hh}Q${b - 0.1 * L} ${0.9 * hh} ${b + 3} ${0.2 * hh}Z`,
+    round: pth3`M${b + 3} ${-0.24 * hh}Q${b - 0.2 * L} ${-0.8 * hh} ${b - 0.18 * L} 0Q${b - 0.2 * L} ${0.8 * hh} ${b + 3} ${0.24 * hh}Z`
   }[k.tail];
   const fin = {
-    tall: pth2`M${-0.2 * L} ${-0.9 * hh}Q${-0.04 * L} ${-1.75 * hh} ${0.16 * L} ${-0.97 * hh}Z`,
-    low: pth2`M${-0.18 * L} ${-0.78 * hh}Q${-0.02 * L} ${-1.32 * hh} ${0.12 * L} ${-0.98 * hh}Z`,
-    sail: pth2`M${0.12 * L} ${-0.98 * hh}Q${-0.08 * L} ${-1.95 * hh} ${-0.5 * L} ${-1.75 * hh}Q${-0.3 * L} ${-1.1 * hh} ${-0.25 * L} ${-0.45 * hh}Z` + pth2`M${0.08 * L} ${0.98 * hh}Q${-0.1 * L} ${1.7 * hh} ${-0.44 * L} ${1.5 * hh}Q${-0.28 * L} ${hh} ${-0.24 * L} ${0.45 * hh}Z`
+    tall: pth3`M${-0.2 * L} ${-0.9 * hh}Q${-0.04 * L} ${-1.75 * hh} ${0.16 * L} ${-0.97 * hh}Z`,
+    low: pth3`M${-0.18 * L} ${-0.78 * hh}Q${-0.02 * L} ${-1.32 * hh} ${0.12 * L} ${-0.98 * hh}Z`,
+    sail: pth3`M${0.12 * L} ${-0.98 * hh}Q${-0.08 * L} ${-1.95 * hh} ${-0.5 * L} ${-1.75 * hh}Q${-0.3 * L} ${-1.1 * hh} ${-0.25 * L} ${-0.45 * hh}Z` + pth3`M${0.08 * L} ${0.98 * hh}Q${-0.1 * L} ${1.7 * hh} ${-0.44 * L} ${1.5 * hh}Q${-0.28 * L} ${hh} ${-0.24 * L} ${0.45 * hh}Z`
   }[k.fin];
   const ink = "#0a1b28";
-  const top = dark2 ? mix3(color, ink, 0.74) : mix3(color, "#0a2a3a", 0.38);
-  const mid = dark2 ? mix3(color, ink, 0.5) : color;
-  const belly = dark2 ? mix3(color, ink, 0.3) : mix3(color, "#ffffff", 0.62);
-  const finFill = dark2 ? mix3(color, ink, 0.45) : mix3(color, "#ffffff", 0.28);
+  const top = dark2 ? mix4(color, ink, 0.74) : mix4(color, "#0a2a3a", 0.38);
+  const mid = dark2 ? mix4(color, ink, 0.5) : color;
+  const belly = dark2 ? mix4(color, ink, 0.3) : mix4(color, "#ffffff", 0.62);
+  const finFill = dark2 ? mix4(color, ink, 0.45) : mix4(color, "#ffffff", 0.28);
   const er = Math.max(2.3, L * 0.052);
   const ex = 0.3 * L;
   const ey = -0.14 * hh;
-  const stripes = k.stripes.map((s) => `<rect x="${r16(s * L - L * 0.035)}" y="${r16(-hh)}" width="${r16(L * 0.07)}" height="${r16(hh * 2)}" fill="${dark2 ? color : "#ffffff"}" opacity="${dark2 ? 0.32 : 0.78}"/>`).join("");
+  const stripes = k.stripes.map((s) => `<rect x="${r17(s * L - L * 0.035)}" y="${r17(-hh)}" width="${r17(L * 0.07)}" height="${r17(hh * 2)}" fill="${dark2 ? color : "#ffffff"}" opacity="${dark2 ? 0.32 : 0.78}"/>`).join("");
   const lights2 = dark2 ? Array.from({ length: 7 }, (_, i) => {
     const x = -0.22 * L + i / 6 * 0.54 * L;
     const y = 0.66 * hh * Math.max(0.2, 1 - ((x - 0.05 * L) / (0.48 * L)) ** 2);
-    return `<circle cx="${r16(x)}" cy="${r16(y)}" r="${r16(L * 0.03)}" fill="${color}" opacity=".35"/><circle cx="${r16(x)}" cy="${r16(y)}" r="${r16(Math.max(0.9, L * 0.012))}" fill="${mix3(color, "#ffffff", 0.5)}"/>`;
+    return `<circle cx="${r17(x)}" cy="${r17(y)}" r="${r17(L * 0.03)}" fill="${color}" opacity=".35"/><circle cx="${r17(x)}" cy="${r17(y)}" r="${r17(Math.max(0.9, L * 0.012))}" fill="${mix4(color, "#ffffff", 0.5)}"/>`;
   }).join("") : "";
-  const svg2 = `<defs><linearGradient id="fb${uid}" x1="0" y1="${r16(-hh)}" x2="0" y2="${r16(hh)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${top}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${belly}"/></linearGradient><clipPath id="fc${uid}"><path d="${body}"/></clipPath></defs>
+  const svg2 = `<defs><linearGradient id="fb${uid}" x1="0" y1="${r17(-hh)}" x2="0" y2="${r17(hh)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${top}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${belly}"/></linearGradient><clipPath id="fc${uid}"><path d="${body}"/></clipPath></defs>
 <path d="${fin}" fill="${finFill}" opacity=".85"${dark2 ? ` stroke="${color}" stroke-opacity=".35"` : ""}/>
-<g transform="translate(${r16(b)} 0) scale(1 5)"><g class="sway" style="animation-duration:.85s;animation-delay:-${r16(uid * 0.3)}s"><g transform="scale(1 .2) translate(${r16(-b)} 0)"><path d="${tail}" fill="${finFill}" opacity=".9"${dark2 ? ` stroke="${color}" stroke-opacity=".4"` : ""}/></g></g></g>
+<g transform="translate(${r17(b)} 0) scale(1 5)"><g class="sway" style="animation-duration:.85s;animation-delay:-${r17(uid * 0.3)}s"><g transform="scale(1 .2) translate(${r17(-b)} 0)"><path d="${tail}" fill="${finFill}" opacity=".9"${dark2 ? ` stroke="${color}" stroke-opacity=".4"` : ""}/></g></g></g>
 <path d="${body}" fill="url(#fb${uid})"${dark2 ? ` stroke="${color}" stroke-opacity=".6" stroke-width="1.1"` : ""}/>
-<g clip-path="url(#fc${uid})">${stripes}<path d="${pth2`M${0.24 * L} ${-0.62 * hh}Q${0.16 * L} 0 ${0.24 * L} ${0.62 * hh}`}" fill="none" stroke="${dark2 ? color : top}" stroke-opacity=".45" stroke-width="1.2"/></g>
+<g clip-path="url(#fc${uid})">${stripes}<path d="${pth3`M${0.24 * L} ${-0.62 * hh}Q${0.16 * L} 0 ${0.24 * L} ${0.62 * hh}`}" fill="none" stroke="${dark2 ? color : top}" stroke-opacity=".45" stroke-width="1.2"/></g>
 ${lights2}
-<ellipse cx="${r16(0.1 * L)}" cy="${r16(0.3 * hh)}" rx="${r16(L * 0.11)}" ry="${r16(Math.max(2, hh * 0.16))}" transform="rotate(-24 ${r16(0.1 * L)} ${r16(0.3 * hh)})" fill="${finFill}" opacity=".8"/>
-<circle cx="${r16(ex)}" cy="${r16(ey)}" r="${r16(er)}" fill="${dark2 ? mix3(color, "#ffffff", 0.4) : "#ffffff"}"/>
-<circle cx="${r16(ex + er * 0.12)}" cy="${r16(ey)}" r="${r16(er * 0.62)}" fill="#071520"/>
-<circle cx="${r16(ex + er * 0.3)}" cy="${r16(ey - er * 0.3)}" r="${r16(er * 0.22)}" fill="#ffffff"/>`;
+<ellipse cx="${r17(0.1 * L)}" cy="${r17(0.3 * hh)}" rx="${r17(L * 0.11)}" ry="${r17(Math.max(2, hh * 0.16))}" transform="rotate(-24 ${r17(0.1 * L)} ${r17(0.3 * hh)})" fill="${finFill}" opacity=".8"/>
+<circle cx="${r17(ex)}" cy="${r17(ey)}" r="${r17(er)}" fill="${dark2 ? mix4(color, "#ffffff", 0.4) : "#ffffff"}"/>
+<circle cx="${r17(ex + er * 0.12)}" cy="${r17(ey)}" r="${r17(er * 0.62)}" fill="#071520"/>
+<circle cx="${r17(ex + er * 0.3)}" cy="${r17(ey - er * 0.3)}" r="${r17(er * 0.22)}" fill="#ffffff"/>`;
   return { svg: svg2, below: k.fin === "sail" ? hh * 1.6 : hh };
 }
 function fishGlyph(color, x, y, s = 1) {
@@ -7807,32 +9281,32 @@ function jellySvg(c2, dark2, { r: r3, uid, rand }) {
   for (let i = 0; i < 6; i++) {
     const x0 = r3 - 2 * r3 * i / 6;
     const x1 = r3 - 2 * r3 * (i + 1) / 6;
-    rim += pth2`Q${(x0 + x1) / 2} ${r3 * 0.2} ${x1} 0`;
+    rim += pth3`Q${(x0 + x1) / 2} ${r3 * 0.2} ${x1} 0`;
   }
-  const bell = pth2`M${-r3} 0C${-r3} ${-r3 * 1.36} ${r3} ${-r3 * 1.36} ${r3} 0` + `${rim}Z`;
+  const bell = pth3`M${-r3} 0C${-r3} ${-r3 * 1.36} ${r3} ${-r3 * 1.36} ${r3} 0` + `${rim}Z`;
   const tentacles = Array.from({ length: 7 }, (_, i) => {
     const x = -r3 * 0.82 + 1.64 * r3 / 6 * i;
     const len2 = r3 * (2.4 + rand() * 1.7);
     const w = r3 * (0.18 + rand() * 0.2);
-    return pth2`M${x} ${r3 * 0.12}C${x + w} ${len2 * 0.33} ${x - w} ${len2 * 0.66} ${x + w * 0.6} ${len2}`;
+    return pth3`M${x} ${r3 * 0.12}C${x + w} ${len2 * 0.33} ${x - w} ${len2 * 0.66} ${x + w * 0.6} ${len2}`;
   }).join("");
   const arms = [-0.25, 0.05, 0.3].map((o, i) => {
     const x = o * r3;
     const len2 = r3 * (1.5 + i * 0.25);
-    return pth2`M${x} ${r3 * 0.1}C${x + r3 * 0.28} ${len2 * 0.35} ${x - r3 * 0.28} ${len2 * 0.7} ${x + r3 * 0.1} ${len2}`;
+    return pth3`M${x} ${r3 * 0.1}C${x + r3 * 0.28} ${len2 * 0.35} ${x - r3 * 0.28} ${len2 * 0.7} ${x + r3 * 0.1} ${len2}`;
   }).join("");
   const organs = [
     [-0.36, -0.42],
     [0.36, -0.42],
     [-0.14, -0.66],
     [0.14, -0.66]
-  ].map(([ox, oy]) => `<circle cx="${r16(ox * r3)}" cy="${r16(oy * r3)}" r="${r16(r3 * 0.15)}" fill="none" stroke="${j.organ}" stroke-width="${r16(Math.max(1.2, r3 * 0.07))}" opacity=".7"/>`).join("");
-  return `<defs><radialGradient id="jb${uid}" cx="0" cy="${r16(-r3 * 0.7)}" r="${r16(r3 * 1.3)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${j.edge}" stop-opacity="${dark2 ? 0.62 : 0.85}"/><stop offset="1" stop-color="${j.bell}" stop-opacity="${dark2 ? 0.14 : 0.34}"/></radialGradient></defs>
-<circle cy="${r16(-r3 * 0.3)}" r="${r16(r3 * 2.7)}" fill="url(#halo)" opacity="${j.haloOp * 3}"/>
-<g transform="scale(2.6 1)">${loop("sway", { dur: 3.4, delay: uid * 1.3, kx: 1 }, `<g transform="scale(.385 1)"><path d="${tentacles}" fill="none" stroke="${j.tent}" stroke-opacity="${dark2 ? 0.5 : 0.75}" stroke-width="1" stroke-linecap="round"/><path d="${arms}" fill="none" stroke="${j.edge}" stroke-opacity="${dark2 ? 0.42 : 0.7}" stroke-width="${r16(Math.max(2, r3 * 0.13))}" stroke-linecap="round"/></g>`)}</g>
+  ].map(([ox, oy]) => `<circle cx="${r17(ox * r3)}" cy="${r17(oy * r3)}" r="${r17(r3 * 0.15)}" fill="none" stroke="${j.organ}" stroke-width="${r17(Math.max(1.2, r3 * 0.07))}" opacity=".7"/>`).join("");
+  return `<defs><radialGradient id="jb${uid}" cx="0" cy="${r17(-r3 * 0.7)}" r="${r17(r3 * 1.3)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${j.edge}" stop-opacity="${dark2 ? 0.62 : 0.85}"/><stop offset="1" stop-color="${j.bell}" stop-opacity="${dark2 ? 0.14 : 0.34}"/></radialGradient></defs>
+<circle cy="${r17(-r3 * 0.3)}" r="${r17(r3 * 2.7)}" fill="url(#halo)" opacity="${j.haloOp * 3}"/>
+<g transform="scale(2.6 1)">${loop("sway", { dur: 3.4, delay: uid * 1.3, kx: 1 }, `<g transform="scale(.385 1)"><path d="${tentacles}" fill="none" stroke="${j.tent}" stroke-opacity="${dark2 ? 0.5 : 0.75}" stroke-width="1" stroke-linecap="round"/><path d="${arms}" fill="none" stroke="${j.edge}" stroke-opacity="${dark2 ? 0.42 : 0.7}" stroke-width="${r17(Math.max(2, r3 * 0.13))}" stroke-linecap="round"/></g>`)}</g>
 <path d="${bell}" fill="url(#jb${uid})" stroke="${j.edge}" stroke-opacity="${dark2 ? 0.75 : 0.95}" stroke-width="1.2"/>
 ${organs}
-<path d="${pth2`M${-r3 * 0.62} ${-r3 * 0.62}Q${-r3 * 0.3} ${-r3 * 0.98} ${r3 * 0.1} ${-r3 * 0.98}`}" fill="none" stroke="#ffffff" stroke-opacity="${dark2 ? 0.45 : 0.9}" stroke-width="1.6" stroke-linecap="round"/>`;
+<path d="${pth3`M${-r3 * 0.62} ${-r3 * 0.62}Q${-r3 * 0.3} ${-r3 * 0.98} ${r3 * 0.1} ${-r3 * 0.98}`}" fill="none" stroke="#ffffff" stroke-opacity="${dark2 ? 0.45 : 0.9}" stroke-width="1.6" stroke-linecap="round"/>`;
 }
 function branching(h, rand, col, maxDepth = 3) {
   const levels2 = [[], [], [], [], []];
@@ -7856,7 +9330,7 @@ function branching(h, rand, col, maxDepth = 3) {
   };
   grow(0, 0, -Math.PI / 2 + (rand() - 0.5) * 0.3, h * 0.37, 0);
   const w0 = Math.max(4, Math.min(9, h * 0.075));
-  const svg2 = `<g fill="none" stroke="${col}" stroke-linecap="round">${levels2.map((l, i) => l.length ? `<path d="${l.join("")}" stroke-width="${r16(w0 * 0.7 ** i)}"/>` : "").join("")}</g>`;
+  const svg2 = `<g fill="none" stroke="${col}" stroke-linecap="round">${levels2.map((l, i) => l.length ? `<path d="${l.join("")}" stroke-width="${r17(w0 * 0.7 ** i)}"/>` : "").join("")}</g>`;
   return { svg: svg2, tips };
 }
 function fan(h, rand, col) {
@@ -7875,7 +9349,7 @@ function fan(h, rand, col) {
   }
   const mesh = [0.42, 0.66, 0.86].map((t3) => `M${ends.map(([, , a2, len2]) => `${Math.round(Math.cos(a2) * len2 * t3)} ${Math.round(Math.sin(a2) * len2 * t3)}`).join("L")}`).join("");
   const outline = `M0 0L${ends.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join("L")}Z`;
-  const svg2 = `<path d="${outline}" fill="${col}" opacity=".24"/><path d="${lines}${mesh}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0L${r16(ends[Math.floor(rays / 2)][0] * 0.3)} ${r16(ends[Math.floor(rays / 2)][1] * 0.3)}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+  const svg2 = `<path d="${outline}" fill="${col}" opacity=".24"/><path d="${lines}${mesh}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0L${r17(ends[Math.floor(rays / 2)][0] * 0.3)} ${r17(ends[Math.floor(rays / 2)][1] * 0.3)}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
   return { svg: svg2, tips: ends.map(([x, y]) => [x, y]) };
 }
 function tubes(h, rand, col, dark2) {
@@ -7889,7 +9363,7 @@ function tubes(h, rand, col, dark2) {
     const tilt = (rand() - 0.5) * 0.3;
     const tx = x + Math.sin(tilt) * th;
     const ty = -th;
-    svg2 += `<path d="${pth2`M${x} 0L${tx} ${ty}`}" stroke="${col}" stroke-width="${r16(tw)}" stroke-linecap="round"/><ellipse cx="${r16(tx)}" cy="${r16(ty)}" rx="${r16(tw * 0.32)}" ry="${r16(tw * 0.2)}" fill="${dark2 ? "#04101b" : mix3(col, "#3a1020", 0.45)}"/>`;
+    svg2 += `<path d="${pth3`M${x} 0L${tx} ${ty}`}" stroke="${col}" stroke-width="${r17(tw)}" stroke-linecap="round"/><ellipse cx="${r17(tx)}" cy="${r17(ty)}" rx="${r17(tw * 0.32)}" ry="${r17(tw * 0.2)}" fill="${dark2 ? "#04101b" : mix4(col, "#3a1020", 0.45)}"/>`;
     tips.push([tx, ty - 2]);
   }
   return { svg: svg2, tips };
@@ -7913,9 +9387,9 @@ function kelp(h, rand, col) {
       right.unshift([x + w, y]);
       if (s % 3 === 2) tips.push([x + (s % 2 ? w : -w) * 1.4, y]);
     }
-    const d = `M${[...left, ...right].map(([x, y]) => `${r16(x)} ${r16(y)}`).join("L")}Z`;
+    const d = `M${[...left, ...right].map(([x, y]) => `${r17(x)} ${r17(y)}`).join("L")}Z`;
     svg2 += `<path d="${d}" fill="${col}" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>`;
-    svg2 += tips.slice(-3).map(([x, y]) => `<ellipse cx="${r16(x)}" cy="${r16(y)}" rx="3.2" ry="4.4" fill="${col}"/>`).join("");
+    svg2 += tips.slice(-3).map(([x, y]) => `<ellipse cx="${r17(x)}" cy="${r17(y)}" rx="3.2" ry="4.4" fill="${col}"/>`).join("");
   }
   return { svg: loop("sway", { dur: 4.6 + rand() * 2, delay: rand() * 4 }, svg2), tips };
 }
@@ -7932,9 +9406,9 @@ function anemone(h, rand, col, tipCol) {
     tent += pthi`M${(i / (n - 1) - 0.5) * 12} ${-ch}Q${ex * 0.4} ${-ch - len2 * 0.8} ${ex} ${ey}`;
     tips.push([ex, ey]);
   }
-  const svg2 = `<path d="${pth2`M-8 0C-8 ${-ch * 0.6} -7 ${-ch} 0 ${-ch}C7 ${-ch} 8 ${-ch * 0.6} 8 0Z`}" fill="${col}"/>${loop(
+  const svg2 = `<path d="${pth3`M-8 0C-8 ${-ch * 0.6} -7 ${-ch} 0 ${-ch}C7 ${-ch} 8 ${-ch * 0.6} 8 0Z`}" fill="${col}"/>${loop(
     "sway",
-    { dur: 3.8 + rand() * 2, delay: rand() * 3, origin: `0px ${r16(-ch)}px` },
+    { dur: 3.8 + rand() * 2, delay: rand() * 3, origin: `0px ${r17(-ch)}px` },
     `<path d="${tent}" fill="none" stroke="${tipCol}" stroke-opacity=".9" stroke-width="2.6" stroke-linecap="round"/>`
   )}`;
   return { svg: svg2, tips };
@@ -7945,15 +9419,15 @@ function brain(h, rand, col, dark2) {
   let grooves = "";
   for (let i = 1; i < 4; i++) {
     const t3 = i / 4;
-    grooves += pth2`M${-w * (1 - t3 * 0.3)} ${-dh * t3 * 0.9}Q${-w * 0.3} ${-dh * t3 - 4} 0 ${-dh * t3 * 0.95}T${w * (1 - t3 * 0.3)} ${-dh * t3 * 0.9}`;
+    grooves += pth3`M${-w * (1 - t3 * 0.3)} ${-dh * t3 * 0.9}Q${-w * 0.3} ${-dh * t3 - 4} 0 ${-dh * t3 * 0.95}T${w * (1 - t3 * 0.3)} ${-dh * t3 * 0.9}`;
   }
-  const svg2 = `<path d="${pth2`M${-w} 0C${-w} ${-dh * 1.3} ${w} ${-dh * 1.3} ${w} 0Z`}" fill="${col}"/><path d="${grooves}" fill="none" stroke="${dark2 ? "#04101b" : mix3(col, "#3a1020", 0.35)}" stroke-opacity=".5" stroke-width="1.2"/>`;
+  const svg2 = `<path d="${pth3`M${-w} 0C${-w} ${-dh * 1.3} ${w} ${-dh * 1.3} ${w} 0Z`}" fill="${col}"/><path d="${grooves}" fill="none" stroke="${dark2 ? "#04101b" : mix4(col, "#3a1020", 0.35)}" stroke-opacity=".5" stroke-width="1.2"/>`;
   return { svg: svg2, tips: [[-w * 0.4, -dh * 0.75], [0, -dh * 0.95], [w * 0.4, -dh * 0.75], [-w * 0.75, -dh * 0.35], [w * 0.75, -dh * 0.35]] };
 }
 function coral(h, rand, col, tipCol, dark2) {
   if (h <= 0) {
     const show = rand() < 0.45;
-    return { svg: show ? `<ellipse cx="${r16((rand() - 0.5) * 14)}" cy="-2" rx="${r16(3 + rand() * 5)}" ry="${r16(2.4 + rand() * 1.6)}" fill="${col}" opacity=".7"/>` : "", tips: [] };
+    return { svg: show ? `<ellipse cx="${r17((rand() - 0.5) * 14)}" cy="-2" rx="${r17(3 + rand() * 5)}" ry="${r17(2.4 + rand() * 1.6)}" fill="${col}" opacity=".7"/>` : "", tips: [] };
   }
   const pick3 = (list) => list[Math.floor(rand() * list.length)];
   const kind = h < 28 ? pick3(["brain", "anemone"]) : h < 72 ? pick3(["anemone", "tubes", "fan", "branching"]) : pick3(["branching", "fan", "kelp", "tubes", "branching"]);
@@ -7965,7 +9439,7 @@ function coral(h, rand, col, tipCol, dark2) {
   return brain(h, rand, col, dark2);
 }
 function counter(value, xRight, baseline, size, uid, fill) {
-  const str = fmt4(value);
+  const str = fmt5(value);
   const dw = size * 0.62;
   const cw = size * 0.36;
   const lh = size * 1.3;
@@ -7977,25 +9451,25 @@ function counter(value, xRight, baseline, size, uid, fill) {
   let di = 0;
   for (const ch of str) {
     if (ch === ",") {
-      svg2 += `<text x="${r16(x + cw / 2)}" y="${baseline}" text-anchor="middle" font-family="${MONO5}" font-size="${size}" font-weight="700" fill="${fill}">,</text>`;
+      svg2 += `<text x="${r17(x + cw / 2)}" y="${baseline}" text-anchor="middle" font-family="${MONO6}" font-size="${size}" font-weight="700" fill="${fill}">,</text>`;
       x += cw;
       continue;
     }
     const fromRight = digits - 1 - di;
     const idx = (fromRight === 0 ? 20 : fromRight === 1 ? 10 : 0) + Number(ch);
-    clip += `<rect x="${r16(x)}" y="${r16(baseline - size * 0.92)}" width="${r16(dw)}" height="${r16(size * 1.14)}"/>`;
-    svg2 += `<g clip-path="url(#cc${uid})"><g class="roll" style="transform:translateY(${r16(-idx * lh)}px)"><use xlink:href="#ds${uid}" x="${r16(x + dw / 2)}" y="${baseline}"/></g></g>`;
+    clip += `<rect x="${r17(x)}" y="${r17(baseline - size * 0.92)}" width="${r17(dw)}" height="${r17(size * 1.14)}"/>`;
+    svg2 += `<g clip-path="url(#cc${uid})"><g class="roll" style="transform:translateY(${r17(-idx * lh)}px)"><use xlink:href="#ds${uid}" x="${r17(x + dw / 2)}" y="${baseline}"/></g></g>`;
     x += dw;
     di++;
   }
-  const strip = `<text id="ds${uid}" text-anchor="middle" font-family="${MONO5}" font-size="${size}" font-weight="700" fill="${fill}">${Array.from(
+  const strip = `<text id="ds${uid}" text-anchor="middle" font-family="${MONO6}" font-size="${size}" font-weight="700" fill="${fill}">${Array.from(
     { length: 30 },
-    (_, i) => `<tspan x="0" y="${r16(i * lh)}">${i % 10}</tspan>`
+    (_, i) => `<tspan x="0" y="${r17(i * lh)}">${i % 10}</tspan>`
   ).join("")}</text>`;
   return { svg: svg2, defs: `<clipPath id="cc${uid}">${clip}</clipPath>${strip}`, width };
 }
-function heroSvg9(profile, themeName, { site }) {
-  const c2 = THEMES9[themeName];
+function heroSvg10(profile, themeName, { site }) {
+  const c2 = THEMES10[themeName];
   const dark2 = themeName === "dark";
   const W6 = 1200;
   const H = 600;
@@ -8006,14 +9480,14 @@ function heroSvg9(profile, themeName, { site }) {
   const name = profile.name || profile.login;
   const len2 = Math.max(1, [...name].length);
   const S = Math.round(Math.max(46, Math.min(106, 820 / (len2 * 0.5))));
-  const tw = r16(Math.min(820, len2 * S * 0.5));
+  const tw = r17(Math.min(820, len2 * S * 0.5));
   const base = 256;
-  const nx = r16(CX - tw / 2);
+  const nx = r17(CX - tw / 2);
   const capTop = base - S * 0.7;
-  const glowY = r16(base - S * 0.34);
+  const glowY = r17(base - S * 0.34);
   const motes = [1.1, 2].flatMap(
     (r3, k) => (dark2 ? [c2.glow, c2.glow2] : ["#ffffff"]).map(
-      (col, j) => `<g id="m${k}${j}">${dark2 ? `<circle r="${r16(r3 * 3)}" fill="${col}" opacity=".2"/>` : ""}<circle r="${r3}" fill="${col}"/></g>`
+      (col, j) => `<g id="m${k}${j}">${dark2 ? `<circle r="${r17(r3 * 3)}" fill="${col}" opacity=".2"/>` : ""}<circle r="${r3}" fill="${col}"/></g>`
     )
   ).join("");
   const swarm = Array.from({ length: 80 }, (_, i) => {
@@ -8022,46 +9496,46 @@ function heroSvg9(profile, themeName, { site }) {
     const mote = `m${rand() < 0.6 ? 0 : 1}${dark2 && rand() > 0.7 ? 1 : 0}`;
     return `<g transform="translate(${tx} ${ty}) rotate(${Math.round(rand() * 360)})"><g class="sw s${i % 3}" opacity="0" style="animation-delay:${(1.25 + rand() * 1.05).toFixed(2)}s"><use xlink:href="#${mote}"/></g></g>`;
   }).join("");
-  const headline = balance3(profile.headline, 66).map(
+  const headline = balance4(profile.headline, 66).map(
     (line, i) => `<text class="rise" style="animation-delay:${(ARRIVE + 1 + i * 0.16).toFixed(2)}s" x="${CX}" y="${base + 48 + i * 27}" text-anchor="middle" font-family="${SERIF3}" font-style="italic" font-size="20" fill="${c2.fg}" fill-opacity=".88">${escapeXml(line)}</text>`
   ).join("");
   const kicker = [`@${profile.login}`, profile.location].filter(Boolean).join("  ·  ").toUpperCase();
   const G = { x: 1150, y0: 76, y1: 404 };
-  const gy = (m) => r16(G.y0 + Math.sqrt(Math.min(Math.max(m, 0), 11e3) / 11e3) * (G.y1 - G.y0));
+  const gy = (m) => r17(G.y0 + Math.sqrt(Math.min(Math.max(m, 0), 11e3) / 11e3) * (G.y1 - G.y0));
   const yd = gy(n.depth);
   const below = yd - G.y0 < 34;
   const ry = below ? yd + 26 : yd - 9;
   const minor = [50, 100, 150, 400, 600, 800, 1500, 2e3, 2500, 3e3, 3500, 5e3, 7e3, 8e3, 9e3, 1e4];
-  const gauge = `<g font-family="${MONO5}">
+  const gauge = `<g font-family="${MONO6}">
 ${ZONES.map((z, i) => `<path d="M${G.x} ${gy(z.from)}V${gy(z.to)}" stroke="${c2.zoneBar[i]}" stroke-width="3"/>`).join("")}
 <path d="${minor.map((m) => `M${G.x - 6} ${gy(m)}h4`).join("")}" stroke="${c2.muted}" stroke-opacity=".6"/>
 <path d="${[...ZONES.map((z) => z.from), 11e3].map((m) => `M${G.x - 11} ${gy(m)}h9`).join("")}" stroke="${c2.muted}"/>
-${[...ZONES.map((z) => z.from), 11e3].filter((m) => below ? gy(m) < yd - 10 || gy(m) > yd + 52 : Math.abs(gy(m) - (yd - 4)) > 24).map((m) => `<text x="${G.x - 15}" y="${r16(gy(m) + 3)}" text-anchor="end" font-size="8.5" fill="${c2.muted}">${fmt4(m)}</text>`).join("")}
+${[...ZONES.map((z) => z.from), 11e3].filter((m) => below ? gy(m) < yd - 10 || gy(m) > yd + 52 : Math.abs(gy(m) - (yd - 4)) > 24).map((m) => `<text x="${G.x - 15}" y="${r17(gy(m) + 3)}" text-anchor="end" font-size="8.5" fill="${c2.muted}">${fmt5(m)}</text>`).join("")}
 ${ZONES.map(
-    (z) => `<text transform="translate(${G.x + 14} ${r16((gy(z.from) + gy(z.to)) / 2)}) rotate(90)" text-anchor="middle" font-size="7.5" letter-spacing="1.6" fill="${c2.muted}">${z.name.toUpperCase()}</text>`
+    (z) => `<text transform="translate(${G.x + 14} ${r17((gy(z.from) + gy(z.to)) / 2)}) rotate(90)" text-anchor="middle" font-size="7.5" letter-spacing="1.6" fill="${c2.muted}">${z.name.toUpperCase()}</text>`
   ).join("")}
 <text x="${G.x + 4}" y="${G.y0 - 14}" text-anchor="end" font-size="8.5" letter-spacing="1.6" fill="${c2.muted}">DEPTH · M</text>
 </g>`;
   const depthCount = counter(n.depth, G.x - 34, ry, 21, "d", c2.fg);
   const readout = `<g class="sink">
-<path d="M${r16(G.x - 30 - depthCount.width - 8)} ${yd}H${G.x - 3}" stroke="${c2.accent}" stroke-width="1.2"/>
+<path d="M${r17(G.x - 30 - depthCount.width - 8)} ${yd}H${G.x - 3}" stroke="${c2.accent}" stroke-width="1.2"/>
 <path d="M${G.x - 3} ${yd - 5}l7 5l-7 5z" fill="${c2.accent}"/>
 ${depthCount.svg}
-<text x="${G.x - 16}" y="${ry}" text-anchor="end" font-family="${MONO5}" font-size="13" fill="${c2.muted}">m</text>
-<text x="${G.x - 16}" y="${below ? ry + 16 : yd + 15}" text-anchor="end" font-family="${MONO5}" font-size="8.5" font-weight="700" letter-spacing="1.6" fill="${c2.accent}">${n.depth > CHALLENGER ? "BELOW THE CHALLENGER DEEP" : `${n.zone.name.toUpperCase()} ZONE`}</text>
+<text x="${G.x - 16}" y="${ry}" text-anchor="end" font-family="${MONO6}" font-size="13" fill="${c2.muted}">m</text>
+<text x="${G.x - 16}" y="${below ? ry + 16 : yd + 15}" text-anchor="end" font-family="${MONO6}" font-size="8.5" font-weight="700" letter-spacing="1.6" fill="${c2.accent}">${n.depth > CHALLENGER ? "BELOW THE CHALLENGER DEEP" : `${n.zone.name.toUpperCase()} ZONE`}</text>
 </g>`;
   const maxWeek = Math.max(28, ...n.weeks.map((w) => w.sum));
-  const reefX = (i) => r16(40 + i * (1120 / 51));
+  const reefX = (i) => r17(40 + i * (1120 / 51));
   let corals = "";
   let polyps = "";
   const tops = [];
   n.weeks.forEach((w, i) => {
     const h = w.sum > 0 ? 20 + 128 * Math.sqrt(w.sum / maxWeek) : 0;
     const x = reefX(i);
-    const by2 = r16(572 + rand() * 8);
+    const by2 = r17(572 + rand() * 8);
     const col = c2.coral[Math.floor(rand() * c2.coral.length)];
     const tipCol = c2.tips[Math.floor(rand() * c2.tips.length)];
-    const cr = coral(h, rand, col, dark2 ? tipCol : mix3(col, "#ffffff", 0.45), dark2);
+    const cr = coral(h, rand, col, dark2 ? tipCol : mix4(col, "#ffffff", 0.45), dark2);
     tops.push(by2 - h);
     corals += `<g transform="translate(${x} ${by2})"><g class="grow" style="animation-delay:${(1.45 + i * 0.018).toFixed(2)}s">${cr.svg}</g></g>`;
     if (w.active && cr.tips.length) {
@@ -8076,7 +9550,7 @@ ${depthCount.svg}
     }
   });
   let ridge2 = "M-20 600V538";
-  for (let x = -20; x <= 1240; x += 40) ridge2 += pth2`Q${x + 20} ${520 + rand() * 22} ${x + 40} ${532 + rand() * 12}`;
+  for (let x = -20; x <= 1240; x += 40) ridge2 += pth3`Q${x + 20} ${520 + rand() * 22} ${x + 40} ${532 + rand() * 12}`;
   ridge2 += "V600Z";
   let farCorals = "";
   for (let i = 0; i < 18; i++) {
@@ -8084,20 +9558,20 @@ ${depthCount.svg}
     const fh = 18 + rand() * 46;
     farCorals += `<g transform="translate(${fx} ${Math.round(536 + rand() * 6)}) scale(.8)">${branching(fh, rand, c2.ridge, 2).svg}</g>`;
   }
-  const sand = pth2`M-20 562Q200 552 420 560T820 556T1220 560V620H-20Z`;
+  const sand = pth3`M-20 562Q200 552 420 560T820 556T1220 560V620H-20Z`;
   const ripples = Array.from({ length: 7 }, (_, i) => {
     const y = 572 + i * 4.4;
     const x = rand() * 900;
-    return pth2`M${x} ${y}q60 -3 120 0t120 0`;
+    return pth3`M${x} ${y}q60 -3 120 0t120 0`;
   }).join("");
   const floorCaustics = causticNet(seededRandom(`floor:${profile.login}`), 0, 0, 1220, 120, 44);
   let peakTag = "";
   if (n.peakWeek >= 0) {
     const px = reefX(n.peakWeek);
-    const top = r16(tops[n.peakWeek] - 8);
+    const top = r17(tops[n.peakWeek] - 8);
     const anchor3 = px > 1040 ? "end" : px < 150 ? "start" : "middle";
-    peakTag = `<g class="tag" font-family="${MONO5}"><path d="M${px} ${top}V${top - 22}" stroke="${c2.fg}" stroke-opacity=".55" stroke-dasharray="2 2"/><circle cx="${px}" cy="${top}" r="2" fill="${c2.fg}"/>
-<text x="${px}" y="${top - 40}" text-anchor="${anchor3}" font-size="9" font-weight="700" letter-spacing="1.4" fill="${c2.fg}">PEAK WEEK · ${dayMonth2(n.weeks[n.peakWeek].start)}</text>
+    peakTag = `<g class="tag" font-family="${MONO6}"><path d="M${px} ${top}V${top - 22}" stroke="${c2.fg}" stroke-opacity=".55" stroke-dasharray="2 2"/><circle cx="${px}" cy="${top}" r="2" fill="${c2.fg}"/>
+<text x="${px}" y="${top - 40}" text-anchor="${anchor3}" font-size="9" font-weight="700" letter-spacing="1.4" fill="${c2.fg}">PEAK WEEK · ${dayMonth3(n.weeks[n.peakWeek].start)}</text>
 <text x="${px}" y="${top - 28}" text-anchor="${anchor3}" font-size="9" letter-spacing="1" fill="${c2.muted}">${plural2(n.weeks[n.peakWeek].sum, "CONTRIBUTION", "CONTRIBUTIONS")}</text></g>`;
   }
   const featured = (profile.featured || []).map((r3) => (profile.repos || []).find((x) => x.name === r3)).filter(Boolean).slice(0, 4);
@@ -8113,7 +9587,7 @@ ${depthCount.svg}
     repo,
     i,
     // The angelfish is tall for its length, so it is drawn shorter to read at the same size.
-    L: r16((62 + 50 * (Math.log10(1 + (repo.stars || 0)) / Math.log10(1 + maxStars))) * (i === 2 ? 0.78 : 1)),
+    L: r17((62 + 50 * (Math.log10(1 + (repo.stars || 0)) / Math.log10(1 + maxStars))) * (i === 2 ? 0.78 : 1)),
     color: langColor(repo.language || "Markdown")
   })) : [
     { i: 0, L: 58, color: dark2 ? "#5ef2ff" : "#ffad5c" },
@@ -8122,8 +9596,8 @@ ${depthCount.svg}
   const fishes = shoal.map(({ repo, i, L, color }) => {
     const slot = slots[i];
     const f = fishSvg(c2, dark2, { L, color, kind: i, uid: i });
-    const meta = repo ? [repo.language, repo.stars ? `★ ${short2(repo.stars)}` : ""].filter(Boolean).join(" · ") : "";
-    const label = repo ? `<text y="${r16(f.below + 20)}" text-anchor="middle" font-family="${MONO5}" font-size="11" font-weight="700" fill="${c2.fg}">${escapeXml(trunc3(repo.name, 22))}</text>${meta ? `<text y="${r16(f.below + 34)}" text-anchor="middle" font-family="${MONO5}" font-size="9.5" fill="${c2.muted}">${escapeXml(meta)}</text>` : ""}` : "";
+    const meta = repo ? [repo.language, repo.stars ? `★ ${short3(repo.stars)}` : ""].filter(Boolean).join(" · ") : "";
+    const label = repo ? `<text y="${r17(f.below + 20)}" text-anchor="middle" font-family="${MONO6}" font-size="11" font-weight="700" fill="${c2.fg}">${escapeXml(trunc4(repo.name, 22))}</text>${meta ? `<text y="${r17(f.below + 34)}" text-anchor="middle" font-family="${MONO6}" font-size="9.5" fill="${c2.muted}">${escapeXml(meta)}</text>` : ""}` : "";
     const body = slot.dir < 0 ? `<g transform="scale(-1 1)">${f.svg}</g>` : f.svg;
     return `<g transform="translate(${slot.x} ${slot.y})"><g class="${slot.dir > 0 ? "swimL" : "swimR"}" style="animation-delay:${(1.15 + i * 0.24).toFixed(2)}s">${loop(
       "drift",
@@ -8137,7 +9611,7 @@ ${depthCount.svg}
   ].map((j, i) => `<g transform="translate(${j.x} ${j.y})"><g class="fade" style="animation-delay:${(0.9 + i * 0.3).toFixed(2)}s">${loop("drift", { dur: 7 + i * 2, delay: i * 2.5, kx: 0.6, ky: 2.4 }, jellySvg(c2, dark2, { r: j.r, uid: i, rand }))}</g></g>`).join("");
   const snow = [0, 1, 2].map((g) => {
     let dots = "";
-    for (let i = 0; i < 26; i++) dots += `<circle cx="${r16(rand() * W6)}" cy="${r16(rand() * 560)}" r="${r16(0.5 + rand() * 1.4)}" opacity="${r16((0.3 + rand() * 0.7) * 100) / 100}"/>`;
+    for (let i = 0; i < 26; i++) dots += `<circle cx="${r17(rand() * W6)}" cy="${r17(rand() * 560)}" r="${r17(0.5 + rand() * 1.4)}" opacity="${r17((0.3 + rand() * 0.7) * 100) / 100}"/>`;
     return loop("drift", { dur: 11 + g * 4, delay: g * 3, kx: 1.5 - g * 0.4, ky: 2.5, reverse: g === 1 }, `<g fill="${c2.snow}" opacity="${c2.snowOp}">${dots}</g>`);
   }).join("");
   const SUN = 620;
@@ -8152,16 +9626,16 @@ ${depthCount.svg}
     const top = -DROP + 30;
     const xt = SUN + (x - SUN) * 0.22;
     const xb = x + (x - SUN) * 0.32;
-    const beam = (s) => pth2`M${xt - w * 0.12 * s} ${top}L${xt + w * 0.12 * s} ${top}L${xb + w * s} ${H}L${xb - w * s} ${H}Z`;
-    const x0 = r16(xt + (xb - xt) * (0 - top) / (H - top));
-    return `<g class="sway" style="transform-origin:${x0}px 0px;animation-duration:${r16(10 + i * 1.7)}s;animation-delay:-${r16(i * 2.3)}s" opacity="${k}"><path d="${beam(1)}" fill="url(#ray)" opacity=".55"/><path d="${beam(0.42)}" fill="url(#ray)" opacity=".8"/></g>`;
+    const beam = (s) => pth3`M${xt - w * 0.12 * s} ${top}L${xt + w * 0.12 * s} ${top}L${xb + w * s} ${H}L${xb - w * s} ${H}Z`;
+    const x0 = r17(xt + (xb - xt) * (0 - top) / (H - top));
+    return `<g class="sway" style="transform-origin:${x0}px 0px;animation-duration:${r17(10 + i * 1.7)}s;animation-delay:-${r17(i * 2.3)}s" opacity="${k}"><path d="${beam(1)}" fill="url(#ray)" opacity=".55"/><path d="${beam(0.42)}" fill="url(#ray)" opacity=".8"/></g>`;
   }).join("");
   const surfaceNet = causticNet(seededRandom(`surface:${profile.login}`), -20, 0, 1240, 260, 56);
   const entry2 = Array.from({ length: 44 }, () => {
-    const x = r16(120 + rand() * 920);
-    const y = r16(-40 - rand() * 280);
-    const r3 = r16(2 + rand() ** 2 * 9);
-    return `<g class="bub b${rand() < 0.5 ? "A" : "B"}" style="animation-duration:${(1.5 + rand() * 0.9).toFixed(2)}s;animation-delay:${(rand() * 0.7).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="${r3}"/>${r3 > 4 ? `<circle cx="${r16(x - r3 * 0.35)}" cy="${r16(y - r3 * 0.35)}" r="${r16(r3 * 0.28)}" fill="${c2.bubble}" fill-opacity=".7" stroke="none"/>` : ""}</g>`;
+    const x = r17(120 + rand() * 920);
+    const y = r17(-40 - rand() * 280);
+    const r3 = r17(2 + rand() ** 2 * 9);
+    return `<g class="bub b${rand() < 0.5 ? "A" : "B"}" style="animation-duration:${(1.5 + rand() * 0.9).toFixed(2)}s;animation-delay:${(rand() * 0.7).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="${r3}"/>${r3 > 4 ? `<circle cx="${r17(x - r3 * 0.35)}" cy="${r17(y - r3 * 0.35)}" r="${r17(r3 * 0.28)}" fill="${c2.bubble}" fill-opacity=".7" stroke="none"/>` : ""}</g>`;
   }).join("");
   const nameCaustics = causticNet(seededRandom(`name:${profile.login}`), nx - 40, capTop - 30, tw + 80, S + 60, 34);
   const css = `
@@ -8170,23 +9644,23 @@ ${depthCount.svg}
 .floor{animation:floor ${ARRIVE}s ${DIVE} both}
 .bub{animation-timing-function:cubic-bezier(.3,.1,.6,1);animation-fill-mode:both}
 .bA{animation-name:bubA}.bB{animation-name:bubB}
-.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1s ${EXPO5} both}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1s ${EXPO6} both}
 .lightUp{animation:fade .7s ease-out both}
 .fade{animation:fade 1.2s ease-out both}
-.swimL{animation:swimL 2.6s ${EXPO5} both}
-.swimR{animation:swimR 2.6s ${EXPO5} both}
+.swimL{animation:swimL 2.6s ${EXPO6} both}
+.swimR{animation:swimR 2.6s ${EXPO6} both}
 .sw{animation-duration:1.5s;animation-timing-function:cubic-bezier(.6,0,.3,1);animation-fill-mode:both}
 .s0{animation-name:sw0}.s1{animation-name:sw1}.s2{animation-name:sw2}
 .ignite{animation:fade 1.6s ease-out ${ARRIVE + 0.35}s both}
 .lit{animation:fade 1.1s ease-out ${ARRIVE + 0.3}s both}
 /* no fill: the ring is invisible before and after its one pulse */
-.ripple{transform-box:fill-box;transform-origin:center;animation:ripple 1.8s ${EXPO5} ${ARRIVE + 0.3}s}
-.rise{animation:rise .9s ${EXPO5} both}
-.kick{animation:rise .9s ${EXPO5} ${ARRIVE + 0.85}s both}
+.ripple{transform-box:fill-box;transform-origin:center;animation:ripple 1.8s ${EXPO6} ${ARRIVE + 0.3}s}
+.rise{animation:rise .9s ${EXPO6} both}
+.kick{animation:rise .9s ${EXPO6} ${ARRIVE + 0.85}s both}
 .boot{animation:fade .8s ease-out .5s both}
 .sink{animation:sink ${ARRIVE + 0.2}s ${DIVE} both}
 .roll{animation:roll ${ARRIVE + 0.2}s ${DIVE} both}
-.tag{animation:rise .8s ${EXPO5} ${ARRIVE + 1.9}s both}
+.tag{animation:rise .8s ${EXPO6} ${ARRIVE + 1.9}s both}
 .going{animation:show ${ARRIVE}s step-end both}
 .there{animation:hide ${ARRIVE}s step-end both}
 .sway{animation-name:sway;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
@@ -8207,21 +9681,21 @@ ${depthCount.svg}
 @keyframes sw2{0%{opacity:0;transform:rotate(140deg) translateX(230px)}18%{opacity:1}82%{opacity:1}}
 @keyframes ripple{from{opacity:.75;transform:scale(.35)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes sink{from{transform:translateY(${r16(G.y0 - yd)}px)}}
+@keyframes sink{from{transform:translateY(${r17(G.y0 - yd)}px)}}
 @keyframes roll{from{transform:translateY(0)}}
-${LOOPS3}
-${REDUCED5}`;
-  const aria = `${name}${profile.headline ? ` — ${profile.headline.replace(/[.!?\s]+$/, "")}` : ""}. The camera descends onto a reef grown from the last 52 weeks of contributions; fish named after featured repositories swim past, plankton gathers into the name, and a depth gauge reads ${fmt4(n.depth)} metres, the ${n.zone.name.toLowerCase()} zone.`;
+${LOOPS4}
+${REDUCED6}`;
+  const aria = `${name}${profile.headline ? ` — ${profile.headline.replace(/[.!?\s]+$/, "")}` : ""}. The camera descends onto a reef grown from the last 52 weeks of contributions; fish named after featured repositories swim past, plankton gathers into the name, and a depth gauge reads ${fmt5(n.depth)} metres, the ${n.zone.name.toLowerCase()} zone.`;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(aria)}">
 <style>${css}</style>
 <defs>
   <clipPath id="frame"><rect width="${W6}" height="${H}" rx="16"/></clipPath>
   <linearGradient id="water" x1="0" y1="${-DROP}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse">${c2.water.map((col, i) => `<stop offset="${[0, 0.28, 0.55, 0.8, 1][i]}" stop-color="${col}"/>`).join("")}</linearGradient>
-  <linearGradient id="ray" x1="0" y1="${-DROP}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c2.ray}" stop-opacity="${r16(c2.rayOp * 1.6 * 100) / 100}"/><stop offset=".5" stop-color="${c2.ray}" stop-opacity="${c2.rayOp}"/><stop offset="1" stop-color="${c2.ray}" stop-opacity="0"/></linearGradient>
+  <linearGradient id="ray" x1="0" y1="${-DROP}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c2.ray}" stop-opacity="${r17(c2.rayOp * 1.6 * 100) / 100}"/><stop offset=".5" stop-color="${c2.ray}" stop-opacity="${c2.rayOp}"/><stop offset="1" stop-color="${c2.ray}" stop-opacity="0"/></linearGradient>
   <linearGradient id="surfBand" x1="0" y1="${-DROP}" x2="0" y2="${-DROP + 240}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c2.surf}" stop-opacity="${c2.surfOp}"/><stop offset="1" stop-color="${c2.surf}" stop-opacity="0"/></linearGradient>
   <radialGradient id="sun" cx="620" cy="${-DROP}" r="420" gradientUnits="userSpaceOnUse" gradientTransform="translate(620 ${-DROP}) scale(1 .45) translate(-620 ${DROP})"><stop offset="0" stop-color="${c2.sun}" stop-opacity="${c2.sunOp}"/><stop offset="1" stop-color="${c2.sun}" stop-opacity="0"/></radialGradient>
   <linearGradient id="sand" x1="0" y1="552" x2="0" y2="600" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c2.sand[0]}"/><stop offset="1" stop-color="${c2.sand[1]}"/></linearGradient>
-  <radialGradient id="pool"><stop offset="0" stop-color="${c2.pool}" stop-opacity="${c2.poolOp}"/><stop offset=".6" stop-color="${c2.pool}" stop-opacity="${r16(c2.poolOp * 0.4 * 100) / 100}"/><stop offset="1" stop-color="${c2.pool}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="pool"><stop offset="0" stop-color="${c2.pool}" stop-opacity="${c2.poolOp}"/><stop offset=".6" stop-color="${c2.pool}" stop-opacity="${r17(c2.poolOp * 0.4 * 100) / 100}"/><stop offset="1" stop-color="${c2.pool}" stop-opacity="0"/></radialGradient>
   <radialGradient id="halo"><stop offset="0" stop-color="${c2.jelly.halo}" stop-opacity=".35"/><stop offset="1" stop-color="${c2.jelly.halo}" stop-opacity="0"/></radialGradient>
   <radialGradient id="pg"><stop offset="0" stop-color="${c2.glow}" stop-opacity=".55"/><stop offset="1" stop-color="${c2.glow}" stop-opacity="0"/></radialGradient>
   ${dark2 ? c2.tips.map((t3, k) => `<g id="pl${k}"><circle r="5.5" fill="url(#pg)" opacity=".85"/><circle r="1.7" fill="${t3}"/></g>`).join("") : ""}
@@ -8253,20 +9727,20 @@ ${REDUCED5}`;
     <g stroke="${c2.coralEdge}" stroke-opacity="${c2.coralEdgeOp}" stroke-width=".8">${corals}</g>
     ${polyps}
     ${peakTag}
-    <text class="boot" x="40" y="592" font-family="${MONO5}" font-size="9" letter-spacing="1.8" fill="${dark2 ? c2.muted : c2.fg}" fill-opacity="${dark2 ? 1 : 0.7}">THE REEF · 52 WEEKS · ${fmt4(n.active)} ACTIVE DAYS</text>
+    <text class="boot" x="40" y="592" font-family="${MONO6}" font-size="9" letter-spacing="1.8" fill="${dark2 ? c2.muted : c2.fg}" fill-opacity="${dark2 ? 1 : 0.7}">THE REEF · 52 WEEKS · ${fmt5(n.active)} ACTIVE DAYS</text>
   </g>
   <rect width="${W6}" height="${H}" fill="url(#vig)"/>
-  <g class="ignite"><ellipse cx="${CX}" cy="${glowY}" rx="${r16(tw * 0.72 + 40)}" ry="${r16(S * 1.5)}" fill="url(#pool)"/></g>
+  <g class="ignite"><ellipse cx="${CX}" cy="${glowY}" rx="${r17(tw * 0.72 + 40)}" ry="${r17(S * 1.5)}" fill="url(#pool)"/></g>
   ${fishes}
   ${swarm}
-  <ellipse class="ripple" cx="${CX}" cy="${glowY}" rx="${r16(tw * 0.62)}" ry="${r16(S * 0.82)}" fill="none" stroke="${c2.glow}" stroke-width="1.4" opacity="0"/>
+  <ellipse class="ripple" cx="${CX}" cy="${glowY}" rx="${r17(tw * 0.62)}" ry="${r17(S * 0.82)}" fill="none" stroke="${c2.glow}" stroke-width="1.4" opacity="0"/>
   ${dark2 ? `<g class="ignite" fill="none" stroke="${c2.glow}" stroke-linejoin="round"><use xlink:href="#nm" stroke-width="20" opacity=".05"/><use xlink:href="#nm" stroke-width="11" opacity=".08"/><use xlink:href="#nm" stroke-width="5" opacity=".16"/></g>
   <use class="lit" xlink:href="#nm" fill="${c2.nameFill}"/>` : `<g class="lit"><use xlink:href="#nm" fill="#ffffff" opacity=".6" transform="translate(0 2)"/><use xlink:href="#nm" fill="${c2.nameFill}"/>
   <g clip-path="url(#nmClip)">${loop("drift", { dur: 7, kx: 2.4, ky: 1.4 }, `<path d="${nameCaustics}" fill="none" stroke="${c2.caustic}" stroke-opacity=".32" stroke-width="1.4"/>`)}</g></g>`}
-  <text class="kick" x="${CX}" y="${r16(capTop - 26)}" text-anchor="middle" font-family="${MONO5}" font-size="11" letter-spacing="3.2" fill="${c2.muted}">${escapeXml(kicker)}</text>
+  <text class="kick" x="${CX}" y="${r17(capTop - 26)}" text-anchor="middle" font-family="${MONO6}" font-size="11" letter-spacing="3.2" fill="${c2.muted}">${escapeXml(kicker)}</text>
   ${headline}
   <g fill="${c2.bubble}" fill-opacity=".12" stroke="${c2.bubble}" stroke-opacity=".7">${entry2}</g>
-  <g class="boot" font-family="${MONO5}">
+  <g class="boot" font-family="${MONO6}">
     <circle cx="44" cy="44" r="3.5" fill="${c2.accent}"/>
     <text x="56" y="48" font-size="11" font-weight="700" letter-spacing="2.4" fill="${c2.fg}">${escapeXml(site.toUpperCase())}</text>
     <text class="going" opacity="0" x="40" y="68" font-size="9.5" letter-spacing="1.8" fill="${c2.muted}">DESCENDING…</text>
@@ -8282,7 +9756,7 @@ function diverGlyph(color, mask) {
   return `<g fill="${color}"><path d="M-16 -2L-27 -8L-25 -1ZM-16 1L-27 6L-24 -1Z"/><path d="M-15 0H5" stroke="${color}" stroke-width="7.5" stroke-linecap="round"/><rect x="-12" y="-9.5" width="15" height="5" rx="2.5"/><circle cx="10" cy="-1" r="4.6"/><path d="M5 2L15 7" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/><rect x="11" y="-3.4" width="4.4" height="3.6" rx="1" fill="${mask}"/></g>`;
 }
 function logSvg(profile, themeName, { site }) {
-  const c2 = THEMES9[themeName];
+  const c2 = THEMES10[themeName];
   const dark2 = themeName === "dark";
   const W6 = 1200;
   const H = 700;
@@ -8295,26 +9769,26 @@ function logSvg(profile, themeName, { site }) {
   const SWEEP0 = 0.5;
   const SWEEP2 = 2.4;
   const bottom = Math.max(240, n.depth * 1.45);
-  const dy = (m) => r16(Y02 + Math.sqrt(Math.max(0, Math.min(m, bottom)) / bottom) * (Y1 - Y02));
+  const dy = (m) => r17(Y02 + Math.sqrt(Math.max(0, Math.min(m, bottom)) / bottom) * (Y1 - Y02));
   const N = Math.max(1, n.days.length);
-  const dx = (i) => r16(X02 + (i + 1) / N * (X1 - X02));
+  const dx = (i) => r17(X02 + (i + 1) / N * (X1 - X02));
   const at3 = (x) => (SWEEP0 + SWEEP2 * (x - X02) / (X1 - X02)).toFixed(2);
   const zonesIn = ZONES.filter((z) => z.from < bottom);
   const bands = zonesIn.map((z) => {
     const zi = ZONES.indexOf(z);
     const ya = dy(z.from);
     const yb = dy(zi === ZONES.length - 1 ? bottom : Math.min(z.to, bottom));
-    return `<rect x="${X02}" y="${ya}" width="${X1 - X02}" height="${r16(yb - ya)}" fill="${c2.band[zi]}"/>`;
+    return `<rect x="${X02}" y="${ya}" width="${X1 - X02}" height="${r17(yb - ya)}" fill="${c2.band[zi]}"/>`;
   }).join("");
   const bandLabels = zonesIn.map((z) => {
     const zi = ZONES.indexOf(z);
     const ya = dy(z.from);
     const yb = dy(zi === ZONES.length - 1 ? bottom : Math.min(z.to, bottom));
     const mid = (ya + yb) / 2;
-    const range = zi === ZONES.length - 1 ? `${fmt4(z.from)} m +` : `${fmt4(z.from)}–${fmt4(z.to)} m`;
-    return `<text x="${X02 - 14}" y="${r16(yb - ya > 30 ? mid - 2 : mid + 3)}" text-anchor="end" font-family="${MONO5}" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="${c2.cardText}">${z.name.toUpperCase()}</text>${yb - ya > 30 ? `<text x="${X02 - 14}" y="${r16(mid + 11)}" text-anchor="end" font-family="${MONO5}" font-size="8.5" fill="${c2.cardMuted}">${range}</text>` : ""}`;
+    const range = zi === ZONES.length - 1 ? `${fmt5(z.from)} m +` : `${fmt5(z.from)}–${fmt5(z.to)} m`;
+    return `<text x="${X02 - 14}" y="${r17(yb - ya > 30 ? mid - 2 : mid + 3)}" text-anchor="end" font-family="${MONO6}" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="${c2.cardText}">${z.name.toUpperCase()}</text>${yb - ya > 30 ? `<text x="${X02 - 14}" y="${r17(mid + 11)}" text-anchor="end" font-family="${MONO6}" font-size="8.5" fill="${c2.cardMuted}">${range}</text>` : ""}`;
   }).join("");
-  const bounds = zonesIn.slice(1).map((z) => `<path d="M${X02} ${dy(z.from)}H${X1}" stroke="${c2.fg}" stroke-opacity=".18" stroke-dasharray="3 4"/><text x="${X1 + 10}" y="${dy(z.from) + 3}" font-family="${MONO5}" font-size="9" fill="${c2.cardMuted}">${fmt4(z.from)} m</text>`).join("");
+  const bounds = zonesIn.slice(1).map((z) => `<path d="M${X02} ${dy(z.from)}H${X1}" stroke="${c2.fg}" stroke-opacity=".18" stroke-dasharray="3 4"/><text x="${X1 + 10}" y="${dy(z.from) + 3}" font-family="${MONO6}" font-size="9" fill="${c2.cardMuted}">${fmt5(z.from)} m</text>`).join("");
   const pts = [[X02, Y02], ...n.depthAt.map((v, i) => [dx(i), dy(v)])];
   const line = `M${pts.map(([x, y]) => `${x} ${y}`).join("L")}`;
   const area = `${line}L${X1} ${Y02}Z`;
@@ -8324,12 +9798,12 @@ function logSvg(profile, themeName, { site }) {
   n.days.forEach((d, i) => {
     if (!d.count) return;
     const k = Math.min(1, Math.sqrt(d.count / maxDay));
-    const r3 = r16(1.2 + k * 3.4);
-    const x = r16(dx(i) + (rand() - 0.5) * 2);
+    const r3 = r17(1.2 + k * 3.4);
+    const x = r17(dx(i) + (rand() - 0.5) * 2);
     const yl = dy(n.depthAt[i]);
-    const y = r16(Math.max(Y02 + r3 + 2, yl - 8 - rand() * 10 - k * 16));
+    const y = r17(Math.max(Y02 + r3 + 2, yl - 8 - rand() * 10 - k * 16));
     let s = `<circle cx="${x}" cy="${y}" r="${r3}"/>`;
-    if (k > 0.5) s += `<circle cx="${r16(x + (rand() - 0.5) * 4)}" cy="${r16(Math.max(Y02 + 3, y - r3 - 6 - rand() * 8))}" r="${r16(r3 * 0.55)}"/>`;
+    if (k > 0.5) s += `<circle cx="${r17(x + (rand() - 0.5) * 4)}" cy="${r17(Math.max(Y02 + 3, y - r3 - 6 - rand() * 8))}" r="${r17(r3 * 0.55)}"/>`;
     const w = Math.floor(i / 7);
     weekly.set(w, (weekly.get(w) || "") + s);
   });
@@ -8359,7 +9833,7 @@ function logSvg(profile, themeName, { site }) {
     const tx = anchor3 === "start" ? bx2 : bx2 + w;
     const behind = ZONES.indexOf(zoneOf(((by2 + 14 - Y02) / (Y1 - Y02)) ** 2 * bottom));
     const halo = ` paint-order="stroke" stroke="${c2.band[behind]}" stroke-width="3" stroke-linejoin="round"`;
-    return `<g class="pop" style="animation-delay:${at3(px)}s">${dot}<text x="${r16(tx)}" y="${r16(by2 + 11)}" text-anchor="${anchor3}" font-family="${MONO5}" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="${c2.cardText}"${halo}>${escapeXml(title2)}</text><text x="${r16(tx)}" y="${r16(by2 + 24)}" text-anchor="${anchor3}" font-family="${UI2}" font-size="10.5" fill="${c2.cardMuted}"${halo}>${escapeXml(sub)}</text></g>`;
+    return `<g class="pop" style="animation-delay:${at3(px)}s">${dot}<text x="${r17(tx)}" y="${r17(by2 + 11)}" text-anchor="${anchor3}" font-family="${MONO6}" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="${c2.cardText}"${halo}>${escapeXml(title2)}</text><text x="${r17(tx)}" y="${r17(by2 + 24)}" text-anchor="${anchor3}" font-family="${UI2}" font-size="10.5" fill="${c2.cardMuted}"${halo}>${escapeXml(sub)}</text></g>`;
   };
   const ring = (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="${c2.panel[0]}" stroke="${c2.line}" stroke-width="1.8"/>`;
   placed.push({ x0: end[0] - 44, y0: end[1] - 16, x1: X1, y1: end[1] + 16 });
@@ -8367,48 +9841,48 @@ function logSvg(profile, themeName, { site }) {
   if (n.peak) {
     const px = dx(n.peak.index);
     const py = dy(n.depthAt[n.peak.index]);
-    marks += marker(px, py, "BIGGEST PLUNGE", `${dayMonth2(n.peak.date)} · ${plural2(n.peak.count, "contribution")}`, `<path d="M${px} ${py - 9}v7m-3.5 -3.5l3.5 3.5l3.5 -3.5" fill="none" stroke="${c2.line}" stroke-width="1.6" stroke-linecap="round"/>`);
+    marks += marker(px, py, "BIGGEST PLUNGE", `${dayMonth3(n.peak.date)} · ${plural2(n.peak.count, "contribution")}`, `<path d="M${px} ${py - 9}v7m-3.5 -3.5l3.5 3.5l3.5 -3.5" fill="none" stroke="${c2.line}" stroke-width="1.6" stroke-linecap="round"/>`);
   }
   n.crossings.filter((x) => x.zone.from < bottom).forEach((x) => {
     const px = dx(x.index);
     const py = dy(x.zone.from);
-    marks += marker(px, py, `${x.zone.name.toUpperCase()} ZONE`, `reached ${dayMonth2(x.date)}`, ring(px, py));
+    marks += marker(px, py, `${x.zone.name.toUpperCase()} ZONE`, `reached ${dayMonth3(x.date)}`, ring(px, py));
   });
   if (n.rest && n.rest.length >= 3) {
     const xa = n.rest.start > 0 ? dx(n.rest.start - 1) : X02;
     const xb = dx(n.rest.end);
     const yr = n.rest.start > 0 ? dy(n.depthAt[n.rest.start - 1]) : Y02;
-    const mx = r16((xa + xb) / 2);
+    const mx = r17((xa + xb) / 2);
     marks += marker(
       mx,
       yr,
       n.rest.surface ? "SURFACE INTERVAL" : "LONGEST SAFETY STOP",
       `${plural2(n.rest.length, "day")} ${n.rest.surface ? "at the surface" : "holding depth"}`,
-      `<path d="M${xa} ${r16(yr + 6)}V${r16(yr + 9)}H${xb}V${r16(yr + 6)}" fill="none" stroke="${c2.line}" stroke-opacity=".8" stroke-width="1.3"/>`
+      `<path d="M${xa} ${r17(yr + 6)}V${r17(yr + 9)}H${xb}V${r17(yr + 6)}" fill="none" stroke="${c2.line}" stroke-opacity=".8" stroke-width="1.3"/>`
     );
   }
-  const months = n.days.map((d, i) => d.date.slice(8, 10) === "01" ? `<text x="${dx(i)}" y="${Y1 + 18}" text-anchor="middle" font-family="${MONO5}" font-size="9" letter-spacing="1" fill="${c2.cardMuted}">${MONTHS3[Number(d.date.slice(5, 7)) - 1]}</text>` : "").filter((s, i, all) => s && dx(i) > X02 + 16 && dx(i) < X1 - 16).join("");
+  const months = n.days.map((d, i) => d.date.slice(8, 10) === "01" ? `<text x="${dx(i)}" y="${Y1 + 18}" text-anchor="middle" font-family="${MONO6}" font-size="9" letter-spacing="1" fill="${c2.cardMuted}">${MONTHS4[Number(d.date.slice(5, 7)) - 1]}</text>` : "").filter((s, i, all) => s && dx(i) > X02 + 16 && dx(i) < X1 - 16).join("");
   const LX = 48;
   const LY = 404;
   const LW = 500;
   const LH = 268;
   const today = /* @__PURE__ */ new Date();
-  const dateText = `${String(today.getDate()).padStart(2, "0")} ${MONTHS3[today.getMonth()]} ${today.getFullYear()}`;
+  const dateText = `${String(today.getDate()).padStart(2, "0")} ${MONTHS4[today.getMonth()]} ${today.getFullYear()}`;
   const cells = [
-    ["DIVE SITE", "", trunc3(site, 20)],
+    ["DIVE SITE", "", trunc4(site, 20)],
     ["DATE", "", dateText],
-    ["MAX DEPTH", "contributions", `${fmt4(n.depth)} m`],
+    ["MAX DEPTH", "contributions", `${fmt5(n.depth)} m`],
     ["BOTTOM TIME", "active days", plural2(n.active, "day")],
     ["LONGEST DIVE", "longest streak", plural2(n.streak, "day")],
     ["SAFETY STOP", "longest break", plural2(n.rest?.length || 0, "day")],
-    ["VISIBILITY", "followers", fmt4(n.followers)],
-    ["TREASURE", "stars", `★ ${fmt4(n.stars)}`]
+    ["VISIBILITY", "followers", fmt5(n.followers)],
+    ["TREASURE", "stars", `★ ${fmt5(n.stars)}`]
   ];
   const writeAt = (i) => (1 + i * 0.12).toFixed(2);
   const logCells = cells.map(([label, hint, value], i) => {
     const x = LX + 22 + i % 2 * 172;
     const y = LY + 66 + Math.floor(i / 2) * 44;
-    return `<text x="${x}" y="${y}" font-family="${MONO5}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${c2.cardMuted}">${label}${hint ? `<tspan font-family="${UI2}" font-weight="400" letter-spacing="0" font-size="9">  ${hint}</tspan>` : ""}</text>
+    return `<text x="${x}" y="${y}" font-family="${MONO6}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${c2.cardMuted}">${label}${hint ? `<tspan font-family="${UI2}" font-weight="400" letter-spacing="0" font-size="9">  ${hint}</tspan>` : ""}</text>
 <clipPath id="lw${i}"><rect class="write" style="animation-delay:${writeAt(i)}s" x="${x - 2}" y="${y + 4}" width="166" height="28"/></clipPath>
 <text clip-path="url(#lw${i})" x="${x}" y="${y + 24}" font-family="${HAND3}" font-size="17" fill="${c2.ink}">${escapeXml(value)}</text>`;
   }).join("");
@@ -8416,32 +9890,32 @@ function logSvg(profile, themeName, { site }) {
   const stampX = LX + 428;
   const stampY = LY + 108;
   const stampR = 46;
-  const stampText = `CERTIFIED ${n.zone.name.toUpperCase()} DIVER · @${trunc3(profile.login, 14).toUpperCase()} ·`;
+  const stampText = `CERTIFIED ${n.zone.name.toUpperCase()} DIVER · @${trunc4(profile.login, 14).toUpperCase()} ·`;
   const arcR = stampR - 10;
   const stamp = `<g transform="rotate(-14 ${stampX} ${stampY})"><g class="stamp" opacity=".86" fill="none" stroke="${c2.stamp}">
 <circle cx="${stampX}" cy="${stampY}" r="${stampR}" stroke-width="2.6" stroke-dasharray="70 3 40 2 90 4"/>
 <circle cx="${stampX}" cy="${stampY}" r="${stampR - 18}" stroke-width="1.2"/>
-<path id="arc" d="${pth2`M${stampX - arcR} ${stampY}a${arcR} ${arcR} 0 1 1 ${arcR * 2} 0a${arcR} ${arcR} 0 1 1 ${-arcR * 2} 0`}" stroke="none"/>
-<text font-family="${MONO5}" font-size="7.6" font-weight="700" fill="${c2.stamp}" stroke="none"><textPath xlink:href="#arc" textLength="${r16(TAU2 * arcR - 6)}" lengthAdjust="spacingAndGlyphs">${escapeXml(stampText)}</textPath></text>
-<path d="${pth2`M${stampX - 16} ${stampY - 6}q4 -5 8 0t8 0t8 0t8 0`}" stroke-width="1.8" stroke-linecap="round"/>
+<path id="arc" d="${pth3`M${stampX - arcR} ${stampY}a${arcR} ${arcR} 0 1 1 ${arcR * 2} 0a${arcR} ${arcR} 0 1 1 ${-arcR * 2} 0`}" stroke="none"/>
+<text font-family="${MONO6}" font-size="7.6" font-weight="700" fill="${c2.stamp}" stroke="none"><textPath xlink:href="#arc" textLength="${r17(TAU2 * arcR - 6)}" lengthAdjust="spacingAndGlyphs">${escapeXml(stampText)}</textPath></text>
+<path d="${pth3`M${stampX - 16} ${stampY - 6}q4 -5 8 0t8 0t8 0t8 0`}" stroke-width="1.8" stroke-linecap="round"/>
 <text x="${stampX}" y="${stampY + 10}" text-anchor="middle" font-family="${SERIF3}" font-size="17" font-weight="700" fill="${c2.stamp}" stroke="none">${today.getFullYear()}</text>
 </g></g>`;
   const full = String(profile.name || profile.login).trim();
   const parts2 = full.split(/\s+/);
-  const signature = full.length > 14 && parts2.length > 1 ? `${trunc3(parts2[0], 12)} ${parts2[parts2.length - 1][0]}.` : trunc3(full, 16);
+  const signature = full.length > 14 && parts2.length > 1 ? `${trunc4(parts2[0], 12)} ${parts2[parts2.length - 1][0]}.` : trunc4(full, 16);
   const logbook = `<g class="fade" style="animation-delay:.6s">
 <rect x="${LX}" y="${LY + 4}" width="${LW}" height="${LH}" rx="10" fill="#000" opacity="${dark2 ? 0.35 : 0.08}"/>
 <rect x="${LX}" y="${LY}" width="${LW}" height="${LH}" rx="10" fill="${c2.paper}" stroke="${c2.cardEdge}"/>
 <path d="${rules}" stroke="${c2.rule}" stroke-opacity="${c2.ruleOp}"/>
 <path d="M${LX + 372} ${LY + 46}V${LY + LH - 14}" stroke="${c2.margin}" stroke-opacity="${c2.marginOp}"/>
-<text x="${LX + 22}" y="${LY + 30}" font-family="${MONO5}" font-size="10" font-weight="700" letter-spacing="2.4" fill="${c2.cardText}">LOGBOOK</text>
-<text x="${LX + 356}" y="${LY + 30}" text-anchor="end" font-family="${MONO5}" font-size="9.5" letter-spacing="1.4" fill="${c2.cardMuted}">${fmt4(n.years)} ${n.years === 1 ? "YEAR" : "YEARS"} IN THE WATER</text>
+<text x="${LX + 22}" y="${LY + 30}" font-family="${MONO6}" font-size="10" font-weight="700" letter-spacing="2.4" fill="${c2.cardText}">LOGBOOK</text>
+<text x="${LX + 356}" y="${LY + 30}" text-anchor="end" font-family="${MONO6}" font-size="9.5" letter-spacing="1.4" fill="${c2.cardMuted}">${fmt5(n.years)} ${n.years === 1 ? "YEAR" : "YEARS"} IN THE WATER</text>
 <path d="M${LX + 14} ${LY + 42}H${LX + LW - 14}" stroke="${c2.cardText}" stroke-opacity=".2"/>
 ${logCells}
 ${stamp}
-<text x="${LX + 392}" y="${LY + 196}" font-family="${MONO5}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${c2.cardMuted}">BUDDY</text>
+<text x="${LX + 392}" y="${LY + 196}" font-family="${MONO6}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${c2.cardMuted}">BUDDY</text>
 <clipPath id="sig"><rect class="write" style="animation-delay:2.2s" x="${LX + 388}" y="${LY + 200}" width="104" height="44"/></clipPath>
-<text clip-path="url(#sig)" x="${LX + 392}" y="${LY + 230}" font-family="${HAND3}" font-size="${r16(Math.min(18, 150 / Math.max(1, signature.length)))}" fill="${c2.ink}" transform="rotate(-6 ${LX + 392} ${LY + 230})">${escapeXml(signature)}</text>
+<text clip-path="url(#sig)" x="${LX + 392}" y="${LY + 230}" font-family="${HAND3}" font-size="${r17(Math.min(18, 150 / Math.max(1, signature.length)))}" fill="${c2.ink}" transform="rotate(-6 ${LX + 392} ${LY + 230})">${escapeXml(signature)}</text>
 <path d="M${LX + 390} ${LY + 240}H${LX + LW - 16}" stroke="${c2.cardText}" stroke-opacity=".25"/>
 </g>`;
   const SX = 568;
@@ -8452,17 +9926,17 @@ ${stamp}
   const species = langs.length ? langs.map((l, i) => {
     const y = SY + 70 + i * 40;
     const col = langColor(l.name);
-    const bw = r16((SW - 64) * l.share / maxShare);
+    const bw = r17((SW - 64) * l.share / maxShare);
     return `<g class="rise" style="animation-delay:${(0.9 + i * 0.1).toFixed(2)}s">${fishGlyph(col, SX + 28, y - 3, 1.05)}
-<text x="${SX + 50}" y="${y - 3}" font-family="${UI2}" font-size="13" font-weight="600" fill="${c2.cardText}">${escapeXml(trunc3(l.name, 16))}</text>
-<text x="${SX + 50}" y="${y + 11}" font-family="${SERIF3}" font-style="italic" font-size="10.5" fill="${c2.cardMuted}">${escapeXml(trunc3(speciesName2(l.name), 26))}</text>
-<text x="${SX + SW - 16}" y="${y - 3}" text-anchor="end" font-family="${MONO5}" font-size="12" font-weight="700" fill="${c2.cardText}">${Math.round(l.share * 100)}%</text>
+<text x="${SX + 50}" y="${y - 3}" font-family="${UI2}" font-size="13" font-weight="600" fill="${c2.cardText}">${escapeXml(trunc4(l.name, 16))}</text>
+<text x="${SX + 50}" y="${y + 11}" font-family="${SERIF3}" font-style="italic" font-size="10.5" fill="${c2.cardMuted}">${escapeXml(trunc4(speciesName2(l.name), 26))}</text>
+<text x="${SX + SW - 16}" y="${y - 3}" text-anchor="end" font-family="${MONO6}" font-size="12" font-weight="700" fill="${c2.cardText}">${Math.round(l.share * 100)}%</text>
 <rect x="${SX + 50}" y="${y + 17}" width="${SW - 66}" height="3" rx="1.5" fill="${c2.track}"/>
 <rect class="bar" style="animation-delay:${(1.1 + i * 0.1).toFixed(2)}s" x="${SX + 50}" y="${y + 17}" width="${Math.max(2, bw - 16)}" height="3" rx="1.5" fill="${col}"/></g>`;
   }).join("") : `<text x="${SX + 20}" y="${SY + 80}" font-family="${UI2}" font-size="13" fill="${c2.cardMuted}">No species logged yet.</text>`;
   const speciesCard = `<g class="fade" style="animation-delay:.75s">
 <rect x="${SX}" y="${SY}" width="${SW}" height="${LH}" rx="10" fill="${c2.card}" fill-opacity="${c2.cardOp}" stroke="${c2.cardEdge}"/>
-<text x="${SX + 20}" y="${SY + 30}" font-family="${MONO5}" font-size="10" font-weight="700" letter-spacing="2.4" fill="${c2.cardText}">SPECIES SPOTTED</text>
+<text x="${SX + 20}" y="${SY + 30}" font-family="${MONO6}" font-size="10" font-weight="700" letter-spacing="2.4" fill="${c2.cardText}">SPECIES SPOTTED</text>
 <text x="${SX + SW - 16}" y="${SY + 30}" text-anchor="end" font-family="${UI2}" font-size="10" fill="${c2.cardMuted}">share of code</text>
 <path d="M${SX + 14} ${SY + 42}H${SX + SW - 14}" stroke="${c2.cardText}" stroke-opacity=".14"/>
 ${species}
@@ -8481,51 +9955,51 @@ ${species}
     const bearing = (turn + i * (360 / Math.max(1, ranked.length)) + (rand() - 0.5) * 24 + 360) % 360;
     const range = R * (0.36 + 0.54 * (ranked.length > 1 ? i / (ranked.length - 1) : 0.4));
     const a2 = (bearing - 90) * Math.PI / 180;
-    const bx2 = r16(ox + Math.cos(a2) * range);
-    const by2 = r16(oy + Math.sin(a2) * range);
-    const br = r16(2.6 + 2.2 * (Math.log10(1 + (repo.stars || 0)) / Math.log10(1 + topStars)));
-    const label = trunc3(repo.name, 14);
+    const bx2 = r17(ox + Math.cos(a2) * range);
+    const by2 = r17(oy + Math.sin(a2) * range);
+    const br = r17(2.6 + 2.2 * (Math.log10(1 + (repo.stars || 0)) / Math.log10(1 + topStars)));
+    const label = trunc4(repo.name, 14);
     const lw = label.length * 5.8;
-    const lx = r16(Math.max(RX + 14 + lw / 2, Math.min(RX + RW - 14 - lw / 2, bx2)));
-    const ly = r16(by2 > oy ? by2 + br + 12 : by2 - br - 6);
-    const delay = -r16(SWEEP_T - bearing / 360 * SWEEP_T);
-    return `<g class="ping" style="animation-delay:${delay}s"><circle cx="${bx2}" cy="${by2}" r="${r16(br * 2.6)}" fill="#2be3c8" opacity=".18"/><circle cx="${bx2}" cy="${by2}" r="${br}" fill="#9cfbea"/>
-<text x="${lx}" y="${ly}" text-anchor="middle" font-family="${MONO5}" font-size="9.5" fill="#c9fff4">${escapeXml(label)}</text></g>`;
+    const lx = r17(Math.max(RX + 14 + lw / 2, Math.min(RX + RW - 14 - lw / 2, bx2)));
+    const ly = r17(by2 > oy ? by2 + br + 12 : by2 - br - 6);
+    const delay = -r17(SWEEP_T - bearing / 360 * SWEEP_T);
+    return `<g class="ping" style="animation-delay:${delay}s"><circle cx="${bx2}" cy="${by2}" r="${r17(br * 2.6)}" fill="#2be3c8" opacity=".18"/><circle cx="${bx2}" cy="${by2}" r="${br}" fill="#9cfbea"/>
+<text x="${lx}" y="${ly}" text-anchor="middle" font-family="${MONO6}" font-size="9.5" fill="#c9fff4">${escapeXml(label)}</text></g>`;
   }).join("");
   const wedge = Array.from({ length: 16 }, (_, i) => {
     const a0 = (-90 - (i + 1) * 3) * Math.PI / 180;
     const a1 = (-90 - i * 3) * Math.PI / 180;
-    return `<path d="${pth2`M${ox} ${oy}L${ox + Math.cos(a0) * R} ${oy + Math.sin(a0) * R}A${R} ${R} 0 0 1 ${ox + Math.cos(a1) * R} ${oy + Math.sin(a1) * R}Z`}" fill="#2be3c8" opacity="${r16(0.3 * (1 - i / 16) * 100) / 100}"/>`;
+    return `<path d="${pth3`M${ox} ${oy}L${ox + Math.cos(a0) * R} ${oy + Math.sin(a0) * R}A${R} ${R} 0 0 1 ${ox + Math.cos(a1) * R} ${oy + Math.sin(a1) * R}Z`}" fill="#2be3c8" opacity="${r17(0.3 * (1 - i / 16) * 100) / 100}"/>`;
   }).join("");
   const bearingTicks = Array.from({ length: 36 }, (_, i) => {
     const a2 = i * 10 * Math.PI / 180;
     const r0 = i % 3 === 0 ? R - 7 : R - 4;
-    return pth2`M${ox + Math.cos(a2) * r0} ${oy + Math.sin(a2) * r0}L${ox + Math.cos(a2) * R} ${oy + Math.sin(a2) * R}`;
+    return pth3`M${ox + Math.cos(a2) * r0} ${oy + Math.sin(a2) * r0}L${ox + Math.cos(a2) * R} ${oy + Math.sin(a2) * R}`;
   }).join("");
   const sonarCard = `<g class="fade" style="animation-delay:.9s">
 <rect x="${RX}" y="${SY}" width="${RW}" height="${LH}" rx="10" fill="${c2.card}" fill-opacity="${c2.cardOp}" stroke="${c2.cardEdge}"/>
-<text x="${RX + 20}" y="${SY + 30}" font-family="${MONO5}" font-size="10" font-weight="700" letter-spacing="2.4" fill="${c2.cardText}">ON SONAR</text>
+<text x="${RX + 20}" y="${SY + 30}" font-family="${MONO6}" font-size="10" font-weight="700" letter-spacing="2.4" fill="${c2.cardText}">ON SONAR</text>
 <text x="${RX + RW - 16}" y="${SY + 30}" text-anchor="end" font-family="${UI2}" font-size="10" fill="${c2.cardMuted}">featured repos</text>
 <path d="M${RX + 14} ${SY + 42}H${RX + RW - 14}" stroke="${c2.cardText}" stroke-opacity=".14"/>
 <circle cx="${ox}" cy="${oy}" r="${R + 8}" fill="#04161f" stroke="${dark2 ? "#1f3d4d" : "#9ec8cf"}" stroke-width="2"/>
 <g fill="none" stroke="#2be3c8" stroke-opacity=".22"><circle cx="${ox}" cy="${oy}" r="${R}"/><circle cx="${ox}" cy="${oy}" r="${R * 0.66}"/><circle cx="${ox}" cy="${oy}" r="${R * 0.33}"/><path d="M${ox - R} ${oy}H${ox + R}M${ox} ${oy - R}V${oy + R}"/></g>
 <path d="${bearingTicks}" stroke="#2be3c8" stroke-opacity=".4"/>
 <g class="sweep" style="transform-origin:${ox}px ${oy}px">${wedge}<path d="M${ox} ${oy}V${oy - R}" stroke="#9cfbea" stroke-width="1.5"/></g>
-${blips || `<text x="${ox}" y="${oy + R * 0.55}" text-anchor="middle" font-family="${MONO5}" font-size="9.5" fill="#7fd9c8">NO CONTACTS YET</text>`}
+${blips || `<text x="${ox}" y="${oy + R * 0.55}" text-anchor="middle" font-family="${MONO6}" font-size="9.5" fill="#7fd9c8">NO CONTACTS YET</text>`}
 <circle cx="${ox}" cy="${oy}" r="3" fill="#9cfbea"/>
-<text x="${ox}" y="${oy + 14}" text-anchor="middle" font-family="${MONO5}" font-size="7.5" letter-spacing="1.4" fill="#7fd9c8">YOU</text>
+<text x="${ox}" y="${oy + 14}" text-anchor="middle" font-family="${MONO6}" font-size="7.5" letter-spacing="1.4" fill="#7fd9c8">YOU</text>
 </g>`;
   const first = n.days[0]?.date;
   const last = n.days[n.days.length - 1]?.date;
   const css = `
 .fob{animation:fob .7s ease-out both}
 .fade{animation:fade .8s ease-out both}
-.rise{animation:rise .7s ${EXPO5} both}
-.pop{animation:pop .5s ${EXPO5} both}
+.rise{animation:rise .7s ${EXPO6} both}
+.pop{animation:pop .5s ${EXPO6} both}
 .sweepIn{transform-box:fill-box;transform-origin:left center;animation:grow ${SWEEP2}s linear ${SWEEP0}s both}
-.diver{animation:pop .6s ${EXPO5} ${(SWEEP0 + SWEEP2).toFixed(2)}s both}
+.diver{animation:pop .6s ${EXPO6} ${(SWEEP0 + SWEEP2).toFixed(2)}s both}
 .write{transform-box:fill-box;transform-origin:left center;animation:grow .7s linear both}
-.bar{transform-box:fill-box;transform-origin:left center;animation:grow .8s ${EXPO5} both}
+.bar{transform-box:fill-box;transform-origin:left center;animation:grow .8s ${EXPO6} both}
 .stamp{transform-box:fill-box;transform-origin:center;animation:slap .55s ease-out 2.6s both}
 .sweep{animation:sweep ${SWEEP_T}s linear infinite}
 .ping{animation:ping ${SWEEP_T}s linear infinite}
@@ -8537,8 +10011,8 @@ ${blips || `<text x="${ox}" y="${oy + R * 0.55}" text-anchor="middle" font-famil
 @keyframes slap{0%{opacity:0;transform:scale(1.7)}55%{opacity:1;transform:scale(.95)}}
 @keyframes sweep{from{transform:rotate(-360deg)}}
 @keyframes ping{0%{opacity:1}70%{opacity:.3}100%{opacity:.3}}
-${REDUCED5}`;
-  const aria = `Dive log for the last 365 days: ${fmt4(n.depth)} metres down at one metre per contribution, the ${n.zone.name.toLowerCase()} zone. ${fmt4(n.active)} active days, longest streak ${n.streak} days, longest break ${n.rest?.length || 0} days, ${fmt4(n.followers)} followers, ${fmt4(n.stars)} stars, ${n.years} years on GitHub.${langs.length ? ` Languages: ${langs.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : ""}`;
+${REDUCED6}`;
+  const aria = `Dive log for the last 365 days: ${fmt5(n.depth)} metres down at one metre per contribution, the ${n.zone.name.toLowerCase()} zone. ${fmt5(n.active)} active days, longest streak ${n.streak} days, longest break ${n.rest?.length || 0} days, ${fmt5(n.followers)} followers, ${fmt5(n.stars)} stars, ${n.years} years on GitHub.${langs.length ? ` Languages: ${langs.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : ""}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(aria)}">
 <style>${css}</style>
 <defs>
@@ -8551,7 +10025,7 @@ ${REDUCED5}`;
   <rect width="${W6}" height="${H}" fill="url(#bg)"/>
   <g class="fade">
     <text x="48" y="64" font-family="${SERIF3}" font-size="32" fill="${c2.fg}">Dive log</text>
-    <text x="48" y="88" font-family="${MONO5}" font-size="10" letter-spacing="1.6" fill="${c2.cardMuted}">${escapeXml(site.toUpperCase())}  ·  ${monthYear(first)} – ${monthYear(last)}  ·  1 M PER CONTRIBUTION</text>
+    <text x="48" y="88" font-family="${MONO6}" font-size="10" letter-spacing="1.6" fill="${c2.cardMuted}">${escapeXml(site.toUpperCase())}  ·  ${monthYear(first)} – ${monthYear(last)}  ·  1 M PER CONTRIBUTION</text>
     <g font-family="${UI2}" font-size="11" fill="${c2.cardMuted}">
       <path d="M${X1 - 300} 60h22" stroke="${c2.line}" stroke-width="2.2"/><text x="${X1 - 272}" y="64">your descent</text>
       <circle cx="${X1 - 174}" cy="60" r="3.4" fill="none" stroke="${c2.line}" stroke-opacity=".8"/><text x="${X1 - 165}" y="64">one active day</text>
@@ -8562,9 +10036,9 @@ ${REDUCED5}`;
     <g clip-path="url(#chart)">${bands}</g>
     ${bandLabels}
     ${bounds}
-    <text x="${X1 + 10}" y="${Y02 + 3}" font-family="${MONO5}" font-size="9" fill="${c2.cardMuted}">0 m</text>
-    <path d="${pth2`M${X02} ${Y02}`}${Array.from({ length: 48 }, (_, i) => pth2`q${(X1 - X02) / 96} -3 ${(X1 - X02) / 48} 0`).join("")}" fill="none" stroke="${c2.fg}" stroke-opacity=".45" stroke-width="1.2"/>
-    <text x="${X02 + 8}" y="${Y02 - 9}" font-family="${MONO5}" font-size="8.5" letter-spacing="1.6" fill="${c2.cardMuted}">SURFACE · ${dayMonth2(first)}</text>
+    <text x="${X1 + 10}" y="${Y02 + 3}" font-family="${MONO6}" font-size="9" fill="${c2.cardMuted}">0 m</text>
+    <path d="${pth3`M${X02} ${Y02}`}${Array.from({ length: 48 }, (_, i) => pth3`q${(X1 - X02) / 96} -3 ${(X1 - X02) / 48} 0`).join("")}" fill="none" stroke="${c2.fg}" stroke-opacity=".45" stroke-width="1.2"/>
+    <text x="${X02 + 8}" y="${Y02 - 9}" font-family="${MONO6}" font-size="8.5" letter-spacing="1.6" fill="${c2.cardMuted}">SURFACE · ${dayMonth3(first)}</text>
     ${months}
   </g>
   <g clip-path="url(#sweepClip)">
@@ -8576,8 +10050,8 @@ ${REDUCED5}`;
   </g>
   <g fill="${dark2 ? c2.line : "#ffffff"}" fill-opacity="${dark2 ? 0.1 : 0.55}" stroke="${dark2 ? c2.line : c2.line}" stroke-opacity="${dark2 ? 0.7 : 0.5}" stroke-width="1">${bubbles}</g>
   ${marks}
-  <g class="diver"><g transform="translate(${r16(end[0] - 16)} ${r16(end[1] - 2)}) rotate(${n.depth ? 24 : 0})">${diverGlyph(c2.fg, c2.line)}</g>
-  <text x="${r16(end[0] - 40)}" y="${r16(end[1] + (end[1] + 26 < Y1 - 4 ? 26 : -16))}" text-anchor="end" font-family="${MONO5}" font-size="10" font-weight="700" letter-spacing="1.2" fill="${c2.cardText}">${fmt4(n.depth)} M · TODAY</text></g>
+  <g class="diver"><g transform="translate(${r17(end[0] - 16)} ${r17(end[1] - 2)}) rotate(${n.depth ? 24 : 0})">${diverGlyph(c2.fg, c2.line)}</g>
+  <text x="${r17(end[0] - 40)}" y="${r17(end[1] + (end[1] + 26 < Y1 - 4 ? 26 : -16))}" text-anchor="end" font-family="${MONO6}" font-size="10" font-weight="700" letter-spacing="1.2" fill="${c2.cardText}">${fmt5(n.depth)} M · TODAY</text></g>
   ${logbook}
   ${speciesCard}
   ${sonarCard}
@@ -8587,7 +10061,7 @@ ${REDUCED5}`;
 </svg>`;
 }
 function surfaceSvg(profile, themeName, { signoff, postscript }) {
-  const c2 = THEMES9[themeName];
+  const c2 = THEMES10[themeName];
   const dark2 = themeName === "dark";
   const W6 = 1200;
   const H = 260;
@@ -8597,37 +10071,37 @@ function surfaceSvg(profile, themeName, { signoff, postscript }) {
   const big = String(signoff);
   const blen = Math.max(1, [...big].length);
   const bs = Math.round(Math.max(30, Math.min(50, 640 / (blen * 0.46))));
-  const bw = r16(Math.min(640, blen * bs * 0.46));
+  const bw = r17(Math.min(640, blen * bs * 0.46));
   const tx = 520;
   let wave = `M-80 ${WL}`;
-  for (let x = -80; x < W6 + 80; x += 60) wave += pth2`q15 ${-4 - rand() * 3} 30 0t30 0`;
+  for (let x = -80; x < W6 + 80; x += 60) wave += pth3`q15 ${-4 - rand() * 3} 30 0t30 0`;
   const waterPath = `${wave}V${H + 10}H-80Z`;
-  const stars2 = c2.stars ? Array.from({ length: 40 }, () => `<circle cx="${r16(rand() * W6)}" cy="${r16(rand() * (WL - 20))}" r="${r16(0.4 + rand() * 0.9)}" opacity="${r16((0.3 + rand() * 0.6) * 100) / 100}"/>`).join("") : "";
+  const stars2 = c2.stars ? Array.from({ length: 40 }, () => `<circle cx="${r17(rand() * W6)}" cy="${r17(rand() * (WL - 20))}" r="${r17(0.4 + rand() * 0.9)}" opacity="${r17((0.3 + rand() * 0.6) * 100) / 100}"/>`).join("") : "";
   const bubbles = Array.from({ length: 14 }, (_, i) => {
-    const x = r16(196 + (rand() - 0.5) * 40 + i * 1.5);
-    const r3 = r16(1.6 + rand() * 4);
+    const x = r17(196 + (rand() - 0.5) * 40 + i * 1.5);
+    const r3 = r17(1.6 + rand() * 4);
     return `<g class="up" opacity="0" style="animation-duration:${(2.6 + rand() * 2.4).toFixed(2)}s;animation-delay:-${(rand() * 4).toFixed(2)}s"><circle cx="${x}" cy="${WL + 10}" r="${r3}" fill="${c2.bubble}" fill-opacity=".15" stroke="${c2.bubble}" stroke-opacity=".75"/></g>`;
   }).join("");
   const rays = [70, 250, 470, 700, 910, 1110].map((x, i) => {
     const xt = 430 + (x - 430) * 0.82;
     const xb = x + (x - 430) * 0.1;
     const w = 18 + i % 3 * 10;
-    const beam = (k) => pth2`M${xt - w * 0.3 * k} ${WL}L${xt + w * 0.3 * k} ${WL}L${xb + w * k} ${H}L${xb - w * k} ${H}Z`;
+    const beam = (k) => pth3`M${xt - w * 0.3 * k} ${WL}L${xt + w * 0.3 * k} ${WL}L${xb + w * k} ${H}L${xb - w * k} ${H}Z`;
     return `<path d="${beam(1)}" fill="url(#shaft)" opacity=".5"/><path d="${beam(0.4)}" fill="url(#shaft)" opacity=".8"/>`;
   }).join("");
   const shimmer = causticNet(seededRandom(`end-net:${profile.login}`), -80, 0, W6 + 160, 76, 26);
   const school = Array.from({ length: 8 }, (_, i) => {
-    const fx = r16(404 + i % 4 * 22 + (rand() - 0.5) * 12);
-    const fy = r16(176 + Math.floor(i / 4) * 18 + i % 2 * 7 + (rand() - 0.5) * 6);
+    const fx = r17(404 + i % 4 * 22 + (rand() - 0.5) * 12);
+    const fy = r17(176 + Math.floor(i / 4) * 18 + i % 2 * 7 + (rand() - 0.5) * 6);
     return fishGlyph(dark2 ? "#05202f" : "#1b7690", fx, fy, 0.62 + rand() * 0.18);
   }).join("");
   const birds = dark2 ? "" : [
     [300, 30, 1],
     [326, 40, 0.8],
     [352, 26, 0.7]
-  ].map(([x, y, k]) => `<path d="${pth2`M${x - 7 * k} ${y - 2 * k}q${3.5 * k} -3 ${7 * k} 2q${3.5 * k} -5 ${7 * k} -2`}" fill="none" stroke="#3b6f80" stroke-width="1.4" stroke-linecap="round"/>`).join("");
+  ].map(([x, y, k]) => `<path d="${pth3`M${x - 7 * k} ${y - 2 * k}q${3.5 * k} -3 ${7 * k} 2q${3.5 * k} -5 ${7 * k} -2`}" fill="none" stroke="#3b6f80" stroke-width="1.4" stroke-linecap="round"/>`).join("");
   const buoyX = 180;
-  const buoy = `<path d="${pth2`M${buoyX} ${WL + 10}C${buoyX + 6} ${WL + 60} ${buoyX + 30} ${WL + 100} ${buoyX + 18} ${H + 10}`}" fill="none" stroke="${dark2 ? "#c9b48a" : "#7a5a2e"}" stroke-opacity=".7" stroke-width="1.6"/>
+  const buoy = `<path d="${pth3`M${buoyX} ${WL + 10}C${buoyX + 6} ${WL + 60} ${buoyX + 30} ${WL + 100} ${buoyX + 18} ${H + 10}`}" fill="none" stroke="${dark2 ? "#c9b48a" : "#7a5a2e"}" stroke-opacity=".7" stroke-width="1.6"/>
 <path d="M${buoyX} ${WL - 6}V${WL - 86}" stroke="${dark2 ? "#d9e2e8" : "#5b6670"}" stroke-width="2.4" stroke-linecap="round"/>
 <g transform="translate(${buoyX + 1} ${WL - 84})"><path d="M0 0H56V38H0Z" fill="#e5322d"/><path d="M0 0H9L56 31V38H47L0 7Z" fill="#ffffff"/><path d="M56 0V38" stroke="#000" stroke-opacity=".15"/></g>
 <ellipse cx="${buoyX}" cy="${WL - 2}" rx="20" ry="13" fill="#ff6a2b"/><path d="M${buoyX - 20} ${WL - 4}h40v4h-40z" fill="#ffffff" opacity=".9"/><ellipse cx="${buoyX - 7}" cy="${WL - 8}" rx="6" ry="3" fill="#ffffff" opacity=".35"/>`;
@@ -8638,10 +10112,10 @@ function surfaceSvg(profile, themeName, { signoff, postscript }) {
 <rect x="-30" y="-5.5" width="40" height="11" rx="5.5" fill="#f6ecd2"/><path d="M-12 -5.5V5.5" stroke="#d24a3c" stroke-width="2"/>
 <path d="M-33 -6H8" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/></g>`;
   const ps = String(postscript || "");
-  const kicker = `SURFACED  ·  ${fmt4(n.years)} ${n.years === 1 ? "YEAR" : "YEARS"} IN THE WATER`;
+  const kicker = `SURFACED  ·  ${fmt5(n.years)} ${n.years === 1 ? "YEAR" : "YEARS"} IN THE WATER`;
   const css = `
 .fob{animation:fob .8s ease-out both}
-.surface{animation:surface 1.2s ${EXPO5} .5s both}
+.surface{animation:surface 1.2s ${EXPO6} .5s both}
 .fade{animation:fade .9s ease-out both}
 .drift{animation-name:drift;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 .up{animation-name:up;animation-timing-function:cubic-bezier(.4,0,.8,.6);animation-iteration-count:infinite}
@@ -8650,7 +10124,7 @@ function surfaceSvg(profile, themeName, { signoff, postscript }) {
 @keyframes surface{from{transform:translateY(${bs + 10}px)}}
 @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,-5px)}}
 @keyframes up{0%{opacity:0;transform:translateY(${H - WL}px)}12%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translateY(0)}}
-${REDUCED5}`;
+${REDUCED6}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(`Back at the surface beside a diver-down buoy and a message in a bottle. ${signoff} ${postscript}`)}">
 <style>${css}</style>
 <defs>
@@ -8677,10 +10151,10 @@ ${REDUCED5}`;
   ${bubbles}
   ${loop("drift", { dur: 3.4, delay: 0.6, kx: 0.6, ky: 0.9 }, buoy)}
   ${loop("drift", { dur: 4.4, delay: 1.8, kx: 1.4, ky: 1.1, reverse: true }, bottle2)}
-  <text class="fade" style="animation-delay:.25s" x="${tx}" y="44" font-family="${MONO5}" font-size="11" letter-spacing="2.4" fill="${dark2 ? c2.muted : c2.muted}">${escapeXml(kicker)}</text>
+  <text class="fade" style="animation-delay:.25s" x="${tx}" y="44" font-family="${MONO6}" font-size="11" letter-spacing="2.4" fill="${dark2 ? c2.muted : c2.muted}">${escapeXml(kicker)}</text>
   <g clip-path="url(#air)"><text class="surface" x="${tx}" y="${WL - 18}" textLength="${bw}" lengthAdjust="spacingAndGlyphs" font-family="${SERIF3}" font-size="${bs}" fill="${dark2 ? c2.fg : "#05324a"}">${escapeXml(big)}</text></g>
-  ${ps ? `<text class="fade" style="animation-delay:1.3s" x="${tx}" y="${WL + 50}" font-family="${SERIF3}" font-style="italic" font-size="18" fill="${dark2 ? c2.fg : "#05324a"}" fill-opacity=".9">${escapeXml(trunc3(ps, 64))}</text>` : ""}
-  <text class="fade" style="animation-delay:1.6s" x="${tx}" y="${WL + 92}" font-family="${MONO5}" font-size="10.5" letter-spacing="2" fill="${dark2 ? c2.muted : "#05324a"}" fill-opacity="${dark2 ? 1 : 0.75}">@${escapeXml(profile.login.toUpperCase())}  ·  ${fmt4(n.depth)} M  ·  ${n.zone.name.toUpperCase()} ZONE</text>
+  ${ps ? `<text class="fade" style="animation-delay:1.3s" x="${tx}" y="${WL + 50}" font-family="${SERIF3}" font-style="italic" font-size="18" fill="${dark2 ? c2.fg : "#05324a"}" fill-opacity=".9">${escapeXml(trunc4(ps, 64))}</text>` : ""}
+  <text class="fade" style="animation-delay:1.6s" x="${tx}" y="${WL + 92}" font-family="${MONO6}" font-size="10.5" letter-spacing="2" fill="${dark2 ? c2.muted : "#05324a"}" fill-opacity="${dark2 ? 1 : 0.75}">@${escapeXml(profile.login.toUpperCase())}  ·  ${fmt5(n.depth)} M  ·  ${n.zone.name.toUpperCase()} ZONE</text>
   <rect class="fob" width="${W6}" height="${H}" fill="${dark2 ? c2.sky[0] : c2.sky[1]}" opacity="0"/>
 </g>
 <rect x="0.5" y="0.5" width="${W6 - 1}" height="${H - 1}" rx="14" fill="none" stroke="${c2.fg}" stroke-opacity=".1"/>
@@ -8688,7 +10162,7 @@ ${REDUCED5}`;
 }
 
 // src/templates/fathom/index.js
-var ASSETS6 = {
+var ASSETS7 = {
   heroDark: "assets/fathom-hero-dark.svg",
   heroLight: "assets/fathom-hero-light.svg",
   logDark: "assets/fathom-log-dark.svg",
@@ -8696,31 +10170,31 @@ var ASSETS6 = {
   endDark: "assets/fathom-end-dark.svg",
   endLight: "assets/fathom-end-light.svg"
 };
-var DEFAULT_SIGNOFF8 = "Thanks for diving in.";
+var DEFAULT_SIGNOFF9 = "Thanks for diving in.";
 var DEFAULT_POSTSCRIPT2 = "The water’s fine. Come say hi.";
-var html5 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-function picture5(dark2, light2, alt) {
+var html6 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function picture6(dark2, light2, alt) {
   return [
     '<p align="center">',
     "<picture>",
     `  <source media="(prefers-color-scheme: dark)" srcset="./${dark2}">`,
-    `  <img alt="${html5(alt)}" src="./${light2}" width="100%">`,
+    `  <img alt="${html6(alt)}" src="./${light2}" width="100%">`,
     "</picture>",
     "</p>"
   ].join("\n");
 }
-function options9(p) {
+function options10(p) {
   const o = p.templateData?.fathom || {};
   return {
     site: o.site?.trim() || defaultSite(p),
-    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF8,
+    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF9,
     postscript: o.postscript?.trim() || DEFAULT_POSTSCRIPT2
   };
 }
-function render9(p) {
+function render10(p) {
   const contact = renderLinks(p);
   const wall = renderSponsorWall(p);
-  const opts = options9(p);
+  const opts = options10(p);
   const name = p.name || p.login;
   const n = fathomNumbers(p);
   const featured = p.featured.map((r3) => p.repos.find((x) => x.name === r3)).filter(Boolean);
@@ -8729,13 +10203,13 @@ function render9(p) {
   const zone = n.zone.name.toLowerCase();
   const day = (iso2) => (/* @__PURE__ */ new Date(`${iso2}T00:00:00Z`)).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
   const out = [
-    picture5(
-      ASSETS6.heroDark,
-      ASSETS6.heroLight,
+    picture6(
+      ASSETS7.heroDark,
+      ASSETS7.heroLight,
       `${name}: ${(p.headline || "GitHub profile").replace(/[.!?\s]+$/, "")}. Cinematic title card: the camera descends onto a reef grown from the last 52 weeks of contributions,${featured.length ? " fish named after featured repositories swim past," : ""} and a depth gauge settles at ${fmt7(n.depth)} metres, the ${zone} zone.`
     ),
     "",
-    `<p align="center"><b>${html5(name)}</b>${p.headline ? ` · ${html5(p.headline)}` : ""}</p>`,
+    `<p align="center"><b>${html6(name)}</b>${p.headline ? ` · ${html6(p.headline)}` : ""}</p>`,
     contact.html,
     ""
   ];
@@ -8745,9 +10219,9 @@ function render9(p) {
   out.push(
     "#### Dive log",
     "",
-    picture5(
-      ASSETS6.logDark,
-      ASSETS6.logLight,
+    picture6(
+      ASSETS7.logDark,
+      ASSETS7.logLight,
       `The last 365 days as a dive: ${fmt7(n.depth)} metres down at one metre per contribution, reaching the ${zone} zone` + (crossed.length ? ` (${crossed.join(", ")})` : "") + `. ${fmt7(n.active)} active days, longest streak ${n.streak} days, longest break ${n.rest?.length || 0} days, ${fmt7(n.followers)} followers, ${fmt7(n.stars)} stars, ${n.years} ${n.years === 1 ? "year" : "years"} on GitHub.` + (langs.length ? ` Languages: ${langs.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : "")
     ),
     "",
@@ -8776,18 +10250,18 @@ function render9(p) {
     out.push("");
   }
   if (wall.html) out.push(wall.html, "");
-  out.push(picture5(ASSETS6.endDark, ASSETS6.endLight, `Back at the surface beside a diver-down buoy and a message in a bottle. ${opts.signoff} ${opts.postscript}`));
+  out.push(picture6(ASSETS7.endDark, ASSETS7.endLight, `Back at the surface beside a diver-down buoy and a message in a bottle. ${opts.signoff} ${opts.postscript}`));
   return {
     markdown: out.join("\n") + "\n",
     assets: {
       ...contact.assets,
       ...wall.assets,
-      [ASSETS6.heroDark]: heroSvg9(p, "dark", opts),
-      [ASSETS6.heroLight]: heroSvg9(p, "light", opts),
-      [ASSETS6.logDark]: logSvg(p, "dark", opts),
-      [ASSETS6.logLight]: logSvg(p, "light", opts),
-      [ASSETS6.endDark]: surfaceSvg(p, "dark", opts),
-      [ASSETS6.endLight]: surfaceSvg(p, "light", opts)
+      [ASSETS7.heroDark]: heroSvg10(p, "dark", opts),
+      [ASSETS7.heroLight]: heroSvg10(p, "light", opts),
+      [ASSETS7.logDark]: logSvg(p, "dark", opts),
+      [ASSETS7.logLight]: logSvg(p, "light", opts),
+      [ASSETS7.endDark]: surfaceSvg(p, "dark", opts),
+      [ASSETS7.endLight]: surfaceSvg(p, "light", opts)
     }
   };
 }
@@ -8797,7 +10271,7 @@ var fathom = {
   tagline: "The camera dives onto a living reef grown from your year, your repos swim past as fish, and a depth gauge sinks one metre per contribution.",
   animated: true,
   tags: ["Animated", "Cinematic", "Nature"],
-  hero: (p, theme) => heroSvg9(p, theme, options9(p)),
+  hero: (p, theme) => heroSvg10(p, theme, options10(p)),
   fields: [
     {
       key: "site",
@@ -8811,7 +10285,7 @@ var fathom = {
       label: "Closing line",
       help: "Rises out of the water on the end card.",
       maxLength: 32,
-      placeholder: () => DEFAULT_SIGNOFF8
+      placeholder: () => DEFAULT_SIGNOFF9
     },
     {
       key: "postscript",
@@ -8831,7 +10305,7 @@ var fathom = {
     },
     panel: {
       title: "The dive so far",
-      art: (p) => logSvg(p, "dark", options9(p)),
+      art: (p) => logSvg(p, "dark", options10(p)),
       alt: (p) => {
         const n = fathomNumbers(p);
         return `The last 365 days as a dive: ${n.depth.toLocaleString("en-US")} metres down at one metre per contribution, in the ${n.zone.name.toLowerCase()} zone. Longest streak ${n.streak} days.`;
@@ -8840,13 +10314,13 @@ var fathom = {
     fundsTitle: "Sightings you help protect",
     wall: { heading: "The dive crew", top: "Dive masters", regular: "Dive buddies", oneTime: "Snorkellers" },
     outro: "Nobody dives alone. Every sponsor is another tank of air.",
-    end: { art: (p) => surfaceSvg(p, "dark", options9(p)), alt: (p) => `Back at the surface beside a diver-down buoy. ${options9(p).signoff} ${options9(p).postscript}` }
+    end: { art: (p) => surfaceSvg(p, "dark", options10(p)), alt: (p) => `Back at the surface beside a diver-down buoy. ${options10(p).signoff} ${options10(p).postscript}` }
   },
-  render: render9
+  render: render10
 };
 
 // src/templates/intaglio/art.js
-var THEMES10 = {
+var THEMES11 = {
   light: {
     paper: "#f3eedf",
     ink: "#1c4433",
@@ -8958,8 +10432,8 @@ function ringText(candidates, circumference, size, spacing) {
   const fill = r2((circumference * 0.985 - text2.length * glyph) / text2.length);
   return { text: text2, spacing: Math.max(spacing, Math.min(fill, size * 1.2)) };
 }
-function heroSvg10(profile, themeName, opts) {
-  const c2 = THEMES10[themeName];
+function heroSvg11(profile, themeName, opts) {
+  const c2 = THEMES11[themeName];
   const W6 = 1200;
   const H = 600;
   const n = proNumbers(profile);
@@ -9074,7 +10548,7 @@ ${sl.svg}
 </svg>`;
 }
 function couponsSvg(profile, themeName) {
-  const c2 = THEMES10[themeName];
+  const c2 = THEMES11[themeName];
   const W6 = 1200;
   const H = 500;
   const n = proNumbers(profile);
@@ -9127,7 +10601,7 @@ ${months.length ? coupons : ""}
 </svg>`;
 }
 function counterfoilSvg(profile, themeName, opts) {
-  const c2 = THEMES10[themeName];
+  const c2 = THEMES11[themeName];
   const W6 = 1200;
   const H = 220;
   const n = proNumbers(profile);
@@ -9173,7 +10647,7 @@ ${sl.svg}
 }
 
 // src/templates/intaglio/index.js
-var ASSETS7 = {
+var ASSETS8 = {
   heroDark: "assets/intaglio-certificate-dark.svg",
   heroLight: "assets/intaglio-certificate-light.svg",
   couponsDark: "assets/intaglio-coupons-dark.svg",
@@ -9182,14 +10656,14 @@ var ASSETS7 = {
   endLight: "assets/intaglio-counterfoil-light.svg"
 };
 var DEFAULT_HEADING = "Certificate of Standing";
-var DEFAULT_SIGNOFF9 = "Redeemable for one good conversation";
-function options10(p) {
+var DEFAULT_SIGNOFF10 = "Redeemable for one good conversation";
+function options11(p) {
   const o = p.templateData?.intaglio || {};
   return {
     title: o.title?.trim() || "",
     organisation: o.organisation?.trim() || "",
     heading: o.heading?.trim() || DEFAULT_HEADING,
-    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF9
+    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF10
   };
 }
 var heroAlt5 = (p, opts) => {
@@ -9201,15 +10675,15 @@ var couponsAlt = (p) => {
   const n = proNumbers(p);
   return `The last twelve months as a sheet of bond coupons, contributions per month: ${n.months.map((m) => `${m.label} ${fmt2(m.total)}`).join(", ")}.${n.languages.length ? ` Denominations (languages): ${languageText(n.languages)}.` : ""}`;
 };
-function render10(p) {
+function render11(p) {
   const contact = renderLinks(p);
   const wall = renderSponsorWall(p);
-  const opts = options10(p);
+  const opts = options11(p);
   const name = p.name || p.login;
   const role = roleLine(opts.title, opts.organisation);
   const featured = featuredRepos(p);
   const out = [
-    picture2(ASSETS7.heroDark, ASSETS7.heroLight, heroAlt5(p, opts)),
+    picture2(ASSETS8.heroDark, ASSETS8.heroLight, heroAlt5(p, opts)),
     "",
     `<p align="center"><b>${html2(name)}</b>${role ? `<br><i>${html2(role)}</i>` : ""}${p.headline ? `<br>${html2(p.headline)}` : ""}</p>`,
     contact.html,
@@ -9220,7 +10694,7 @@ function render10(p) {
   out.push(
     "#### Schedule of coupons",
     "",
-    picture2(ASSETS7.couponsDark, ASSETS7.couponsLight, couponsAlt(p)),
+    picture2(ASSETS8.couponsDark, ASSETS8.couponsLight, couponsAlt(p)),
     "",
     "<details>",
     "<summary><sub>Reading the certificate</sub></summary>",
@@ -9237,18 +10711,18 @@ function render10(p) {
   );
   if (featured.length) out.push("#### Holdings", "", ...repoList(featured), "");
   if (wall.html) out.push(wall.html, "");
-  out.push(picture2(ASSETS7.endDark, ASSETS7.endLight, `Counterfoil No. ${serialNumber(p)}. ${opts.signoff}. Sealed by ${name}.`));
+  out.push(picture2(ASSETS8.endDark, ASSETS8.endLight, `Counterfoil No. ${serialNumber(p)}. ${opts.signoff}. Sealed by ${name}.`));
   return {
     markdown: out.join("\n") + "\n",
     assets: {
       ...contact.assets,
       ...wall.assets,
-      [ASSETS7.heroDark]: heroSvg10(p, "dark", opts),
-      [ASSETS7.heroLight]: heroSvg10(p, "light", opts),
-      [ASSETS7.couponsDark]: couponsSvg(p, "dark"),
-      [ASSETS7.couponsLight]: couponsSvg(p, "light"),
-      [ASSETS7.endDark]: counterfoilSvg(p, "dark", opts),
-      [ASSETS7.endLight]: counterfoilSvg(p, "light", opts)
+      [ASSETS8.heroDark]: heroSvg11(p, "dark", opts),
+      [ASSETS8.heroLight]: heroSvg11(p, "light", opts),
+      [ASSETS8.couponsDark]: couponsSvg(p, "dark"),
+      [ASSETS8.couponsLight]: couponsSvg(p, "light"),
+      [ASSETS8.endDark]: counterfoilSvg(p, "dark", opts),
+      [ASSETS8.endLight]: counterfoilSvg(p, "light", opts)
     }
   };
 }
@@ -9258,32 +10732,32 @@ var intaglio = {
   tagline: "An engraved certificate in the manner of a banknote: a guilloché medallion spun from your year, your name in hatched capitals, and a seal that stamps down.",
   animated: true,
   tags: ["Animated", "Professional", "Engraved"],
-  hero: (p, theme) => heroSvg10(p, theme, options10(p)),
+  hero: (p, theme) => heroSvg11(p, theme, options11(p)),
   fields: [
     { key: "title", label: "Title", help: "Set in italics under your name on the certificate.", maxLength: 40, placeholder: () => "Managing Partner" },
     { key: "organisation", label: "Organisation", help: "Shown after your title.", maxLength: 40, placeholder: () => "Company or firm" },
     { key: "heading", label: "Certificate title", help: "Engraved across the top.", maxLength: 32, placeholder: () => DEFAULT_HEADING },
-    { key: "signoff", label: "Counterfoil line", help: "Engraved in capitals on the counterfoil at the end.", maxLength: 44, placeholder: () => DEFAULT_SIGNOFF9 }
+    { key: "signoff", label: "Counterfoil line", help: "Engraved in capitals on the counterfoil at the end.", maxLength: 44, placeholder: () => DEFAULT_SIGNOFF10 }
   ],
   sponsorPage: {
     defaults: { heading: "Certificate of Patronage", signoff: "With gratitude to every patron" },
     pitchLabel: "Statement to patrons.",
     nowLabel: "Current undertaking.",
-    role: (p) => roleLine(options10(p).title, options10(p).organisation),
-    heroAlt: (p) => heroAlt5(p, options10(p)),
+    role: (p) => roleLine(options11(p).title, options11(p).organisation),
+    heroAlt: (p) => heroAlt5(p, options11(p)),
     panel: { title: "Schedule of coupons", art: (p) => couponsSvg(p, "dark"), alt: couponsAlt },
     fundsTitle: "Holdings your patronage underwrites",
     wall: { heading: "Register of patrons", top: "Founding patrons", regular: "Patrons", oneTime: "Benefactors" },
     outro: "Every patron is entered in the register. Thank you for underwriting the work.",
-    end: { art: (p) => counterfoilSvg(p, "dark", options10(p)), alt: (p) => `Counterfoil No. ${serialNumber(p)}. ${options10(p).signoff}.` }
+    end: { art: (p) => counterfoilSvg(p, "dark", options11(p)), alt: (p) => `Counterfoil No. ${serialNumber(p)}. ${options11(p).signoff}.` }
   },
-  render: render10
+  render: render11
 };
 
 // src/templates/islet/art.js
 var W3 = 1200;
 var EASE3 = "cubic-bezier(.16,1,.3,1)";
-var THEMES11 = {
+var THEMES12 = {
   light: {
     sea: ["#74d3de", "#45adcb"],
     shallow: "#a5e8e4",
@@ -9467,8 +10941,8 @@ function sites(isl, count, I) {
   return spots;
 }
 var TILE = 17;
-function heroSvg11(p, theme, o) {
-  const c2 = THEMES11[theme];
+function heroSvg12(p, theme, o) {
+  const c2 = THEMES12[theme];
   const night = theme === "dark";
   const H = 680;
   const n = proNumbers(p);
@@ -9580,7 +11054,7 @@ var heroAlt6 = (p) => {
   return `An isometric island for ${p.name || p.login}, made of ${n.days.length} tiles, one per day of the last year: ${fmt2(n.total)} contributions on ${fmt2(n.active)} active days.${n.best ? ` The summit is the best day, ${fmt2(n.best.count)} on ${formatDate(n.best.date)}.` : ""}${repos.length ? ` Buildings stand for ${repos.map((r3) => r3.name).join(", ")}.` : ""}`;
 };
 function panelSvg3(p, theme) {
-  const c2 = THEMES11[theme];
+  const c2 = THEMES12[theme];
   const night = theme === "dark";
   const H = 460;
   const n = proNumbers(p);
@@ -9620,8 +11094,8 @@ var panelAlt3 = (p) => {
   const n = proNumbers(p);
   return `Contributions by month: ${n.months.map((m) => `${m.label} ${fmt2(m.total)}`).join(", ")}.${n.languages.length ? ` Languages: ${n.languages.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : ""}`;
 };
-function endSvg3(p, theme, o) {
-  const c2 = THEMES11[theme];
+function endSvg4(p, theme, o) {
+  const c2 = THEMES12[theme];
   const night = theme === "dark";
   const H = 260;
   const rand = seededRandom(`islet-end:${p.login}`);
@@ -9642,16 +11116,16 @@ function endSvg3(p, theme, o) {
 }
 
 // src/templates/islet/index.js
-var DEFAULT_SIGNOFF10 = "Fair winds. Come back soon.";
-var options11 = (p) => ({ signoff: p.templateData?.islet?.signoff?.trim() || DEFAULT_SIGNOFF10 });
-function render11(p) {
-  const o = options11(p);
+var DEFAULT_SIGNOFF11 = "Fair winds. Come back soon.";
+var options12 = (p) => ({ signoff: p.templateData?.islet?.signoff?.trim() || DEFAULT_SIGNOFF11 });
+function render12(p) {
+  const o = options12(p);
   return composeReadme(p, {
     id: "islet",
     name: "Islet",
-    hero: { draw: (t3) => heroSvg11(p, t3, o), alt: heroAlt6(p) },
+    hero: { draw: (t3) => heroSvg12(p, t3, o), alt: heroAlt6(p) },
     panel: { draw: (t3) => panelSvg3(p, t3), alt: panelAlt3(p) },
-    end: { draw: (t3) => endSvg3(p, t3, o), alt: `A sailing boat leaving a small lighthouse island. ${o.signoff}` },
+    end: { draw: (t3) => endSvg4(p, t3, o), alt: `A sailing boat leaving a small lighthouse island. ${o.signoff}` },
     now: "Building now",
     panelTitle: "Survey of the island",
     workTitle: "Landmarks",
@@ -9667,8 +11141,8 @@ var islet = {
   tagline: "Your year as a tiny isometric island: a tile for every day, your best days as the peaks, and your projects as its buildings.",
   animated: true,
   tags: ["Animated", "Isometric", "Cozy", "Data art"],
-  hero: (p, theme) => heroSvg11(p, theme, options11(p)),
-  fields: [{ key: "signoff", label: "Closing line", maxLength: 48, placeholder: () => DEFAULT_SIGNOFF10 }],
+  hero: (p, theme) => heroSvg12(p, theme, options12(p)),
+  fields: [{ key: "signoff", label: "Closing line", maxLength: 48, placeholder: () => DEFAULT_SIGNOFF11 }],
   sponsorPage: {
     defaults: { signoff: "Thank you for keeping the light on." },
     pitchLabel: "Why sponsor.",
@@ -9678,15 +11152,15 @@ var islet = {
     fundsTitle: "Landmarks your sponsorship keeps standing",
     wall: { heading: "Islanders", top: "Lighthouse keepers", regular: "Residents", oneTime: "Visitors" },
     outro: "Every sponsor adds ground to stand on.",
-    end: { art: (p) => endSvg3(p, "dark", options11(p)), alt: (p) => options11(p).signoff }
+    end: { art: (p) => endSvg4(p, "dark", options12(p)), alt: (p) => options12(p).signoff }
   },
-  render: render11
+  render: render12
 };
 
 // src/templates/liftoff/art.js
 var EASE4 = "cubic-bezier(.16,1,.3,1)";
 var W4 = 1200;
-var THEMES12 = {
+var THEMES13 = {
   dark: {
     sky: [["0", "#04060f"], [".45", "#0b1430"], [".74", "#27264f"], [".9", "#7a3b4c"], ["1", "#e07a3f"]],
     water: [["0", "#8a4436"], [".12", "#33284a"], [".5", "#0d1531"], ["1", "#050812"]],
@@ -9802,8 +11276,8 @@ var DEFS = (c2, horizon, H, arc) => `
 <radialGradient id="burst"><stop offset="0" stop-color="${c2.core}"/><stop offset=".12" stop-color="${c2.edge}" stop-opacity=".95"/><stop offset=".4" stop-color="${c2.halo}" stop-opacity=".4"/><stop offset="1" stop-color="${c2.halo}" stop-opacity="0"/></radialGradient>
 <mask id="draw" maskUnits="userSpaceOnUse" x="0" y="-40" width="${W4}" height="${H + 40}"><path class="fly" d="${arc}" pathLength="1" stroke-dasharray="1 1" stroke="#fff" stroke-width="170" fill="none"/></mask>
 <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c2.sky[0][1]}" stop-opacity=".62"/><stop offset=".62" stop-color="${c2.sky[0][1]}" stop-opacity="0"/></linearGradient>`;
-function heroSvg12(project, theme, o) {
-  const c2 = THEMES12[theme];
+function heroSvg13(project, theme, o) {
+  const c2 = THEMES13[theme];
   const H = 660;
   const horizon = 492;
   const padX = 748;
@@ -9877,7 +11351,7 @@ function nameLines2(name) {
   return best ? [name.slice(0, best), name.slice(best)] : [name];
 }
 function planSvg(project, theme) {
-  const c2 = THEMES12[theme];
+  const c2 = THEMES13[theme];
   const steps = project.steps;
   const cmds = commandLines(project.sections.installation);
   const lines = cmds.slice(0, 6);
@@ -9922,7 +11396,7 @@ var MARKS2 = [
   '<path d="M-20 8a20 20 0 0 1 40 0M-12 8a12 12 0 0 1 24 0M-4 8a4 4 0 0 1 8 0M-22 16H22"/>'
 ];
 function payloadSvg(project, items, theme) {
-  const c2 = THEMES12[theme];
+  const c2 = THEMES13[theme];
   const shown = items.slice(0, 8);
   const cols = shown.length === 1 ? 1 : 2;
   const rows = Math.ceil(shown.length / cols);
@@ -9945,7 +11419,7 @@ function payloadSvg(project, items, theme) {
 }
 var payloadAlt = (items) => `Features on cards: ${items.slice(0, 8).map((i) => i.name).join(", ")}.`;
 function orbitSvg(project, theme, o) {
-  const c2 = THEMES12[theme];
+  const c2 = THEMES13[theme];
   const H = 280;
   const dark2 = theme === "dark";
   const rand = seededRandom(`orbit:${project.name}`);
@@ -9969,22 +11443,22 @@ ${dark2 ? `<path d="${lights2}" fill="#ffd08a" fill-opacity=".85"/>` : ""}
 }
 
 // src/templates/liftoff/index.js
-var DEFAULT_SIGNOFF11 = "Now go build something.";
+var DEFAULT_SIGNOFF12 = "Now go build something.";
 var ORDER = ["overview", "installation", "usage", "features", "preview", "technologies", "structure", "contributing", "license"];
 var file2 = (slot, theme) => `assets/liftoff-${slot}-${theme}.svg`;
 var firstCommand = (project) => commandLines(project.sections.installation)[0] || `git clone ${project.url}.git`;
-function options12(project) {
+function options13(project) {
   const o = project.options;
   return {
     command: o.command?.trim() || firstCommand(project),
     worksWith: String(o.worksWith || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 6),
-    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF11
+    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF12
   };
 }
 var anchor2 = (title2) => title2.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");
-function render12(profile) {
+function render13(profile) {
   const project = projectFor(profile);
-  const o = options12(project);
+  const o = options13(project);
   const assets = {};
   const panel = (slot, draw, alt) => {
     for (const theme of ["dark", "light"]) assets[file2(slot, theme)] = draw(theme);
@@ -9992,7 +11466,7 @@ function render12(profile) {
   };
   const text2 = (key) => project.sections[key].trim();
   const shown = ORDER.map((key) => PROJECT_SECTIONS.find((s) => s.key === key)).filter((s) => text2(s.key));
-  const out = [OWN_MARK, panel("hero", (t3) => heroSvg12(project, t3, o), heroAlt7(project, o)), ""];
+  const out = [OWN_MARK, panel("hero", (t3) => heroSvg13(project, t3, o), heroAlt7(project, o)), ""];
   out.push(`<p align="center"><b>${html2(project.name)}</b>${project.tagline ? ` · ${html2(project.tagline)}` : ""}${/^https?:\/\//i.test(project.homepage) ? `<br><a href="${html2(project.homepage)}">${html2(project.homepage.replace(/^https?:\/\/|\/$/gi, ""))}</a>` : ""}${o.worksWith.length ? `<br>Works with ${html2(o.worksWith.join(", "))}` : ""}</p>`, "");
   const fence = "`".repeat(Math.max(3, ...(o.command.match(/`+/g) || []).map((m) => m.length + 1)));
   out.push(`${fence}bash`, o.command, fence, "");
@@ -10023,1505 +11497,15 @@ var liftoff = {
   tags: ["Project README", "Animated", "Launch", "CLI", "AI tools"],
   hero: (profile, theme) => {
     const project = projectFor(profile);
-    return heroSvg12(project, theme, options12(project));
+    return heroSvg13(project, theme, options13(project));
   },
   fields: [
     { key: "tagline", label: "Tagline", maxLength: 160, placeholder: (p) => p.description || "One line about the project", help: "Empty uses the repo's description." },
     { key: "command", label: "First command", maxLength: 120, placeholder: firstCommand, help: "Shown in the header, and as text to copy under it. Empty uses the first command under Installation." },
     { key: "worksWith", label: "Works with", maxLength: 120, placeholder: () => "macOS, Linux, Windows", help: "Up to six platforms, editors or agents, separated by commas. Shown as text, with no logos." },
     { key: "steps", label: "Install steps", maxLength: 240, placeholder: (p) => p.steps.map((s) => `${s.title}: ${s.detail}`).join("; "), help: "For the flight plan, up to five: “Install: Get the package; Run: Start it”." },
-    { key: "signoff", label: "Closing line", maxLength: 44, placeholder: () => DEFAULT_SIGNOFF11 }
+    { key: "signoff", label: "Closing line", maxLength: 44, placeholder: () => DEFAULT_SIGNOFF12 }
   ],
-  render: render12
-};
-
-// src/templates/pacman/art.js
-var SANS4 = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
-var MONO6 = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
-var EXPO6 = "cubic-bezier(0.16, 1, 0.3, 1)";
-var REDUCED6 = "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }";
-var LOOPS4 = `@keyframes flip{0%,49.9%{opacity:1}50%,100%{opacity:0}}
-@keyframes chomp{50%{transform:rotate(0deg)}}`;
-var SEQ = `@keyframes fade{from{opacity:0}}
-@keyframes held{from{opacity:1}}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}}
-@keyframes grow{from{transform:scaleX(0)}}
-@keyframes crt{from{transform:scaleY(.004)}}
-@keyframes pop{from{transform:scale(0)}}
-@keyframes draw{from{stroke-dashoffset:1}}`;
-var THEMES13 = {
-  dark: {
-    bg: "#05060f",
-    vignette: "#000000",
-    vignetteOp: 0.6,
-    scan: "#ffffff",
-    scanOp: 0.03,
-    line: "#ffffff",
-    lineOp: 0.08,
-    fg: "#eef0ff",
-    muted: "#8a90bd",
-    faint: "#30355c",
-    wall: ["#4566ff", "#2b3dff"],
-    wallGlow: "#2f4dff",
-    wallGlowOp: 0.2,
-    name: ["#8fe9ff", "#4f86ff", "#8a5cff"],
-    nameGlow: "#4d74ff",
-    nameGlowOp: 0.22,
-    door: "#ffb8de",
-    pellet: "#ffcfb5",
-    levels: [0.3, 0.55, 0.72, 0.88, 1],
-    chomper: "#ffe53b",
-    chomperEdge: "none",
-    ghosts: ["#ff4d4d", "#ff7ad9", "#35e3ff", "#ffa53b"],
-    ghostEdge: "none",
-    fright: "#2f3dff",
-    frightFace: "#ffd9c7",
-    eye: "#ffffff",
-    pupil: "#1c2bd9",
-    ready: "#ffe53b",
-    popup: "#35e3ff",
-    rows: ["#ff4d4d", "#ffa53b", "#ffe53b", "#7dff6a", "#35e3ff", "#7a8cff", "#ff7ad9"]
-  },
-  light: {
-    bg: "#f5f3ec",
-    vignette: "#d9d3c2",
-    vignetteOp: 0.55,
-    scan: "#000000",
-    scanOp: 0.025,
-    line: "#000000",
-    lineOp: 0.1,
-    fg: "#141833",
-    muted: "#5d6386",
-    faint: "#cbc7ba",
-    wall: ["#2747e0", "#1b30c2"],
-    wallGlow: "#2747e0",
-    wallGlowOp: 0.08,
-    name: ["#0a89c9", "#1f3fd6", "#6a35d0"],
-    nameGlow: "#1f3fd6",
-    nameGlowOp: 0.08,
-    door: "#d9539a",
-    pellet: "#c4572c",
-    levels: [0.3, 0.5, 0.68, 0.84, 1],
-    chomper: "#ffc61a",
-    chomperEdge: "#6e4a00",
-    ghosts: ["#e8364a", "#dc4fa0", "#0aa3c6", "#ef8a1a"],
-    ghostEdge: "#141833",
-    fright: "#2438d6",
-    frightFace: "#ffe9de",
-    eye: "#ffffff",
-    pupil: "#1c2bd9",
-    ready: "#b07a00",
-    popup: "#0a86a8",
-    rows: ["#d92d40", "#d9741a", "#a88400", "#2f9a2a", "#0a8fb0", "#3a4fd6", "#c2408a"]
-  }
-};
-var MONTHS4 = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-var r17 = (n) => Math.round(n * 10) / 10;
-var r23 = (n) => Math.round(n * 100) / 100;
-var fmt5 = (n) => Number(n || 0).toLocaleString("en-US");
-var trunc4 = (s, n) => {
-  const str = String(s ?? "");
-  return str.length > n ? `${str.slice(0, Math.max(1, n - 1)).trimEnd()}…` : str;
-};
-var short3 = (v) => v >= 1e4 ? `${Math.round(v / 1e3)}K` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}K` : String(v);
-var dayMonth3 = (iso2) => iso2 ? `${Number(iso2.slice(8, 10))} ${MONTHS4[Number(iso2.slice(5, 7)) - 1]}` : "";
-var secs = (t3) => `${r23(t3)}s`;
-var pth3 = (strings, ...vals) => strings.reduce((s, str, i) => s + str + (i < vals.length ? typeof vals[i] === "number" ? r17(vals[i]) : vals[i] : ""), "");
-function balance4(text2, maxChars) {
-  const t3 = String(text2 || "").trim().replace(/\s+/g, " ");
-  if (t3.length <= maxChars) return t3 ? [t3] : [];
-  let cut3 = -1;
-  for (let i = 0; i < t3.length; i++) {
-    if (t3[i] === " " && (cut3 < 0 || Math.abs(i - t3.length / 2) < Math.abs(cut3 - t3.length / 2))) cut3 = i;
-  }
-  return cut3 < 0 ? [trunc4(t3, maxChars)] : [trunc4(t3.slice(0, cut3), maxChars), trunc4(t3.slice(cut3 + 1), maxChars)];
-}
-var PIXEL = {
-  " ": "..... ..... ..... ..... ..... ..... .....",
-  A: ".###. #...# #...# ##### #...# #...# #...#",
-  B: "####. #...# #...# ####. #...# #...# ####.",
-  C: ".###. #...# #.... #.... #.... #...# .###.",
-  D: "###.. #..#. #...# #...# #...# #..#. ###..",
-  E: "##### #.... #.... ####. #.... #.... #####",
-  F: "##### #.... #.... ####. #.... #.... #....",
-  G: ".###. #...# #.... #.### #...# #...# .####",
-  H: "#...# #...# #...# ##### #...# #...# #...#",
-  I: ".###. ..#.. ..#.. ..#.. ..#.. ..#.. .###.",
-  J: "..### ...#. ...#. ...#. ...#. #..#. .##..",
-  K: "#...# #..#. #.#.. ##... #.#.. #..#. #...#",
-  L: "#.... #.... #.... #.... #.... #.... #####",
-  M: "#...# ##.## #.#.# #.#.# #...# #...# #...#",
-  N: "#...# #...# ##..# #.#.# #..## #...# #...#",
-  O: ".###. #...# #...# #...# #...# #...# .###.",
-  P: "####. #...# #...# ####. #.... #.... #....",
-  Q: ".###. #...# #...# #...# #.#.# #..#. .##.#",
-  R: "####. #...# #...# ####. #.#.. #..#. #...#",
-  S: ".#### #.... #.... .###. ....# ....# ####.",
-  T: "##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#..",
-  U: "#...# #...# #...# #...# #...# #...# .###.",
-  V: "#...# #...# #...# #...# #...# .#.#. ..#..",
-  W: "#...# #...# #...# #.#.# #.#.# #.#.# .#.#.",
-  X: "#...# #...# .#.#. ..#.. .#.#. #...# #...#",
-  Y: "#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..",
-  Z: "##### ....# ...#. ..#.. .#... #.... #####",
-  0: ".###. #...# #..## #.#.# ##..# #...# .###.",
-  1: "..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.",
-  2: ".###. #...# ....# ...#. ..#.. .#... #####",
-  3: "##### ...#. ..#.. ...#. ....# #...# .###.",
-  4: "...#. ..##. .#.#. #..#. ##### ...#. ...#.",
-  5: "##### #.... ####. ....# ....# #...# .###.",
-  6: "..##. .#... #.... ####. #...# #...# .###.",
-  7: "##### ....# ...#. ..#.. .#... .#... .#...",
-  8: ".###. #...# #...# .###. #...# #...# .###.",
-  9: ".###. #...# #...# .#### ....# ...#. .##..",
-  ".": "..... ..... ..... ..... ..... .##.. .##..",
-  ",": "..... ..... ..... ..... .##.. ..#.. .#...",
-  ":": "..... .##.. .##.. ..... .##.. .##.. .....",
-  ";": "..... .##.. .##.. ..... .##.. ..#.. .#...",
-  "!": "..#.. ..#.. ..#.. ..#.. ..#.. ..... ..#..",
-  "?": ".###. #...# ....# ...#. ..#.. ..... ..#..",
-  "-": "..... ..... ..... .###. ..... ..... .....",
-  _: "..... ..... ..... ..... ..... ..... #####",
-  "'": "..#.. ..#.. .#... ..... ..... ..... .....",
-  '"': ".#.#. .#.#. ..... ..... ..... ..... .....",
-  "/": "....# ....# ...#. ..#.. .#... #.... #....",
-  "|": "..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#..",
-  "·": "..... ..... ..... ..#.. ..... ..... .....",
-  "★": "..#.. ..#.. ##### .###. .#.#. #...# .....",
-  "+": "..... ..#.. ..#.. ##### ..#.. ..#.. .....",
-  "*": "..... #.#.# .###. ##### .###. #.#.# .....",
-  "=": "..... ..... ##### ..... ##### ..... .....",
-  "%": "##..# ##.#. ...#. ..#.. .#... .#.## #..##",
-  "#": ".#.#. ##### .#.#. .#.#. .#.#. ##### .#.#.",
-  "@": ".###. #...# #.### #.#.# #.##. #.... .####",
-  "&": ".##.. #..#. #.#.. .#... #.#.# #..#. .##.#",
-  "(": "...#. ..#.. .#... .#... .#... ..#.. ...#.",
-  ")": ".#... ..#.. ...#. ...#. ...#. ..#.. .#...",
-  "<": "...#. ..#.. .#... #.... .#... ..#.. ...#.",
-  ">": ".#... ..#.. ...#. ....# ...#. ..#.. .#...",
-  "×": "..... #...# .#.#. ..#.. .#.#. #...# ....."
-};
-var pixelSafe = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/\s+/g, " ");
-var pixelWidth = (s, px) => {
-  const len2 = [...pixelSafe(s)].length;
-  return len2 ? (len2 * 6 - 1) * px : 0;
-};
-function glyphPath(ch) {
-  return PIXEL[ch].split(" ").map((row, y) => {
-    let d = "";
-    for (let x = 0; x < 5; x++) {
-      if (row[x] !== "#") continue;
-      let e = x;
-      while (e < 5 && row[e] === "#") e++;
-      d += `M${x} ${y}h${e - x}v1h${x - e}z`;
-      x = e;
-    }
-    return d;
-  }).join("");
-}
-function pixelKit() {
-  const used = /* @__PURE__ */ new Set();
-  const id = (ch) => `px${ch.codePointAt(0).toString(16)}`;
-  const glyphs = (str) => [...str].map((ch, i) => {
-    if (ch === " ") return "";
-    used.add(ch);
-    return `<use xlink:href="#${id(ch)}" x="${i * 6}"/>`;
-  }).join("");
-  function text2(s, x, y, px, { anchor: anchor3 = "start", fill, attrs = "" } = {}) {
-    const str = pixelSafe(s);
-    if (!str.trim()) return "";
-    if (![...str].every((ch) => PIXEL[ch])) {
-      return `<text x="${r17(x)}" y="${r17(y)}" text-anchor="${anchor3}" font-family="${MONO6}" font-size="${r17(px * 8)}" font-weight="700" fill="${fill}"${attrs}>${escapeXml(String(s).toUpperCase())}</text>`;
-    }
-    const w = pixelWidth(str, px);
-    const x0 = anchor3 === "middle" ? x - w / 2 : anchor3 === "end" ? x - w : x;
-    return `<g transform="translate(${r23(x0)} ${r23(y - 7 * px)}) scale(${px})" fill="${fill}"${attrs}>${glyphs(str)}</g>`;
-  }
-  function strip() {
-    [..."0123456789"].forEach((ch) => used.add(ch));
-    return `<g id="dstrip">${Array.from({ length: 40 }, (_, i) => `<use xlink:href="#${id(String(i % 10))}" y="${i * 9}"/>`).join("")}</g><clipPath id="dclip"><rect x="-.5" y="-.5" width="6" height="8"/></clipPath>`;
-  }
-  const defs = () => [...used].map((ch) => `<path id="${id(ch)}" d="${glyphPath(ch)}"/>`).join("");
-  return { text: text2, strip, defs };
-}
-function pixelCounter(value, digits, x, baseline, px, fill, { anchor: anchor3 = "start", cls = "roll" } = {}) {
-  const str = String(Math.max(0, Math.round(value))).padStart(digits, "0");
-  const w = (str.length * 6 - 1) * px;
-  const x0 = anchor3 === "middle" ? x - w / 2 : anchor3 === "end" ? x - w : x;
-  return `<g transform="translate(${r23(x0)} ${r23(baseline - 7 * px)}) scale(${px})" fill="${fill}">${[...str].map((_, i) => {
-    const p = 10 ** (str.length - 1 - i);
-    let idx = Math.floor(value / p);
-    while (idx > 39) idx -= 10;
-    return `<g transform="translate(${i * 6} 0)" clip-path="url(#dclip)"><g class="${cls}" style="transform:translateY(${-idx * 9}px)"><use xlink:href="#dstrip"/></g></g>`;
-  }).join("")}</g>`;
-}
-var TUBE = {
-  A: [4, "M0 6V0H4V6M0 3.2H4"],
-  B: [4, "M3.2 3V0H0V6H4V3H0"],
-  C: [4, "M4 0H0V6H4"],
-  D: [4, "M0 0H2.6L4 1.6V4.4L2.6 6H0Z"],
-  E: [4, "M4 0H0V6H4M0 3H3"],
-  F: [4, "M4 0H0V6M0 3H3"],
-  G: [4, "M4 0H0V6H4V3.2H2"],
-  H: [4, "M0 0V6M4 0V6M0 3H4"],
-  I: [2, "M0 0H2M1 0V6M0 6H2"],
-  J: [4, "M1 0H4V6H0V4.4"],
-  K: [4, "M0 0V6M4 0L1.2 3H0M1.2 3L4 6"],
-  L: [4, "M0 0V6H4"],
-  M: [5, "M0 6V0L2.5 3.4L5 0V6"],
-  N: [4, "M0 6V0L4 6V0"],
-  O: [4, "M0 0H4V6H0Z"],
-  P: [4, "M0 6V0H4V3.2H0"],
-  Q: [4, "M0 0H4V6H0ZM2.6 4.6L4.4 6.4"],
-  R: [4, "M0 6V0H4V3.2H0M1.8 3.2L4 6"],
-  S: [4, "M4 0H0V3H4V6H0"],
-  T: [4, "M0 0H4M2 0V6"],
-  U: [4, "M0 0V6H4V0"],
-  V: [4, "M0 0V3.4L2 6L4 3.4V0"],
-  W: [5, "M0 0V6L2.5 2.6L5 6V0"],
-  X: [4, "M0 0L4 6M4 0L0 6"],
-  Y: [4, "M0 0L2 3L4 0M2 3V6"],
-  Z: [4, "M0 0H4L0 6H4"],
-  0: [4, "M0 0H4V6H0ZM1.2 4.4L2.8 1.6"],
-  1: [4, "M0.6 1.2L2 0V6M0.4 6H3.6"],
-  2: [4, "M0 0H4V3H0V6H4"],
-  3: [4, "M0 0H4V6H0M1 3H4"],
-  4: [4, "M0 0V3.6H4M3 0V6"],
-  5: [4, "M4 0H0V2.8H4V6H0"],
-  6: [4, "M4 0H0V6H4V3H0"],
-  7: [4, "M0 0H4L1.6 6"],
-  8: [4, "M0 0H4V6H0ZM0 3H4"],
-  9: [4, "M4 3H0V0H4V6H0"],
-  "-": [3, "M0.2 3H2.8"],
-  _: [3.4, "M0 6H3.4"],
-  ".": [0.8, "M0.4 5.9V6.1"],
-  ",": [0.8, "M0.6 5.6L0.2 7"],
-  "!": [0.8, "M0.4 0V3.8M0.4 5.9V6.1"],
-  "'": [0.8, "M0.4 0V1.6"],
-  " ": [2.4, ""]
-};
-var TUBE_GAP = 1.5;
-function tubePolys(d) {
-  const polys = [];
-  const tokens = d.match(/[MLHVZ]|-?[\d.]+/g) || [];
-  let cur = null;
-  let x = 0;
-  let y = 0;
-  for (let i = 0; i < tokens.length; i++) {
-    const t3 = tokens[i];
-    if (t3 === "M") {
-      x = Number(tokens[++i]);
-      y = Number(tokens[++i]);
-      cur = { pts: [[x, y]], closed: false };
-      polys.push(cur);
-    } else if (t3 === "L") {
-      x = Number(tokens[++i]);
-      y = Number(tokens[++i]);
-      cur.pts.push([x, y]);
-    } else if (t3 === "H") {
-      x = Number(tokens[++i]);
-      cur.pts.push([x, y]);
-    } else if (t3 === "V") {
-      y = Number(tokens[++i]);
-      cur.pts.push([x, y]);
-    } else if (t3 === "Z") cur.closed = true;
-  }
-  return polys;
-}
-function roundPoly(pts, r3, closed) {
-  if (pts.length < 2) return "";
-  if (pts.length === 2 && !closed) return pth3`M${pts[0][0]} ${pts[0][1]}L${pts[1][0]} ${pts[1][1]}`;
-  const corner = (a2, p, b) => {
-    const d1 = Math.hypot(p[0] - a2[0], p[1] - a2[1]) || 1;
-    const d2 = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1;
-    const k1 = Math.min(r3, d1 / 2) / d1;
-    const k2 = Math.min(r3, d2 / 2) / d2;
-    return { a: [p[0] + (a2[0] - p[0]) * k1, p[1] + (a2[1] - p[1]) * k1], p, b: [p[0] + (b[0] - p[0]) * k2, p[1] + (b[1] - p[1]) * k2] };
-  };
-  const seg = (k) => pth3`L${k.a[0]} ${k.a[1]}Q${k.p[0]} ${k.p[1]} ${k.b[0]} ${k.b[1]}`;
-  if (closed) {
-    const n = pts.length;
-    const ks = pts.map((p, i) => corner(pts[(i - 1 + n) % n], p, pts[(i + 1) % n]));
-    return pth3`M${ks[0].b[0]} ${ks[0].b[1]}` + ks.slice(1).map(seg).join("") + seg(ks[0]) + "Z";
-  }
-  let d = pth3`M${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 1; i < pts.length - 1; i++) d += seg(corner(pts[i - 1], pts[i], pts[i + 1]));
-  const e = pts[pts.length - 1];
-  return d + pth3`L${e[0]} ${e[1]}`;
-}
-var ACCENT = {
-  "́": "M-0.5 -0.9L0.7 -2.1",
-  // acute
-  "̀": "M0.5 -0.9L-0.7 -2.1",
-  // grave
-  "̂": "M-1.1 -0.9L0 -2L1.1 -0.9",
-  // circumflex
-  "̌": "M-1.1 -2L0 -0.9L1.1 -2",
-  // caron
-  "̃": "M-1.4 -1.1L-0.5 -1.9L0.5 -1.1L1.4 -1.9",
-  // tilde
-  "̈": "M-0.9 -1.5V-1.3M0.9 -1.5V-1.3",
-  // diaeresis
-  "̇": "M0 -1.5V-1.3",
-  // dot above
-  "̊": "M-0.6 -0.9H0.6V-2.1H-0.6Z",
-  // ring
-  "̧": "M0 6V7.1L-0.8 7.7"
-  // cedilla
-};
-var tubeClusters = (s) => String(s).toUpperCase().normalize("NFD").match(new RegExp("\\P{M}\\p{M}*", "gu")) || [];
-var canTube = (s) => tubeClusters(s).every((cl) => TUBE[cl[0]] && [...cl.slice(1)].every((mk) => ACCENT[mk]));
-var tubeAccented = (s) => tubeClusters(s).some((cl) => [...cl.slice(1)].some((mk) => mk !== "̧"));
-var tubeUnits = (s) => {
-  const cls = tubeClusters(s);
-  return cls.reduce((sum, cl) => sum + TUBE[cl[0]][0], 0) + TUBE_GAP * Math.max(0, cls.length - 1);
-};
-function tubeGlyphs(s, x, y, u) {
-  let cx = x;
-  return tubeClusters(s).map((cl) => {
-    const ch = cl[0];
-    const [w, d] = TUBE[ch];
-    const at3 = (ox) => (poly) => roundPoly(poly.pts.map(([px, py]) => [cx + (ox + px) * u, y + py * u]), u * (ch === "O" || ch === "0" ? 1.4 : 0.9), poly.closed);
-    const pathD = tubePolys(d).map(at3(0)).join("") + [...cl.slice(1)].map((mk) => tubePolys(ACCENT[mk]).map(at3(w / 2)).join("")).join("");
-    cx += (w + TUBE_GAP) * u;
-    return pathD;
-  }).filter(Boolean);
-}
-function pacNumbers(profile) {
-  const days = (profile.contributions?.days || []).slice(-365);
-  let streak = 0;
-  let run = 0;
-  let peak = -1;
-  days.forEach((d, i) => {
-    run = d.count > 0 ? run + 1 : 0;
-    streak = Math.max(streak, run);
-    if (d.count > 0 && (peak < 0 || d.count > days[peak].count)) peak = i;
-  });
-  const last = days.length ? (/* @__PURE__ */ new Date(`${days[days.length - 1].date}T00:00:00Z`)).getUTCDay() : 6;
-  const pad = 6 - last;
-  const grid2 = Array.from({ length: 53 }, () => Array(7).fill(null));
-  days.forEach((d, i) => {
-    const k = days.length - 1 - i + pad;
-    const week = 52 - Math.floor(k / 7);
-    if (week >= 0) grid2[week][6 - k % 7] = { ...d, index: i };
-  });
-  const counts = days.map((d) => d.count).filter((v) => v > 0).sort((a2, b) => a2 - b);
-  const q = (f) => counts[Math.min(counts.length - 1, Math.floor(f * counts.length))] || 0;
-  const cuts = [q(0.25), q(0.5), q(0.75)];
-  const level = (v) => v <= 0 ? 0 : v <= cuts[0] ? 1 : v <= cuts[1] ? 2 : v <= cuts[2] ? 3 : 4;
-  const power = [];
-  grid2.flatMap((week, w) => week.map((day, d) => day && day.count > 0 ? { w, d, ...day } : null).filter(Boolean)).sort((a2, b) => b.count - a2.count || b.index - a2.index).forEach((p) => {
-    if (power.length < 4 && power.every((o) => Math.abs(o.w - p.w) >= 4)) power.push(p);
-  });
-  const total = profile.contributions?.total ?? days.reduce((s, d) => s + d.count, 0);
-  const thisYear = (/* @__PURE__ */ new Date()).getFullYear();
-  return {
-    days,
-    grid: grid2,
-    level,
-    power,
-    total,
-    active: counts.length,
-    streak,
-    peak: peak >= 0 ? { index: peak, ...days[peak] } : null,
-    maxDay: peak >= 0 ? days[peak].count : 0,
-    years: Math.max(1, thisYear - (profile.joinedYear || thisYear)),
-    since: profile.joinedYear || thisYear,
-    stars: profile.totalStars ?? (profile.repos || []).reduce((s, r3) => s + (r3.stars || 0), 0),
-    followers: profile.followers || 0
-  };
-}
-var featuredRepos2 = (profile) => (profile.featured || []).map((r3) => (profile.repos || []).find((x) => x.name === r3)).filter(Boolean);
-var COLS = 53;
-var ROWS = 9;
-var MID = 26;
-var TUN = 4;
-var DOOR = [MID, 8];
-var PEN_Y = 9.12;
-var PEN_FLOOR = 9.8;
-var SLOTS = [23.6, 25.2, 26.8, 28.4];
-var START = [MID, 0];
-function neighbours(m, c2, r3) {
-  const out = [];
-  if (r3 > 0 && !m.V[c2][r3 - 1]) out.push([c2, r3 - 1, 0, -1, 0]);
-  if (c2 > 0 ? !m.H[c2 - 1][r3] : r3 === TUN) out.push(c2 > 0 ? [c2 - 1, r3, -1, 0, 0] : [COLS - 1, r3, -1, 0, 1]);
-  if (r3 < ROWS - 1 && !m.V[c2][r3]) out.push([c2, r3 + 1, 0, 1, 0]);
-  if (c2 < COLS - 1 ? !m.H[c2][r3] : r3 === TUN) out.push(c2 < COLS - 1 ? [c2 + 1, r3, 1, 0, 0] : [0, r3, 1, 0, 1]);
-  return out;
-}
-function bfs(m, c0, r0) {
-  const dist = new Int16Array(COLS * ROWS).fill(-1);
-  const prev = new Int16Array(COLS * ROWS).fill(-1);
-  const k0 = r0 * COLS + c0;
-  const queue = [k0];
-  dist[k0] = 0;
-  for (let h = 0; h < queue.length; h++) {
-    const k = queue[h];
-    const c2 = k % COLS;
-    const r3 = (k - c2) / COLS;
-    for (const [nc, nr] of neighbours(m, c2, r3)) {
-      const nk = nr * COLS + nc;
-      if (dist[nk] < 0) {
-        dist[nk] = dist[k] + 1;
-        prev[nk] = k;
-        queue.push(nk);
-      }
-    }
-  }
-  return {
-    dist: (c2, r3) => dist[r3 * COLS + c2],
-    path(c2, r3) {
-      const out = [];
-      let k = r3 * COLS + c2;
-      if (dist[k] < 0) return out;
-      while (k !== k0) {
-        out.unshift([k % COLS, Math.floor(k / COLS)]);
-        k = prev[k];
-      }
-      return out;
-    }
-  };
-}
-function buildMaze(seed) {
-  const rand = seededRandom(`pacman:maze:${seed}`);
-  const H = Array.from({ length: COLS - 1 }, () => Array(ROWS).fill(false));
-  const V = Array.from({ length: COLS }, () => Array(ROWS - 1).fill(false));
-  const m = { H, V };
-  const keep = ([k, c2, r3]) => k === "H" && (r3 === 8 && c2 >= 21 && c2 <= 30 || r3 === TUN && (c2 === 0 || c2 === COLS - 2) || r3 === 0 && c2 >= MID - 1 && c2 <= MID);
-  const total = (COLS - 1) * ROWS + COLS * (ROWS - 1);
-  let closed = 0;
-  const run = (i, j, dx, dy, len2) => {
-    const out = [];
-    let x = i;
-    let y = j;
-    for (let k = 0; k < len2; k++) {
-      if (dx) {
-        const ix = dx > 0 ? x : x - 1;
-        if (ix < 0 || ix > COLS - 1 || y < 1 || y > ROWS - 1) return null;
-        out.push(["V", ix, y - 1]);
-        x += dx;
-      } else {
-        const jy = dy > 0 ? y : y - 1;
-        if (x < 1 || x > COLS - 1 || jy < 0 || jy > ROWS - 1) return null;
-        out.push(["H", x - 1, jy]);
-        y += dy;
-      }
-    }
-    return { out, end: [x, y] };
-  };
-  const mirror = ([k, c2, r3]) => k === "V" ? ["V", COLS - 1 - c2, r3] : ["H", COLS - 2 - c2, r3];
-  const valid = () => {
-    for (let c2 = 0; c2 < COLS; c2++) for (let r3 = 0; r3 < ROWS; r3++) if (neighbours(m, c2, r3).length < 2) return false;
-    const b = bfs(m, START[0], START[1]);
-    for (let c2 = 0; c2 < COLS; c2++) for (let r3 = 0; r3 < ROWS; r3++) if (b.dist(c2, r3) < 0) return false;
-    return true;
-  };
-  for (let tries = 0; tries < 2600 && closed < total * 0.27; tries++) {
-    const i = Math.floor(rand() * (MID + 2));
-    const j = Math.floor(rand() * (ROWS + 1));
-    const horiz = rand() < 0.62;
-    const sign = rand() < 0.5 ? -1 : 1;
-    const a2 = horiz ? run(i, j, sign, 0, 1 + Math.floor(rand() * 4)) : run(i, j, 0, sign, 1 + Math.floor(rand() * 2));
-    if (!a2) continue;
-    let units = a2.out;
-    if (rand() < 0.32) {
-      const turn = rand() < 0.5 ? -1 : 1;
-      const b = horiz ? run(a2.end[0], a2.end[1], 0, turn, 1 + Math.floor(rand() * 2)) : run(a2.end[0], a2.end[1], turn, 0, 1 + Math.floor(rand() * 3));
-      if (b) units = units.concat(b.out);
-    }
-    units = units.concat(units.map(mirror));
-    if (units.some(keep)) continue;
-    const fresh = units.filter(([k, c2, r3]) => !m[k][c2][r3]);
-    if (!fresh.length) continue;
-    fresh.forEach(([k, c2, r3]) => m[k][c2][r3] = true);
-    if (valid()) closed += fresh.length;
-    else fresh.forEach(([k, c2, r3]) => m[k][c2][r3] = false);
-  }
-  return m;
-}
-var SPEED = { pac: 10, hunt: 11.5, ghost: 8.2, fright: 4, eyes: 24, pen: 5 };
-var CATCH = 0.62;
-var FREEZE = 0.45;
-var DT = 1 / 120;
-var CORNERS = [
-  [0, 0],
-  [COLS - 1, 0],
-  [0, ROWS - 1],
-  [COLS - 1, ROWS - 1]
-];
-var dirOf = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? dx > 0 ? "r" : "l" : dy < 0 ? "u" : "d";
-function playDemo(m, n, ghostCount, seed) {
-  const pellets = /* @__PURE__ */ new Set();
-  n.grid.forEach((week, w) => week.forEach((day, d) => day && pellets.add(`${w},${d + 1}`)));
-  const powerNodes = n.power.length ? n.power.map((p) => [p.w, p.d + 1]) : CORNERS;
-  const fromStart = bfs(m, START[0], START[1]);
-  const runOf = ([c2, r3]) => fromStart.dist(c2, r3);
-  const fit = (p) => Math.abs(Math.min(Math.max(runOf(p), 20), 34) - runOf(p));
-  const target = fit(powerNodes[0]) === 0 ? powerNodes[0] : [...powerNodes].sort((a2, b) => fit(a2) - fit(b) || runOf(a2) - runOf(b))[0];
-  const toPower = fromStart.path(target[0], target[1]);
-  const tPower = toPower.length / SPEED.pac;
-  let today = [COLS - 1, 7];
-  n.grid[52].forEach((day, d) => day && (today = [52, d + 1]));
-  const clampC = (c2) => Math.max(0, Math.min(COLS - 1, c2));
-  const order = [
-    [clampC(target[0] - 6), 0],
-    [clampC(target[0] + 6), ROWS - 1],
-    [clampC(target[0] + 6), 0],
-    [clampC(target[0] - 6), ROWS - 1]
-  ];
-  const gap = Math.max(0.15, Math.min(0.45, (tPower - 0.8) / 4));
-  const plans = [
-    { chase: [0], release: (i) => 0.1 + i * gap },
-    { chase: [], release: (i) => 0.1 + i * gap },
-    { chase: [], release: (i) => Math.max(0.2, tPower - 1.4) + i * 0.2 },
-    { chase: [], release: (i) => tPower + 0.1 + i * 0.35, late: true }
-  ];
-  for (const plan of plans) {
-    const out = simulate(m, { plan, toPower, today, pellets, ghostCount, order, seed });
-    if (out) return { ...out, target };
-  }
-  return null;
-}
-function simulate(m, { plan, toPower, today, pellets, ghostCount, order, seed }) {
-  const rand = seededRandom(`pacman:demo:${seed}`);
-  const eaten = /* @__PURE__ */ new Map();
-  const popups = [];
-  const sprite = (x, y, node) => ({ x, y, node, from: null, q: [], leg: null, path: [], wp: [{ t: 0, x, y }], dirs: [], looks: [], mode: "wait" });
-  const pac = sprite(START[0], START[1], START);
-  pac.mode = "go";
-  pac.path = toPower.slice();
-  pac.vis = [{ t: 0, v: 1 }];
-  const ghosts = Array.from({ length: ghostCount }, (_, i) => {
-    const g = sprite(SLOTS[i], PEN_Y, null);
-    g.i = i;
-    g.release = plan.release(i);
-    g.target = plan.chase.includes(i) ? "pac" : order[i % 4];
-    g.fright = false;
-    g.held = 0;
-    g.looks.push({ t: 0, v: "normal" });
-    g.dirs.push({ t: 0, v: "u" });
-    return g;
-  });
-  let t3 = 0;
-  let powerAt = null;
-  let freezeUntil = -1;
-  let doneAt = null;
-  const face = (s, dx, dy, at3) => {
-    if (Math.abs(dx) + Math.abs(dy) < 1e-6) return;
-    const dir = dirOf(dx, dy);
-    if (!s.dirs.length || s.dirs[s.dirs.length - 1].v !== dir) s.dirs.push({ t: at3, v: dir });
-  };
-  const look = (g, v, at3) => {
-    if (!g.looks.length || g.looks[g.looks.length - 1].v !== v) g.looks.push({ t: at3, v });
-  };
-  const step = (s, nb) => {
-    if (!nb) return;
-    const [c2, r3, dx, , tunnel] = nb;
-    if (tunnel) {
-      const out = dx < 0 ? -2 : COLS + 1;
-      const back = dx < 0 ? COLS + 1 : -2;
-      s.q.push({ x: out, y: r3 }, { x: out, y: -20, jump: 1 }, { x: back, y: -20, jump: 1 }, { x: back, y: r3, jump: 1 });
-    }
-    s.q.push({ x: c2, y: r3, node: [c2, r3] });
-  };
-  const toward = (s, [c2, r3]) => neighbours(m, s.node[0], s.node[1]).find(([a2, b]) => a2 === c2 && b === r3);
-  const nextNode = (s) => s.q.find((p) => p.node)?.node || s.node;
-  const prey = () => ghosts.filter((g) => g.fright && (g.mode === "roam" || g.mode === "exit" || g.mode === "wait" && Number.isFinite(g.release)));
-  function decidePac(at3) {
-    const key = `${pac.node[0]},${pac.node[1]}`;
-    if (pellets.has(key) && !eaten.has(key)) eaten.set(key, Math.max(0, at3 - 0.03));
-    if (pac.mode === "go") {
-      if (pac.path.length) return step(pac, toward(pac, pac.path.shift()));
-      powerUp(at3);
-    }
-    if (pac.mode === "home") {
-      if (pac.path.length) return step(pac, toward(pac, pac.path.shift()));
-      pac.mode = "done";
-      doneAt = at3;
-      return;
-    }
-    if (pac.mode !== "hunt") return;
-    const left = prey();
-    if (!left.length) {
-      pac.mode = "done";
-      doneAt = at3;
-      ghosts.forEach((g) => {
-        if (g.fright) {
-          g.fright = false;
-          look(g, "normal", at3);
-        }
-      });
-      return;
-    }
-    const b = bfs(m, pac.node[0], pac.node[1]);
-    let best = null;
-    left.forEach((g) => {
-      const [c2, r3] = g.mode === "roam" ? nextNode(g) : DOOR;
-      const d = b.dist(c2, r3);
-      if (d >= 0 && (!best || d < best.d)) best = { d, c: c2, r: r3, g };
-    });
-    if (!best) return;
-    if (best.d === 0) {
-      const opts = neighbours(m, pac.node[0], pac.node[1]);
-      const dist = (o) => Math.hypot(o[0] - best.g.x, o[1] - best.g.y);
-      return step(pac, opts.reduce((a2, o) => dist(o) < dist(a2) ? o : a2, opts[0]));
-    }
-    step(pac, toward(pac, b.path(best.c, best.r)[0]));
-  }
-  function decideGhost(g) {
-    if (g.mode === "exit") g.mode = "roam";
-    const opts = neighbours(m, g.node[0], g.node[1]);
-    const ahead = opts.filter(([c2, r3]) => !g.from || c2 !== g.from[0] || r3 !== g.from[1]);
-    const choices2 = ahead.length ? ahead : opts;
-    let pick3;
-    if (g.fright) {
-      pick3 = choices2[Math.floor(rand() * choices2.length)];
-    } else {
-      const [tx, ty] = g.target === "pac" ? pac.node : g.target;
-      const near = (o) => Math.hypot(o[0] - tx, o[1] - ty);
-      pick3 = choices2.reduce((a2, o) => near(o) < near(a2) ? o : a2, choices2[0]);
-    }
-    step(g, pick3);
-  }
-  function decideEyes(g) {
-    if (g.node[0] === DOOR[0] && g.node[1] === DOOR[1]) {
-      g.q.push({ x: DOOR[0], y: PEN_Y }, { x: SLOTS[g.i], y: PEN_Y, home: 1 });
-      return;
-    }
-    if (!g.path.length) g.path = bfs(m, g.node[0], g.node[1]).path(DOOR[0], DOOR[1]);
-    step(g, toward(g, g.path.shift()));
-  }
-  function powerUp(at3) {
-    powerAt = at3;
-    pac.mode = ghosts.length ? "hunt" : "home";
-    if (!ghosts.length) pac.path = bfs(m, pac.node[0], pac.node[1]).path(today[0], today[1]);
-    ghosts.forEach((g) => {
-      if (g.mode === "home" || g.mode === "eyes") return;
-      g.fright = true;
-      look(g, "fright", at3);
-      if (g.mode === "wait" && !plan.late) g.release = Infinity;
-      if (g.mode === "roam" && g.q.length === 1 && g.q[0].node) {
-        const back = g.node;
-        g.node = g.q[0].node;
-        g.q = [{ x: back[0], y: back[1], node: back }];
-      }
-    });
-  }
-  function catchGhost(g, at3) {
-    g.mode = "eyes";
-    g.fright = false;
-    g.held = at3 + FREEZE;
-    look(g, "eyes", at3);
-    popups.push({ t: at3, x: (g.x + pac.x) / 2, y: (g.y + pac.y) / 2, i: g.i });
-    freezeUntil = at3 + FREEZE;
-    pac.vis.push({ t: at3, v: 0 }, { t: at3 + FREEZE, v: 1 });
-    [pac, ...ghosts].forEach((s) => (s.mode !== "eyes" || s === g) && s.wp.push({ t: at3, x: s.x, y: s.y }, { t: at3 + FREEZE, x: s.x, y: s.y }));
-    const k = g.q.findIndex((p) => p.node);
-    g.q = k >= 0 ? g.q.slice(0, k + 1) : [];
-    g.path = [];
-    if (!g.q.length && g.node) decideEyes(g);
-  }
-  function advance(s, speed, dt, onNode) {
-    let budget = dt;
-    while (budget > 1e-9 && s.q.length) {
-      const p = s.q[0];
-      const now = t3 + (dt - budget);
-      if (p.jump) {
-        s.x = p.x;
-        s.y = p.y;
-        s.wp.push({ t: Math.max(now, s.wp[s.wp.length - 1].t + 2e-3), x: s.x, y: s.y });
-        s.q.shift();
-        continue;
-      }
-      if (s.leg !== p) {
-        s.leg = p;
-        face(s, p.x - s.x, p.y - s.y, now);
-      }
-      const d = Math.hypot(p.x - s.x, p.y - s.y);
-      if (d <= speed * budget) {
-        s.x = p.x;
-        s.y = p.y;
-        budget -= d / speed;
-        s.q.shift();
-        const done = t3 + (dt - budget);
-        s.wp.push({ t: done, x: s.x, y: s.y });
-        if (p.home) {
-          s.mode = "home";
-          look(s, "normal", done);
-        }
-        if (p.node) {
-          s.from = s.node;
-          s.node = p.node;
-          if (onNode) onNode(done);
-        }
-      } else {
-        s.x += (p.x - s.x) / d * speed * budget;
-        s.y += (p.y - s.y) / d * speed * budget;
-        budget = 0;
-      }
-    }
-  }
-  decidePac(0);
-  const CAP = 26;
-  while (t3 < CAP) {
-    const frozen = t3 < freezeUntil;
-    if (!frozen) {
-      advance(pac, pac.mode === "hunt" ? SPEED.hunt : SPEED.pac, DT, decidePac);
-      ghosts.forEach((g) => {
-        if (g.mode === "wait" && t3 >= g.release) {
-          g.mode = "exit";
-          g.q.push({ x: DOOR[0], y: PEN_Y }, { x: DOOR[0], y: DOOR[1], node: DOOR });
-        }
-        if (g.mode === "exit" || g.mode === "roam") advance(g, g.fright ? SPEED.fright : g.mode === "exit" ? SPEED.pen : SPEED.ghost, DT, () => decideGhost(g));
-      });
-    }
-    ghosts.forEach((g) => g.mode === "eyes" && t3 >= g.held && advance(g, SPEED.eyes, DT, () => decideEyes(g)));
-    t3 += DT;
-    if (!frozen && pac.mode !== "done") {
-      for (const g of ghosts) {
-        if (g.mode !== "roam" && g.mode !== "exit" || Math.hypot(g.x - pac.x, g.y - pac.y) > CATCH) continue;
-        if (!g.fright) return null;
-        catchGhost(g, t3);
-        break;
-      }
-    }
-    if (powerAt !== null && t3 - powerAt > 7.5 && pac.mode === "hunt") {
-      pac.mode = "done";
-      doneAt = t3;
-    }
-    const settled = ghosts.every((g) => g.mode === "home" || g.mode === "wait" && !Number.isFinite(g.release) || g.mode === "roam" && g.fright);
-    if (pac.mode === "done" && !pac.q.length && t3 > freezeUntil && settled) break;
-  }
-  if (powerAt === null) return null;
-  const end = Math.max(t3, doneAt || 0) + 0.2;
-  [pac, ...ghosts].forEach((s) => s.wp.push({ t: end, x: s.x, y: s.y }));
-  return { pac, ghosts, eaten, popups, powerAt, end };
-}
-function simplify(wp) {
-  const out = [wp[0]];
-  for (let i = 1; i < wp.length - 1; i++) {
-    const a2 = out[out.length - 1];
-    const b = wp[i];
-    const c2 = wp[i + 1];
-    const v1 = [(b.x - a2.x) / Math.max(1e-6, b.t - a2.t), (b.y - a2.y) / Math.max(1e-6, b.t - a2.t)];
-    const v2 = [(c2.x - b.x) / Math.max(1e-6, c2.t - b.t), (c2.y - b.y) / Math.max(1e-6, c2.t - b.t)];
-    if (Math.abs(v1[0] - v2[0]) > 0.01 || Math.abs(v1[1] - v2[1]) > 0.01) out.push(b);
-  }
-  out.push(wp[wp.length - 1]);
-  return out;
-}
-function chomperSvg(R, fill, edge, loop2 = true, extra = "") {
-  const jaw = (top) => `<path class="${loop2 ? "jaw" : ""}" style="transform:rotate(${top ? -34 : 34}deg)" d="${pth3`M${-R} 0A${R} ${R} 0 0 ${top ? 1 : 0} ${R} 0Z`}" fill="${fill}"${edge !== "none" ? ` stroke="${edge}" stroke-width="${r17(Math.max(0.8, R * 0.09))}" stroke-linejoin="round"` : ""}/>`;
-  return `<g${extra}>${jaw(true)}${jaw(false)}</g>`;
-}
-function ghostParts(s) {
-  const hw = s / 2;
-  const top = -s * 0.05;
-  const base = s * 0.48;
-  const skirt = s * 0.14;
-  const body = pth3`M${-hw} ${base - skirt + 0.5}V${top}A${hw} ${hw} 0 0 1 ${hw} ${top}V${base - skirt + 0.5}Z`;
-  const teeth = (shift) => {
-    const pts = [];
-    for (let k = 0; k <= 6; k++) pts.push([hw - k * s / 6, base - (k % 2 === shift ? 0 : skirt)]);
-    return pth3`M${hw} ${base - skirt}` + pts.map(([x, y]) => pth3`L${x} ${y}`).join("") + pth3`L${-hw} ${base - skirt}Z`;
-  };
-  return {
-    body,
-    skirtA: teeth(0),
-    skirtB: teeth(1),
-    eyes: [-0.21, 0.21].map((ex) => ({ x: ex * s, y: -s * 0.12, rx: s * 0.15, ry: s * 0.18 })),
-    pupil: s * 0.085,
-    look: { r: [s * 0.07, 0], l: [-s * 0.07, 0], u: [0, -s * 0.08], d: [0, s * 0.08] },
-    face: pth3`M${-s * 0.32} ${s * 0.2}l${s * 0.107} ${-s * 0.08}l${s * 0.107} ${s * 0.08}l${s * 0.107} ${-s * 0.08}l${s * 0.107} ${s * 0.08}l${s * 0.107} ${-s * 0.08}l${s * 0.107} ${s * 0.08}`,
-    frightEyes: [-0.17, 0.17].map((ex) => ({ x: ex * s, y: -s * 0.1, r: s * 0.065 }))
-  };
-}
-function ghostStatic(s, color, c2, { fright = false, dir = "r", skirt = true } = {}) {
-  const g = ghostParts(s);
-  const edge = c2.ghostEdge !== "none" ? ` stroke="${c2.ghostEdge}" stroke-opacity=".35" stroke-width="${r17(s * 0.04)}"` : "";
-  const body = fright ? c2.fright : color;
-  const skirts = skirt ? `<path class="flip" style="animation-duration:.32s" d="${g.skirtA}" fill="${body}"/><path class="flip" style="animation-duration:.32s;animation-delay:-.16s" opacity="0" d="${g.skirtB}" fill="${body}"/>` : `<path d="${g.skirtA}" fill="${body}"/>`;
-  const face = fright ? `${g.frightEyes.map((e) => `<rect x="${r17(e.x - e.r)}" y="${r17(e.y - e.r)}" width="${r17(e.r * 2)}" height="${r17(e.r * 2)}" fill="${c2.frightFace}"/>`).join("")}<path d="${g.face}" fill="none" stroke="${c2.frightFace}" stroke-width="${r17(s * 0.05)}" stroke-linejoin="round"/>` : `${g.eyes.map((e) => `<ellipse cx="${r17(e.x)}" cy="${r17(e.y)}" rx="${r17(e.rx)}" ry="${r17(e.ry)}" fill="${c2.eye}"/>`).join("")}${g.eyes.map((e) => `<circle cx="${r17(e.x + g.look[dir][0])}" cy="${r17(e.y + g.look[dir][1])}" r="${r17(g.pupil)}" fill="${c2.pupil}"/>`).join("")}`;
-  return `<path d="${g.body}" fill="${body}"${edge}/>${skirts}${face}`;
-}
-var P3 = 21;
-var X0 = 54;
-var Y0 = 314;
-var bx = (c2) => X0 + c2 * P3;
-var by = (r3) => Y0 + r3 * P3;
-var RADII = [1.15, 1.9, 2.6, 3.3, 4.1];
-var POWER_R = 6.2;
-var T_CRT = 0.45;
-var T_NAME = 0.35;
-var T_WALLS = 0.55;
-var T_SWEEP = 0.95;
-var SWEEP = 1.1;
-var T_READY = 2.1;
-var T_PLAY = 2.8;
-var pct = (t3, D) => `${+Math.max(0, Math.min(100, t3 / D * 100)).toFixed(3)}%`;
-var at2 = (p) => `${r17(bx(p.x))}px,${r17(by(p.y))}px`;
-function moveKeys(name, wp, D) {
-  return `@keyframes ${name}{0%{transform:translate(${at2(wp[0])})}${wp.map((p) => `${pct(T_PLAY + p.t, D)}{transform:translate(${at2(p)})}`).join("")}}`;
-}
-function stepKeys(name, list, D, css, first) {
-  return `@keyframes ${name}{0%{${css(first)}}${list.map((s) => `${pct(T_PLAY + s.t, D)}{${css(s.v)}}`).join("")}}`;
-}
-var ROT = { r: 0, d: 90, l: 180, u: 270 };
-function heroSvg13(profile, themeName, { role }) {
-  const c2 = THEMES13[themeName];
-  const dark2 = themeName === "dark";
-  const W6 = 1200;
-  const H = 600;
-  const n = pacNumbers(profile);
-  const name = profile.name || profile.login;
-  const login = profile.login || "player";
-  const repos = featuredRepos2(profile);
-  const maze = buildMaze(login);
-  const demo = playDemo(maze, n, Math.min(4, repos.length), login);
-  const px = pixelKit();
-  const css = [];
-  const D = r23(T_PLAY + (demo ? demo.end : 0) + 0.1);
-  const playT = (t3) => T_PLAY + t3;
-  let sprites = "";
-  let popups = "";
-  const ghostS = r17(P3 * 0.84);
-  const parts2 = ghostParts(ghostS);
-  if (demo) {
-    const pw = simplify(demo.pac.wp);
-    const lastP = pw[pw.length - 1];
-    const lastDir = demo.pac.dirs[demo.pac.dirs.length - 1]?.v || "r";
-    css.push(
-      moveKeys("pm", pw, D),
-      stepKeys("pd", demo.pac.dirs, D, (v) => `transform:rotate(${ROT[v]}deg)`, demo.pac.dirs[0]?.v || "l"),
-      // Hidden until READY!, and while the score for each ghost shows.
-      `@keyframes pv{0%{opacity:0}${pct(T_READY, D)}{opacity:1}${demo.pac.vis.map((s) => `${pct(playT(s.t), D)}{opacity:${s.v}}`).join("")}}`
-    );
-    sprites += `<g class="mv" style="animation-name:pm;transform:translate(${at2(lastP)})"><g class="st" style="animation-name:pv"><g class="st" style="animation-name:pd;transform:rotate(${ROT[lastDir]}deg)">${chomperSvg(P3 * 0.43, c2.chomper, c2.chomperEdge)}</g></g></g>`;
-    demo.ghosts.forEach((g) => {
-      const i = g.i;
-      const color = c2.ghosts[i];
-      const gw = simplify(g.wp);
-      const last = gw[gw.length - 1];
-      const finalLook = g.looks[g.looks.length - 1]?.v || "normal";
-      const finalDir = g.dirs[g.dirs.length - 1]?.v || "u";
-      const lookIs = (want) => (v) => `opacity:${want.includes(v) ? 1 : 0}`;
-      css.push(
-        moveKeys(`g${i}m`, gw, D),
-        stepKeys(`g${i}n`, g.looks, D, lookIs(["normal"]), "normal"),
-        stepKeys(`g${i}f`, g.looks, D, lookIs(["fright"]), "normal"),
-        stepKeys(`g${i}e`, g.looks, D, lookIs(["normal", "eyes"]), "normal"),
-        stepKeys(`g${i}p`, g.dirs, D, (v) => `transform:translate(${r17(parts2.look[v][0])}px,${r17(parts2.look[v][1])}px)`, "u")
-      );
-      const edge = c2.ghostEdge !== "none" ? ` stroke="${c2.ghostEdge}" stroke-opacity=".35" stroke-width=".7"` : "";
-      const skirts = (fill) => `<path class="flip" style="animation-duration:.32s" d="${parts2.skirtA}" fill="${fill}"/><path class="flip" style="animation-duration:.32s;animation-delay:-.16s" opacity="0" d="${parts2.skirtB}" fill="${fill}"/>`;
-      const on = (want) => want.includes(finalLook) ? "" : ' opacity="0"';
-      sprites += `<g class="mv" style="animation-name:g${i}m;transform:translate(${at2(last)})"><g class="appear">
-<g class="st" style="animation-name:g${i}n"${on(["normal"])}><path d="${parts2.body}" fill="${color}"${edge}/>${skirts(color)}</g>
-<g class="st" style="animation-name:g${i}f"${on(["fright"])}><path d="${parts2.body}" fill="${c2.fright}"/>${skirts(c2.fright)}${parts2.frightEyes.map((e) => `<rect x="${r17(e.x - e.r)}" y="${r17(e.y - e.r)}" width="${r17(e.r * 2)}" height="${r17(e.r * 2)}" fill="${c2.frightFace}"/>`).join("")}<path d="${parts2.face}" fill="none" stroke="${c2.frightFace}" stroke-width="1" stroke-linejoin="round"/></g>
-<g class="st" style="animation-name:g${i}e"${on(["normal", "eyes"])}>${parts2.eyes.map((e) => `<ellipse cx="${r17(e.x)}" cy="${r17(e.y)}" rx="${r17(e.rx)}" ry="${r17(e.ry)}" fill="${c2.eye}"/>`).join("")}<g class="st" style="animation-name:g${i}p;transform:translate(${r17(parts2.look[finalDir][0])}px,${r17(parts2.look[finalDir][1])}px)">${parts2.eyes.map((e) => `<circle cx="${r17(e.x)}" cy="${r17(e.y)}" r="${r17(parts2.pupil)}" fill="${c2.pupil}"/>`).join("")}</g></g>
-</g></g>`;
-    });
-    demo.popups.forEach((p) => {
-      const repo = repos[p.i];
-      const label = repo?.stars ? `★${short3(repo.stars)}` : "SHIPPED";
-      popups += `<g class="win" style="animation-delay:${secs(playT(p.t))};animation-duration:${secs(FREEZE + 0.45)}" opacity="0">${px.text(label, bx(p.x), by(p.y) + 6, 1.8, { anchor: "middle", fill: c2.popup })}</g>`;
-    });
-  }
-  const wallD = [];
-  for (let r3 = 0; r3 < ROWS - 1; r3++) {
-    let s = -1;
-    for (let cc = 0; cc <= COLS; cc++) {
-      const on = cc < COLS && maze.V[cc][r3];
-      if (on && s < 0) s = cc;
-      if (!on && s >= 0) {
-        wallD.push(pth3`M${bx(s - 0.5)} ${by(r3 + 0.5)}H${bx(cc - 0.5)}`);
-        s = -1;
-      }
-    }
-  }
-  for (let cc = 0; cc < COLS - 1; cc++) {
-    let s = -1;
-    for (let r3 = 0; r3 <= ROWS; r3++) {
-      const on = r3 < ROWS && maze.H[cc][r3];
-      if (on && s < 0) s = r3;
-      if (!on && s >= 0) {
-        wallD.push(pth3`M${bx(cc + 0.5)} ${by(s - 0.5)}V${by(r3 - 0.5)}`);
-        s = -1;
-      }
-    }
-  }
-  const rp = (pts, r3) => roundPoly(pts.map(([x, y]) => [bx(x), by(y)]), r3, false);
-  const border = [
-    rp(
-      [
-        [-1.5, TUN - 0.5],
-        [-0.5, TUN - 0.5],
-        [-0.5, -0.5],
-        [COLS - 0.5, -0.5],
-        [COLS - 0.5, TUN - 0.5],
-        [COLS + 0.5, TUN - 0.5]
-      ],
-      P3 * 0.55
-    ),
-    rp(
-      [
-        [-1.5, TUN + 0.5],
-        [-0.5, TUN + 0.5],
-        [-0.5, ROWS - 0.5],
-        [MID - 3.5, ROWS - 0.5],
-        [MID - 3.5, PEN_FLOOR],
-        [MID + 3.5, PEN_FLOOR],
-        [MID + 3.5, ROWS - 0.5],
-        [COLS - 0.5, ROWS - 0.5],
-        [COLS - 0.5, TUN + 0.5],
-        [COLS + 0.5, TUN + 0.5]
-      ],
-      P3 * 0.55
-    ),
-    pth3`M${bx(MID - 3.5)} ${by(ROWS - 0.5)}H${bx(MID - 0.62)}M${bx(MID + 0.62)} ${by(ROWS - 0.5)}H${bx(MID + 3.5)}`
-  ];
-  const walls = border.concat(wallD).join("");
-  const WO = r17(P3 * 0.32);
-  const WI = r17(P3 * 0.12);
-  const eatenAt = demo ? demo.eaten : /* @__PURE__ */ new Map();
-  const powerKey = new Set(n.power.map((p) => `${p.w},${p.d + 1}`));
-  const powerNodes = n.power.length ? n.power.map((p) => [p.w, p.d + 1]) : CORNERS;
-  const plain2 = [[], [], [], [], []];
-  const gone = [[], [], [], [], []];
-  n.grid.forEach(
-    (week, w) => week.forEach((day, d) => {
-      if (!day) return;
-      const key = `${w},${d + 1}`;
-      if (powerKey.has(key)) return;
-      const L = n.level(day.count);
-      const dot = pth3`M${bx(w)} ${by(d + 1)}h0`;
-      if (eatenAt.has(key)) gone[L].push(`<path class="held" style="animation-duration:${secs(playT(eatenAt.get(key)))}" opacity="0" d="${dot}"/>`);
-      else plain2[L].push(dot);
-    })
-  );
-  const pelletsSvg = plain2.map(
-    (dots, L) => `<g fill="none" stroke="${c2.pellet}" stroke-opacity="${c2.levels[L]}" stroke-width="${r17(RADII[L] * 2)}" stroke-linecap="round">${dots.length ? `<path d="${dots.join("")}"/>` : ""}${gone[L].join("")}</g>`
-  ).join("");
-  const powerSvg = powerNodes.map(([w, r3]) => {
-    const key = `${w},${r3}`;
-    const pellet = `<g class="flip" style="animation-duration:.9s"><circle cx="${bx(w)}" cy="${by(r3)}" r="${POWER_R * 2.3}" fill="url(#halo)"/><circle cx="${bx(w)}" cy="${by(r3)}" r="${POWER_R}" fill="${c2.pellet}"/></g>`;
-    return eatenAt.has(key) ? `<g class="held" style="animation-duration:${secs(playT(eatenAt.get(key)))}" opacity="0">${pellet}</g>` : pellet;
-  }).join("");
-  let months = "";
-  let lastLabel = -9;
-  n.grid.forEach((week, w) => {
-    const first = week.find((d) => d && d.date.slice(8) === "01");
-    if (first && w - lastLabel >= 3 && w <= 50) {
-      months += px.text(MONTHS4[Number(first.date.slice(5, 7)) - 1], bx(w) - P3 * 0.4, by(-0.5) - 9, 1.3, { fill: c2.muted });
-      lastLabel = w;
-    }
-  });
-  const NAME_W = 1080;
-  const nameStr = String(name || "").trim();
-  const upper = nameStr.toUpperCase();
-  let nameLines3 = [upper];
-  let u = 13;
-  let tube = canTube(upper);
-  if (tube) {
-    u = Math.min(13, NAME_W / tubeUnits(upper));
-    if (u < 7.2 && upper.includes(" ")) {
-      const two = balance4(upper, Math.ceil(upper.length / 2) + 6);
-      if (two.length === 2) {
-        nameLines3 = two.map((l) => l.replace(/…$/, ""));
-        u = Math.min(9, ...nameLines3.map((l) => NAME_W / tubeUnits(l)));
-      }
-    }
-  }
-  const NAME_MID = 168;
-  const capH = 6 * u;
-  const lift = tube && tubeAccented(nameLines3[0]) ? u * 2.4 : 0;
-  const lineGap = u * (nameLines3[1] && tubeAccented(nameLines3[1]) ? 3.6 : 2.4);
-  const blockH = nameLines3.length * capH + (nameLines3.length - 1) * lineGap;
-  const nameTop = r17(NAME_MID - blockH / 2);
-  let nameMask = "";
-  let nameGlow = "";
-  let nameBox = { x: 60, y: nameTop, w: 1080, h: blockH };
-  if (tube) {
-    const glyphs = nameLines3.flatMap((line, li) => {
-      const w = tubeUnits(line) * u;
-      return tubeGlyphs(line, (W6 - w) / 2, nameTop + li * (capH + lineGap), u);
-    });
-    const wo = r17(u * 0.8);
-    const wi = r17(u * 0.34);
-    glyphs.forEach((d, i) => {
-      const delay = `animation-delay:${secs(T_NAME + i * 0.05)}`;
-      nameMask += `<path class="draw" style="${delay}" pathLength="1" d="${d}" stroke="#fff" stroke-width="${wo}"/><path class="draw" style="${delay}" pathLength="1" d="${d}" stroke="#000" stroke-width="${wi}"/>`;
-      nameGlow += `<path class="glowIn" style="animation-delay:${secs(T_NAME + 0.5 + i * 0.05)}" d="${d}"/>`;
-    });
-    nameGlow = `<g fill="none" stroke="${c2.nameGlow}" stroke-opacity="${c2.nameGlowOp}" stroke-width="${r17(wo + u * 0.9)}" stroke-linecap="round" stroke-linejoin="round">${nameGlow}</g>`;
-  } else {
-    const size = Math.min(78, NAME_W / Math.max(1, [...nameStr].length) * 1.6);
-    const ty = r17(NAME_MID + size * 0.36);
-    const t3 = (stroke, sw) => `<text x="${W6 / 2}" y="${ty}" text-anchor="middle" font-family="${SANS4}" font-size="${r17(size)}" font-weight="800" letter-spacing="${r17(size * 0.04)}" fill="#000" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round">${escapeXml(upper)}</text>`;
-    nameMask = `<g class="lightUp" style="animation-delay:${secs(T_NAME)}">${t3("#fff", r17(size * 0.1))}${t3("#000", r17(size * 0.035))}</g>`;
-    nameBox = { x: 40, y: r17(NAME_MID - size * 0.7), w: 1120, h: r17(size * 1.2) };
-    nameGlow = `<g class="lightUp" style="animation-delay:${secs(T_NAME + 0.3)}" opacity="${c2.nameGlowOp}"><text x="${W6 / 2}" y="${ty}" text-anchor="middle" font-family="${SANS4}" font-size="${r17(size)}" font-weight="800" letter-spacing="${r17(size * 0.04)}" fill="none" stroke="${c2.nameGlow}" stroke-width="${r17(size * 0.2)}" stroke-linejoin="round">${escapeXml(upper)}</text></g>`;
-  }
-  const kickBits = ["PLAYER 1", role ? role : `@${login}`, profile.location].filter(Boolean);
-  const kicker = px.text(trunc4(kickBits.join(" · "), 70), W6 / 2, nameBox.y - 16 - lift, 1.7, { anchor: "middle", fill: c2.muted });
-  const headLines = nameLines3.length > 1 ? [trunc4(String(profile.headline || "").trim(), 100)].filter(Boolean) : balance4(profile.headline || "", 84);
-  const hy = r17(nameBox.y + nameBox.h + 34);
-  const headline = headLines.map((l, i) => `<text x="${W6 / 2}" y="${hy + i * 22}" text-anchor="middle" font-family="${SANS4}" font-size="16.5" fill="${c2.fg}" fill-opacity=".78">${escapeXml(l)}</text>`).join("");
-  const digits = Math.max(2, String(n.total).length);
-  const hud = `<g class="hud">
-  <g class="flip" style="animation-duration:1s">${px.text("1UP", 64, 34, 2, { fill: c2.fg })}</g>
-  ${pixelCounter(n.total, digits, 64, 58, 2.4, c2.fg)}
-  ${px.text("BEST DAY", W6 / 2, 34, 2, { anchor: "middle", fill: c2.fg })}
-  ${px.text(n.peak ? `${n.maxDay} · ${dayMonth3(n.peak.date)}` : "0", W6 / 2, 58, 2.4, { anchor: "middle", fill: c2.fg })}
-  ${px.text("STREAK", W6 - 64, 34, 2, { anchor: "end", fill: c2.fg })}
-  ${px.text(`${n.streak} ${n.streak === 1 ? "DAY" : "DAYS"}`, W6 - 64, 58, 2.4, { anchor: "end", fill: c2.fg })}
-</g>`;
-  const footY = 572;
-  let lx = 64;
-  let legend = px.text("LESS", lx, footY, 1.5, { fill: c2.muted });
-  lx += pixelWidth("LESS", 1.5) + 12;
-  RADII.forEach((rr, L) => {
-    if (L === 0) return;
-    legend += `<circle cx="${lx + rr}" cy="${footY - 5.2}" r="${rr}" fill="${c2.pellet}" fill-opacity="${c2.levels[L]}"/>`;
-    lx += rr * 2 + 8;
-  });
-  legend += px.text("MORE", lx + 4, footY, 1.5, { fill: c2.muted });
-  lx += pixelWidth("MORE", 1.5) + 28;
-  legend += `<circle cx="${lx + POWER_R}" cy="${footY - 5.2}" r="${POWER_R}" fill="${c2.pellet}"/>`;
-  legend += px.text(n.power.length ? "BUSIEST DAYS" : "POWER PELLET", lx + POWER_R * 2 + 10, footY, 1.5, { fill: c2.muted });
-  const footer = `<g class="hud">${legend}
-  ${px.text(`${fmt5(n.total)} ${n.total === 1 ? "CONTRIBUTION" : "CONTRIBUTIONS"} · ${fmt5(n.active)} ACTIVE ${n.active === 1 ? "DAY" : "DAYS"}`, W6 / 2 + 70, footY, 1.5, { anchor: "middle", fill: c2.muted })}
-  ${px.text(`LEVEL ${n.years}`, W6 - 64, footY, 2, { anchor: "end", fill: c2.fg })}
-  ${px.text(`SINCE ${n.since}`, W6 - 64 - pixelWidth(`LEVEL ${n.years}`, 2) - 14, footY, 1.5, { anchor: "end", fill: c2.muted })}
-</g>`;
-  const ready = `<g class="win" style="animation-delay:${secs(T_READY)};animation-duration:${secs(T_PLAY - T_READY)}" opacity="0">${px.text("READY!", bx(MID), by(ROWS - 1) + 7, 2, { anchor: "middle", fill: c2.ready })}</g>`;
-  const door = `<path d="${pth3`M${bx(MID - 0.6)} ${by(ROWS - 0.5)}H${bx(MID + 0.6)}`}" stroke="${c2.door}" stroke-width="2.4"/>`;
-  const glintAt = demo ? playT(demo.powerAt) : T_PLAY;
-  const boardTop = by(-0.5) - 8;
-  const boardBottom = by(PEN_FLOOR) + 8;
-  css.unshift(`
-.mv{animation-duration:${secs(D)};animation-timing-function:linear;animation-fill-mode:both}
-.st{animation-duration:${secs(D)};animation-timing-function:step-end;animation-fill-mode:both}
-.held{animation-name:held;animation-timing-function:step-end;animation-fill-mode:both}
-.win{animation-name:held;animation-timing-function:step-end}
-.appear{animation:fade .01s step-end ${secs(T_READY - 0.2)} both}
-.crt{transform-box:fill-box;transform-origin:center;animation:crt ${secs(T_CRT)} cubic-bezier(.2,.8,.2,1) both}
-.flash{animation:held .5s ease-out}
-.hud{animation:fade .01s step-end .3s both}
-.walls{transform-box:fill-box;transform-origin:center;animation:grow .6s ${EXPO6} ${secs(T_WALLS)} both}
-.sweep{transform-box:fill-box;transform-origin:left center;animation:grow ${secs(SWEEP)} linear ${secs(T_SWEEP)} both}
-.scanbar{animation:scanbar ${secs(SWEEP)} linear ${secs(T_SWEEP)}}
-.roll{animation:roll ${secs(SWEEP)} cubic-bezier(.3,0,.3,1) ${secs(T_SWEEP)} both}
-.late{animation:fade .5s ease-out ${secs(T_SWEEP)} both}
-.draw{stroke-dasharray:1 1;animation:draw .9s cubic-bezier(.5,0,.3,1) both}
-.glowIn{animation:fade .8s ease-out both}
-.lightUp{animation:fade 1s ease-out both}
-.rise{animation:rise .8s ${EXPO6} both}
-.glint{animation:glint 1.1s cubic-bezier(.4,0,.2,1) ${secs(glintAt)} both}
-.flip{animation-name:flip;animation-iteration-count:infinite}
-.jaw{animation:chomp .24s ease-in-out infinite}
-@keyframes roll{from{transform:translateY(0)}}
-@keyframes scanbar{from{transform:translateX(${-(COLS * P3)}px);opacity:1}99.9%{opacity:1}}
-@keyframes glint{from{transform:translateX(-1300px)}}
-${SEQ}
-${LOOPS4}
-${REDUCED6}`);
-  const aria = `${name}${profile.headline ? ` — ${profile.headline.replace(/[.!?\s]+$/, "")}` : ""}. An arcade maze made from the last year of contributions: one pellet per day, bigger on busier days, with the busiest days as power pellets. A yellow chomper eats its way to a power pellet and then the ghosts, which are the featured repositories. Score: ${fmt5(n.total)} contributions.`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(aria)}">
-<style>${css.join("\n")}</style>
-<defs>
-  <clipPath id="frame"><rect width="${W6}" height="${H}" rx="16"/></clipPath>
-  <clipPath id="screen"><rect class="crt" width="${W6}" height="${H}"/></clipPath>
-  <clipPath id="wallsIn"><rect class="walls" x="0" y="${boardTop}" width="${W6}" height="${boardBottom - boardTop}"/></clipPath>
-  <clipPath id="sweepIn"><rect class="sweep" x="${bx(-0.6)}" y="${boardTop}" width="${COLS * P3 + P3 * 0.2}" height="${boardBottom - boardTop}"/></clipPath>
-  <clipPath id="board"><rect x="${bx(-1.5)}" y="${by(-0.5)}" width="${(COLS + 2) * P3}" height="${by(PEN_FLOOR) - by(-0.5)}"/></clipPath>
-  <radialGradient id="vig" cx="50%" cy="48%" r="75%"><stop offset=".55" stop-color="${c2.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${c2.vignette}" stop-opacity="${c2.vignetteOp}"/></radialGradient>
-  <radialGradient id="halo"><stop offset="0" stop-color="${c2.pellet}" stop-opacity="${dark2 ? 0.5 : 0.35}"/><stop offset="1" stop-color="${c2.pellet}" stop-opacity="0"/></radialGradient>
-  <linearGradient id="wallGrad" x1="0" y1="0" x2="${W6}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c2.wall[1]}"/><stop offset=".5" stop-color="${c2.wall[0]}"/><stop offset="1" stop-color="${c2.wall[1]}"/></linearGradient>
-  <linearGradient id="nameGrad" x1="0" y1="${nameBox.y}" x2="0" y2="${nameBox.y + nameBox.h}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c2.name[0]}"/><stop offset=".55" stop-color="${c2.name[1]}"/><stop offset="1" stop-color="${c2.name[2]}"/></linearGradient>
-  <linearGradient id="glintGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${dark2 ? 0.95 : 0.8}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="scanGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c2.pellet}" stop-opacity="0"/><stop offset="1" stop-color="${c2.pellet}" stop-opacity="${dark2 ? 0.35 : 0.3}"/></linearGradient>
-  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="${c2.scan}" fill-opacity="${c2.scanOp}"/></pattern>
-  <mask id="wallMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W6}" height="${H}"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${walls}" stroke="#fff" stroke-width="${WO}"/><path d="${walls}" stroke="#000" stroke-width="${WI}"/></g></mask>
-  <mask id="nameMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W6}" height="${H}"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${nameMask}</g></mask>
-  ${px.strip()}
-</defs>
-<g clip-path="url(#frame)">
-  <rect width="${W6}" height="${H}" fill="${c2.bg}"/>
-  <g clip-path="url(#screen)">
-    ${hud}
-    <g class="late">${months}</g>
-    <g class="hud">${kicker}</g>
-    ${nameGlow}
-    <g mask="url(#nameMask)"><rect x="0" y="${r17(nameBox.y - 20)}" width="${W6}" height="${r17(nameBox.h + 40)}" fill="url(#nameGrad)"/><rect class="glint" x="${W6 + 100}" y="${r17(nameBox.y - 20)}" width="160" height="${r17(nameBox.h + 40)}" fill="url(#glintGrad)"/></g>
-    <g class="rise" style="animation-delay:${secs(T_NAME + 0.7)}">${headline}</g>
-    <g clip-path="url(#wallsIn)">
-      <path d="${walls}" fill="none" stroke="${c2.wallGlow}" stroke-opacity="${c2.wallGlowOp}" stroke-width="${r17(WO + 6)}" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="0" y="${boardTop}" width="${W6}" height="${boardBottom - boardTop}" fill="url(#wallGrad)" mask="url(#wallMask)"/>
-      ${door}
-    </g>
-    <g clip-path="url(#sweepIn)">${pelletsSvg}${powerSvg}</g>
-    <rect class="scanbar" x="${bx(COLS - 0.5) - 60}" y="${by(-0.5) + 2}" width="60" height="${by(ROWS - 0.5) - by(-0.5) - 4}" fill="url(#scanGrad)" opacity="0"/>
-    ${ready}
-    <g clip-path="url(#board)">${sprites}</g>
-    ${popups}
-    ${footer}
-  </g>
-  <rect class="flash" x="0" y="${H / 2 - 1.5}" width="${W6}" height="3" fill="${dark2 ? "#ffffff" : c2.fg}" opacity="0"/>
-  <rect width="${W6}" height="${H}" fill="url(#vig)"/>
-  <rect width="${W6}" height="${H}" fill="url(#scan)"/>
-</g>
-<rect x="0.5" y="0.5" width="${W6 - 1}" height="${H - 1}" rx="16" fill="none" stroke="${c2.line}" stroke-opacity="${c2.lineOp}"/>
-<defs>${px.defs()}</defs>
-</svg>`;
-}
-var ORD = ["1ST", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH", "8TH"];
-function scoreSvg(profile, themeName) {
-  const c2 = THEMES13[themeName];
-  const dark2 = themeName === "dark";
-  const W6 = 1200;
-  const H = 528;
-  const n = pacNumbers(profile);
-  const repos = featuredRepos2(profile).slice(0, 4);
-  const langs = (profile.languages || []).slice(0, 6);
-  const px = pixelKit();
-  const LX = 56;
-  const RX = 640;
-  let cast = px.text("MEET THE GHOSTS", LX, 62, 3, { fill: c2.fg });
-  cast += px.text("EVERY PROJECT HAUNTS YOU UNTIL YOU SHIP IT", LX, 86, 1.5, { fill: c2.muted });
-  const rowY = (k) => 132 + k * 74;
-  repos.forEach((repo, k) => {
-    const y = rowY(k);
-    const t0 = 0.35 + k * 0.55;
-    const label = trunc4(repo.name, 22);
-    const nameW = pixelWidth(label, 2.6);
-    const desc = trunc4(repo.description || "", 62);
-    const meta = [repo.stars ? `★ ${short3(repo.stars)}` : "", repo.language || ""].filter(Boolean).join(" · ");
-    cast += `<g transform="translate(${LX + 22} ${y})"><g class="pop" style="animation-delay:${secs(t0)}">${ghostStatic(32, c2.ghosts[k], c2, { dir: "r" })}</g></g>`;
-    cast += `<clipPath id="tw${k}"><rect class="type" style="animation-delay:${secs(t0 + 0.2)};animation-timing-function:steps(${Math.max(1, label.length)})" x="${LX + 56}" y="${y - 24}" width="${r17(nameW + 4)}" height="30"/></clipPath>`;
-    cast += `<g clip-path="url(#tw${k})">${px.text(label, LX + 56, y - 2, 2.6, { fill: c2.ghosts[k] })}</g>`;
-    if (desc) cast += `<text class="rise" style="animation-delay:${secs(t0 + 0.45)}" x="${LX + 56}" y="${y + 20}" font-family="${SANS4}" font-size="13.5" fill="${c2.fg}" fill-opacity=".72">${escapeXml(desc)}</text>`;
-    if (meta) cast += `<g class="rise" style="animation-delay:${secs(t0 + 0.55)}">${px.text(meta, 560, y - 2, 1.6, { anchor: "end", fill: c2.muted })}</g>`;
-  });
-  if (!repos.length) {
-    cast += `<g class="rise" style="animation-delay:.4s"><g transform="translate(${LX + 22} ${rowY(0)})" opacity=".45">${ghostStatic(32, c2.muted, c2, { skirt: false })}</g>${px.text("NO GHOSTS YET", LX + 56, rowY(0) - 2, 2.6, { fill: c2.muted })}<text x="${LX + 56}" y="${rowY(0) + 20}" font-family="${SANS4}" font-size="13.5" fill="${c2.fg}" fill-opacity=".6">Featured repositories show up here, one ghost each.</text></g>`;
-  }
-  const stats = [
-    { v: n.total, label: n.total === 1 ? "CONTRIBUTION" : "CONTRIBUTIONS" },
-    { v: n.active, label: n.active === 1 ? "ACTIVE DAY" : "ACTIVE DAYS" },
-    { v: n.streak, label: "DAY STREAK" },
-    { v: n.maxDay, label: n.peak ? `BEST DAY · ${dayMonth3(n.peak.date)}` : "BEST DAY" },
-    { v: n.stars, label: n.stars === 1 ? "STAR" : "STARS" },
-    { v: n.followers, label: n.followers === 1 ? "FOLLOWER" : "FOLLOWERS" },
-    { v: n.years, label: n.years === 1 ? "YEAR ON GITHUB" : "YEARS ON GITHUB" }
-  ].sort((a2, b) => b.v - a2.v);
-  let table = px.text("HIGH SCORES", RX, 62, 3, { fill: c2.fg });
-  table += px.text("RANK", RX, 104, 1.5, { fill: c2.muted }) + px.text("SCORE", RX + 230, 104, 1.5, { anchor: "end", fill: c2.muted }) + px.text("NAME", RX + 262, 104, 1.5, { fill: c2.muted });
-  stats.forEach((s, k) => {
-    const y = 140 + k * 36;
-    const color = c2.rows[k % c2.rows.length];
-    const line = `${px.text(ORD[k], RX, y, 2.4, { fill: color })}${px.text(fmt5(s.v).replace(/,/g, ""), RX + 230, y, 2.4, { anchor: "end", fill: color })}${px.text(trunc4(s.label, 17), RX + 262, y, 2.4, { fill: color })}`;
-    table += `<clipPath id="hs${k}"><rect class="type" style="animation-delay:${secs(0.5 + k * 0.16)};animation-timing-function:steps(18)" x="${RX - 2}" y="${y - 22}" width="530" height="28"/></clipPath><g clip-path="url(#hs${k})">${line}</g>`;
-  });
-  const ROW_Y = 432;
-  const EAT0 = 2.2;
-  const EAT_V = 520;
-  const pelletXs = [];
-  for (let x = 72; x <= W6 - 72; x += 24) pelletXs.push(x);
-  const eatAt = (x) => EAT0 + (x - 30) / EAT_V;
-  const pellets = pelletXs.map((x) => `<circle class="held" style="animation-duration:${secs(eatAt(x))}" cx="${x}" cy="${ROW_Y}" r="2.6" fill="${c2.pellet}" opacity="0"/>`).join("");
-  const chompEnd = W6 - 44;
-  const chomper = `<g class="run" style="transform:translate(${chompEnd}px,${ROW_Y}px)">${chomperSvg(13, c2.chomper, c2.chomperEdge)}</g>`;
-  let bonus = px.text("BONUS ITEMS", LX, 476, 1.6, { fill: c2.muted });
-  const slotW = (W6 - LX * 2 - 150) / Math.max(1, langs.length);
-  langs.forEach((l, k) => {
-    const x = LX + 150 + k * slotW;
-    const col = langColor(l.name);
-    const tPop = eatAt(x + 10);
-    bonus += `<g class="pop" style="animation-delay:${secs(tPop)}"><g transform="translate(${r17(x + 12)} 482)"><path d="M0 -12L10 -2L0 12L-10 -2Z" fill="${col}"/><path d="M0 -12L10 -2L0 -2Z" fill="#fff" fill-opacity=".35"/><path d="M-10 -2L0 12L0 -2Z" fill="#000" fill-opacity=".18"/></g></g>`;
-    bonus += `<g class="rise" style="animation-delay:${secs(tPop + 0.1)}">${px.text(trunc4(l.name, 12), x + 30, 480, 1.7, { fill: c2.fg })}${px.text(`${Math.round(l.share * 100)}%`, x + 30, 498, 1.5, { fill: c2.muted })}</g>`;
-  });
-  if (!langs.length) bonus += px.text("NONE YET · PUSH SOME CODE TO UNLOCK", LX + 150, 480, 1.7, { fill: c2.muted });
-  const css = `
-.pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}
-.type{transform-box:fill-box;transform-origin:left center;animation-name:grow;animation-duration:.5s;animation-fill-mode:both}
-.rise{animation:rise .7s ${EXPO6} both}
-.held{animation-name:held;animation-timing-function:step-end;animation-fill-mode:both}
-.run{animation:run ${secs((chompEnd - 30) / EAT_V)} linear ${secs(EAT0)} both}
-.boot{animation:fade .5s ease-out both}
-.flip{animation-name:flip;animation-iteration-count:infinite}
-.jaw{animation:chomp .24s ease-in-out infinite}
-@keyframes run{from{transform:translate(-30px,${ROW_Y}px)}}
-${SEQ}
-${LOOPS4}
-${REDUCED6}`;
-  const aria = `Scoreboard. ${repos.length ? `The ghosts are the featured projects: ${repos.map((r3) => r3.name).join(", ")}.` : "No featured projects yet."} High scores: ${stats.map((s) => `${fmt5(s.v)} ${s.label.toLowerCase()}`).join(", ")}.${langs.length ? ` Bonus items, the languages: ${langs.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : ""}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(aria)}">
-<style>${css}</style>
-<defs>
-  <clipPath id="frame"><rect width="${W6}" height="${H}" rx="16"/></clipPath>
-  <radialGradient id="vig" cx="50%" cy="45%" r="78%"><stop offset=".6" stop-color="${c2.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${c2.vignette}" stop-opacity="${c2.vignetteOp}"/></radialGradient>
-  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="${c2.scan}" fill-opacity="${c2.scanOp}"/></pattern>
-  <mask id="tubeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W6}" height="${H}"><g fill="none" stroke-linecap="round"><path d="M600 40V396M40 ${ROW_Y - 24}H${W6 - 40}M40 ${ROW_Y + 22}H${W6 - 40}" stroke="#fff" stroke-width="7"/><path d="M600 40V396M40 ${ROW_Y - 24}H${W6 - 40}M40 ${ROW_Y + 22}H${W6 - 40}" stroke="#000" stroke-width="2.6"/></g></mask>
-</defs>
-<g clip-path="url(#frame)">
-  <rect width="${W6}" height="${H}" fill="${c2.bg}"/>
-  <g class="boot"><rect width="${W6}" height="${H}" fill="${c2.wall[0]}" mask="url(#tubeMask)" opacity="${dark2 ? 0.9 : 0.85}"/></g>
-  ${cast}
-  ${table}
-  ${pellets}
-  ${chomper}
-  ${bonus}
-  <rect width="${W6}" height="${H}" fill="url(#vig)"/>
-  <rect width="${W6}" height="${H}" fill="url(#scan)"/>
-</g>
-<rect x="0.5" y="0.5" width="${W6 - 1}" height="${H - 1}" rx="16" fill="none" stroke="${c2.line}" stroke-opacity="${c2.lineOp}"/>
-<defs>${px.defs()}</defs>
-</svg>`;
-}
-var linkLabel2 = (url) => String(url || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-function endSvg4(profile, themeName, { signoff }) {
-  const c2 = THEMES13[themeName];
-  const W6 = 1200;
-  const H = 300;
-  const px = pixelKit();
-  const name = profile.name || profile.login;
-  const link = profile.website ? linkLabel2(profile.website) : profile.email ? profile.email : `github.com/${profile.login}`;
-  const LANE = 150;
-  const A1 = 0.25;
-  const A1T = 1.7;
-  const A2 = 2.05;
-  const A2T = 1.6;
-  const act = `<g class="a1" style="transform:translate(-80px,${LANE}px)"><g transform="scale(-1 1)">${chomperSvg(15, c2.chomper, c2.chomperEdge)}</g></g>
-<g class="a1g" style="transform:translate(-80px,${LANE}px)">${ghostStatic(30, c2.ghosts[0], c2, { dir: "l" })}</g>
-<g class="a2g" style="transform:translate(${W6 + 80}px,${LANE}px)">${ghostStatic(30, c2.ghosts[0], c2, { fright: true, dir: "r" })}</g>
-<g class="a2" style="transform:translate(${W6 + 180}px,${LANE - 10}px)">${chomperSvg(46, c2.chomper, c2.chomperEdge)}</g>`;
-  const SIGN_PX = 4.2;
-  const sign = pixelSafe(signoff);
-  const signW = Math.min(980, pixelWidth(sign, SIGN_PX));
-  const scale = signW < pixelWidth(sign, SIGN_PX) ? signW / pixelWidth(sign, SIGN_PX) : 1;
-  const spx = r23(SIGN_PX * scale);
-  const sx0 = (W6 - signW) / 2;
-  const SY = 104;
-  const W0 = A2 + A2T + 0.1;
-  const WT = Math.max(0.9, signW / 700);
-  const WX0 = sx0 - 30;
-  const WX1 = sx0 + signW + 24;
-  const WY = r17(SY - 3.5 * spx);
-  const writer = `<g class="write" style="transform:translate(${r17(WX1)}px,${WY}px)">${chomperSvg(16, c2.chomper, c2.chomperEdge)}</g>`;
-  const tail = W0 + WT;
-  const css = `
-.a1{animation:a1 ${A1T}s linear ${A1}s both}
-.a1g{animation:a1 ${A1T}s linear ${A1 + 0.1}s both}
-.a2{animation:a2 ${A2T}s linear ${A2 + 0.14}s both}
-.a2g{animation:a2g ${A2T}s linear ${A2}s both}
-.write{animation:write ${r23(WT)}s linear ${r23(W0)}s both}
-.reveal{transform-box:fill-box;transform-origin:left center;animation:grow ${r23(WT)}s linear ${r23(W0)}s both}
-.rise{animation:rise .8s ${EXPO6} both}
-.boot{animation:fade .6s ease-out both}
-.flip{animation-name:flip;animation-iteration-count:infinite}
-.jaw{animation:chomp .24s ease-in-out infinite}
-@keyframes a1{from{transform:translate(${W6 + 60}px,${LANE}px)}}
-@keyframes a2{from{transform:translate(-200px,${LANE - 10}px)}}
-@keyframes a2g{from{transform:translate(-40px,${LANE}px)}}
-@keyframes write{from{transform:translate(${r17(WX0)}px,${WY}px)}}
-${SEQ}
-${LOOPS4}
-${REDUCED6}`;
-  const fr = (pts) => roundPoly(pts, 18, false);
-  const frame5 = [
-    fr([
-      [18, LANE - 30],
-      [18, 18],
-      [W6 - 18, 18],
-      [W6 - 18, LANE - 30]
-    ]),
-    fr([
-      [18, LANE + 30],
-      [18, H - 18],
-      [W6 - 18, H - 18],
-      [W6 - 18, LANE + 30]
-    ])
-  ].join("");
-  const aria = `End card: an arcade intermission, a ghost chasing the chomper and then a giant chomper chasing the ghost back. Then the sign-off: ${signoff}${name ? `, ${name}` : ""}.`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W6}" height="${H}" viewBox="0 0 ${W6} ${H}" role="img" aria-label="${escapeXml(aria)}">
-<style>${css}</style>
-<defs>
-  <clipPath id="frame"><rect width="${W6}" height="${H}" rx="16"/></clipPath>
-  <clipPath id="signIn"><rect class="reveal" x="${r17(WX0)}" y="${r17(SY - 7 * spx - 6)}" width="${r17(WX1 - WX0)}" height="${r17(7 * spx + 12)}"/></clipPath>
-  <radialGradient id="vig" cx="50%" cy="45%" r="78%"><stop offset=".6" stop-color="${c2.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${c2.vignette}" stop-opacity="${c2.vignetteOp}"/></radialGradient>
-  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="${c2.scan}" fill-opacity="${c2.scanOp}"/></pattern>
-  <mask id="tubeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W6}" height="${H}"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${frame5}" stroke="#fff" stroke-width="7"/><path d="${frame5}" stroke="#000" stroke-width="2.6"/></g></mask>
-</defs>
-<g clip-path="url(#frame)">
-  <rect width="${W6}" height="${H}" fill="${c2.bg}"/>
-  <g class="boot">
-    <path d="${frame5}" fill="none" stroke="${c2.wallGlow}" stroke-opacity="${c2.wallGlowOp}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect width="${W6}" height="${H}" fill="${c2.wall[0]}" mask="url(#tubeMask)"/>
-  </g>
-  ${act}
-  <g clip-path="url(#signIn)">${px.text(sign, sx0, SY, spx, { fill: c2.ready })}</g>
-  ${writer}
-  <g class="rise" style="animation-delay:${r23(tail)}s">${px.text(trunc4(name, 40), W6 / 2, 162, 2.6, { anchor: "middle", fill: c2.fg })}</g>
-  <g class="rise" style="animation-delay:${r23(tail + 0.2)}s">${px.text("CONTINUE?", W6 / 2 - 8, 206, 2, { anchor: "end", fill: c2.popup })}${px.text(trunc4(link, 44), W6 / 2 + 8, 206, 2, { fill: c2.fg })}</g>
-  <g class="rise" style="animation-delay:${r23(tail + 0.4)}s"><g class="flip" style="animation-duration:1.2s">${px.text("INSERT COIN", W6 / 2, 256, 1.8, { anchor: "middle", fill: c2.muted })}</g>${px.text(`@${profile.login} · ${(/* @__PURE__ */ new Date()).getFullYear()}`, W6 - 46, H - 40, 1.4, { anchor: "end", fill: c2.muted })}</g>
-  <rect width="${W6}" height="${H}" fill="url(#vig)"/>
-  <rect width="${W6}" height="${H}" fill="url(#scan)"/>
-</g>
-<rect x="0.5" y="0.5" width="${W6 - 1}" height="${H - 1}" rx="16" fill="none" stroke="${c2.line}" stroke-opacity="${c2.lineOp}"/>
-<defs>${px.defs()}</defs>
-</svg>`;
-}
-
-// src/templates/pacman/index.js
-var ASSETS8 = {
-  heroDark: "assets/pacman-hero-dark.svg",
-  heroLight: "assets/pacman-hero-light.svg",
-  scoreDark: "assets/pacman-score-dark.svg",
-  scoreLight: "assets/pacman-score-light.svg",
-  endDark: "assets/pacman-end-dark.svg",
-  endLight: "assets/pacman-end-light.svg"
-};
-var DEFAULT_SIGNOFF12 = "Thanks for playing!";
-var html6 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-function picture6(dark2, light2, alt) {
-  return [
-    '<p align="center">',
-    "<picture>",
-    `  <source media="(prefers-color-scheme: dark)" srcset="./${dark2}">`,
-    `  <img alt="${html6(alt)}" src="./${light2}" width="100%">`,
-    "</picture>",
-    "</p>"
-  ].join("\n");
-}
-function options13(p) {
-  const o = p.templateData?.pacman || {};
-  return {
-    role: o.role?.trim() || "",
-    signoff: o.signoff?.trim() || DEFAULT_SIGNOFF12
-  };
-}
-function render13(p) {
-  const contact = renderLinks(p);
-  const wall = renderSponsorWall(p);
-  const opts = options13(p);
-  const name = p.name || p.login;
-  const n = pacNumbers(p);
-  const ghosts = featuredRepos2(p).slice(0, 4);
-  const extra = featuredRepos2(p).slice(4);
-  const fmt7 = (v) => v.toLocaleString("en-US");
-  const langs = (p.languages || []).slice(0, 6);
-  const day = (iso2) => (/* @__PURE__ */ new Date(`${iso2}T00:00:00Z`)).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
-  const stars2 = (v) => v >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : v;
-  const out = [
-    picture6(
-      ASSETS8.heroDark,
-      ASSETS8.heroLight,
-      `${name}: ${(p.headline || "GitHub profile").replace(/[.!?\s]+$/, "")}. An arcade maze built from the last year of contributions, one pellet per day and bigger on busier days, with the name in neon over it. A demo game plays: the chomper eats its way to a power pellet (one of the busiest days) and then eats the ghosts, which are the featured repositories. ${fmt7(n.total)} contributions on ${fmt7(n.active)} active days; best day ${n.maxDay}; longest streak ${n.streak} ${n.streak === 1 ? "day" : "days"}.`
-    ),
-    "",
-    `<p align="center"><b>${html6(name)}</b>${opts.role ? ` · ${html6(opts.role)}` : ""}${p.headline ? ` · ${html6(p.headline)}` : ""}</p>`,
-    contact.html,
-    ""
-  ];
-  if (p.intro) out.push(`**Player 1.** ${p.intro}`, "");
-  if (p.now) out.push(`**Now playing:** ${p.now}`, "");
-  out.push(
-    "#### Scoreboard",
-    "",
-    picture6(
-      ASSETS8.scoreDark,
-      ASSETS8.scoreLight,
-      `Scoreboard. ${ghosts.length ? `Meet the ghosts, one per featured project: ${ghosts.map((r3) => r3.name).join(", ")}.` : "No featured projects yet."} High scores: ${fmt7(n.total)} contributions, ${fmt7(n.active)} active days, a ${n.streak}-day streak, ${n.maxDay} on the best day${n.peak ? ` (${day(n.peak.date)})` : ""}, ${fmt7(n.stars)} stars, ${fmt7(n.followers)} followers, ${n.years} ${n.years === 1 ? "year" : "years"} on GitHub.` + (langs.length ? ` Bonus items, the languages: ${langs.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}.` : "")
-    ),
-    "",
-    "<details>",
-    "<summary><sub>How to read the board</sub></summary>",
-    "",
-    `- **The maze is your year:** one column per week of the last 12 months and one row per weekday (Sunday on top), like the contribution calendar. Every day is a pellet, bigger and brighter on busier days; a faint dot is a day off.`,
-    `- **Power pellets** are your busiest days. In the demo, the chomper eats its way to one of them and powers up.`,
-    `- **The ghosts** are your featured repos, one each. Once it's powered up, the chomper eats them, and each one pops its stars before floating home to the pen.`,
-    `- **The walls** are generated from your username and mirrored like an arcade board, so every board is different. The tunnel on Wednesdays wraps around.`,
-    `- **HUD:** the score is your contributions over the year, alongside your best day, your longest streak, and your level: years on GitHub.`,
-    `- **High scores** are your numbers, ranked the way an arcade ranks them. **Bonus items** are your languages by share of code.`,
-    "",
-    "<sub>Artwork: original animated SVG, generated by README Templates · template: Pacman. Motion stops if your system asks for reduced motion.</sub>",
-    "",
-    "</details>",
-    ""
-  );
-  if (ghosts.length) {
-    out.push("#### The ghosts", "");
-    [...ghosts, ...extra].forEach((repo) => {
-      out.push(`- **[${repo.name}](${repo.url})**${repo.description ? ` · ${repo.description}` : ""}  `);
-      const meta = [repo.language, repo.stars ? `★ ${stars2(repo.stars)}` : ""].filter(Boolean).join(" · ");
-      if (meta) out.push(`  <sub>${meta}</sub>`);
-    });
-    out.push("");
-  }
-  if (langs.length) out.push(`**Power-ups:** ${langs.map((l) => l.name).join(" · ")}`, "");
-  if (wall.html) out.push(wall.html, "");
-  out.push(picture6(ASSETS8.endDark, ASSETS8.endLight, `End card: an arcade intermission, a ghost chasing the chomper across the screen and a giant chomper chasing it back. Then the sign-off: ${opts.signoff}`));
-  return {
-    markdown: out.join("\n") + "\n",
-    assets: {
-      ...contact.assets,
-      ...wall.assets,
-      [ASSETS8.heroDark]: heroSvg13(p, "dark", opts),
-      [ASSETS8.heroLight]: heroSvg13(p, "light", opts),
-      [ASSETS8.scoreDark]: scoreSvg(p, "dark"),
-      [ASSETS8.scoreLight]: scoreSvg(p, "light"),
-      [ASSETS8.endDark]: endSvg4(p, "dark", opts),
-      [ASSETS8.endLight]: endSvg4(p, "light", opts)
-    }
-  };
-}
-var pacman = {
-  id: "pacman",
-  name: "Pacman",
-  tagline: "Your year as an arcade maze: a pellet for every day, your busiest days as power pellets, your repos as the ghosts. A demo game plays out, then the high scores.",
-  animated: true,
-  tags: ["Animated", "Retro", "Arcade"],
-  hero: (p, theme) => heroSvg13(p, theme, options13(p)),
-  fields: [
-    {
-      key: "role",
-      label: "Player class",
-      help: "Shown after PLAYER 1 over your name, and beside it in the text. Empty shows your @handle.",
-      maxLength: 32,
-      placeholder: () => "e.g. Backend engineer"
-    },
-    {
-      key: "signoff",
-      label: "Closing line",
-      help: "The chomper writes it out on the end card.",
-      maxLength: 40,
-      placeholder: () => DEFAULT_SIGNOFF12
-    }
-  ],
-  sponsorPage: {
-    defaults: { signoff: "THANKS FOR THE COIN" },
-    pitchLabel: "Player 2, insert coin.",
-    nowLabel: "Now playing:",
-    role: (p) => options13(p).role,
-    heroAlt: (p, name) => `${name}. An arcade maze built from the last year of contributions, one pellet per day, with a demo game playing out.`,
-    panel: {
-      title: "The scores to beat",
-      art: (p) => scoreSvg(p, "dark"),
-      alt: (p) => {
-        const n = pacNumbers(p);
-        return `Scoreboard. High scores: ${n.total.toLocaleString("en-US")} contributions, longest streak ${n.streak} days.`;
-      }
-    },
-    fundsTitle: "The ghosts you keep in the maze",
-    notes: (p) => {
-      const langs = (p.languages || []).slice(0, 6);
-      return langs.length ? [`**Power-ups:** ${langs.map((l) => l.name).join(" · ")}`] : [];
-    },
-    wall: { heading: "Hall of fame", top: "Grand champions", regular: "Players", oneTime: "Single credit" },
-    outro: "This machine runs on coins. Press start.",
-    end: { art: (p) => endSvg4(p, "dark", options13(p)), alt: (p) => `End card: an arcade intermission. ${options13(p).signoff}` }
-  },
   render: render13
 };
 
@@ -13817,7 +13801,7 @@ var ticker = {
 };
 
 // src/templates/index.js
-var TEMPLATES = [pulsar, phosphor, islet, familiar, bento, liftoff, shonen, singularity, dollhouse, adhd, fathom, breakdown, pacman, blockparty, annual, ticker, intaglio, departures, swiss];
+var TEMPLATES = [pulsar, phosphor, islet, familiar, bento, liftoff, shonen, singularity, dollhouse, adhd, fathom, breakdown, burrow, blockparty, annual, ticker, intaglio, departures, swiss];
 
 // src/action/main.js
 var say = (level, text2) => console.log(`::${level}::${String(text2).replace(/%/g, "%25").replace(/\r?\n/g, "%0A")}`);
@@ -13827,7 +13811,7 @@ async function refresh(token, repository) {
   const saved = await readFile(token, login, name, CONFIG_PATH);
   if (!saved) return `Nothing to refresh: ${CONFIG_PATH} isn't in this repo. Publish with auto-refresh on to add it.`;
   const config = JSON.parse(saved.text);
-  const template = TEMPLATES.find((t3) => t3.id === config.template && t3.kind !== "repo");
+  const template = TEMPLATES.find((t3) => t3.id === currentId(config.template) && t3.kind !== "repo");
   if (config.version !== 1 || !template) throw new Error(`These settings need a newer version of README Templates. Publish again from the app.`);
   const profile = applyConfig(await fetchPublicProfile(token, login), config);
   const output = template.render(profile);

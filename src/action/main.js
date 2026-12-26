@@ -5,6 +5,7 @@
 import { CONFIG_PATH, applyConfig, formatConfig } from '../lib/autorefresh';
 import { blobSha, fetchPublicProfile, listFiles, publishFiles, readFile } from '../lib/github';
 import { TEMPLATES } from '../templates';
+import { currentId } from '../templates/renamed';
 
 const say = (level, text) => console.log(`::${level}::${String(text).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
 
@@ -15,7 +16,7 @@ export async function refresh(token, repository) {
   const saved = await readFile(token, login, name, CONFIG_PATH);
   if (!saved) return `Nothing to refresh: ${CONFIG_PATH} isn't in this repo. Publish with auto-refresh on to add it.`;
   const config = JSON.parse(saved.text);
-  const template = TEMPLATES.find((t) => t.id === config.template && t.kind !== 'repo');
+  const template = TEMPLATES.find((t) => t.id === currentId(config.template) && t.kind !== 'repo');
   if (config.version !== 1 || !template) throw new Error(`These settings need a newer version of README Templates. Publish again from the app.`);
 
   const profile = applyConfig(await fetchPublicProfile(token, login), config);

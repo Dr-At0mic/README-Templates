@@ -3,6 +3,7 @@
 // languages, followers) and account identity (login, source, avatar) stay out, so applying a preset
 // can't replace live GitHub numbers with stale ones or point a README at another account.
 
+import { currentId } from '../templates/renamed';
 import { loadPref, savePref } from './storage';
 
 // The two forms never share data: each has its own presets and its own default.
@@ -14,11 +15,14 @@ const EMPTY = { defaultId: null, items: [] };
 export const MAX_PRESET_NAME = 40;
 
 // Template options with empty values dropped: a field typed into and then cleared equals one never set.
+// Options saved under a template's old id move to its new one, unless that already has its own.
+const cleanValues = (values) => Object.values(values || {}).some(Boolean);
 function cleanTemplateData(data) {
   const out = {};
   for (const [templateId, values] of Object.entries(data || {})) {
     const kept = Object.entries(values || {}).filter(([, value]) => value);
-    if (kept.length) out[templateId] = Object.fromEntries(kept);
+    const id = currentId(templateId);
+    if (kept.length && (id === templateId || !cleanValues(data[id]))) out[id] = Object.fromEntries(kept);
   }
   return out;
 }
